@@ -13,8 +13,9 @@ This register contains product decisions that must come from the owner. No item 
 - Bonus Buy price: 100× base bet
 - Super Spin 1 starting multiplier: 32×
 - Super Spin 2 starting multiplier: 128×
+- Super Spin 1 purchase price: 250× base bet.
+- Super Spin 2 purchase price: 1,000× base bet.
 - The 32× and 128× values are game multipliers, not purchase prices.
-- Super Spin purchase prices are not yet decided.
 
 ## Priority 0 — Required before math implementation
 
