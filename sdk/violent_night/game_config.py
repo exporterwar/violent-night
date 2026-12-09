@@ -26,7 +26,7 @@ class GameConfig(Config):
         self.working_name = "VIOLENT NIGHT"
         self.wincap = 50000.0
         self.win_type = "cluster"
-        self.rtp = 0.96  # Target only; SDK LUT optimization must verify achieved RTP.
+        self.rtp = 0.965  # Per-mode target midpoint; not achieved until weighted LUT verification.
         self.construct_paths()
 
         self.num_reels = 7
