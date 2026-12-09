@@ -1,6 +1,6 @@
 """Distinct entry models for Bonus Buy and Super Spin paid modes.
 
-Super Spin prices are owner-approved; gameplay mechanics remain gated pending specification.
+Super Spin prices and connection-driven multiplier progression are owner-approved; full gameplay simulation remains gated pending board and spin-flow integration.
 """
 from __future__ import annotations
 
@@ -61,3 +61,20 @@ def start_super_spin(
         mode, wager, BonusState(), BonusFeatureState(multiplier=multiplier),
         multiplier,
     )
+
+
+
+def advance_super_spin_multiplier(current_multiplier: int, won_connection: bool, rules: Rules = DEFAULT_RULES) -> int:
+    """Double after a winning connection, capped at 512x; otherwise hold."""
+    if current_multiplier < 1:
+        raise ValueError("current multiplier must be positive")
+    if not won_connection:
+        return current_multiplier
+    return min(current_multiplier * 2, rules.super_spin_multiplier_cap)
+
+
+def should_continue_super_spin(won_connection: bool, cumulative_win_x: float, rules: Rules = DEFAULT_RULES) -> bool:
+    """Continue only after a winning connection and before the 50,000x round cap."""
+    if cumulative_win_x < 0:
+        raise ValueError("cumulative win cannot be negative")
+    return won_connection and cumulative_win_x < rules.max_win_x
