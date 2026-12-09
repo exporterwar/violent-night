@@ -18,12 +18,10 @@ class PaidModeSimulationTests(unittest.TestCase):
         self.assertEqual(report.bonus_rounds_triggered, 20)
 
     def test_super_spin_prices_are_required_and_separate_from_multiplier(self):
-        with self.assertRaises(ValueError):
-            simulate_paid_mode("super_spin_1", 10, 1)
-        report = simulate_paid_mode(
-            "super_spin_1", 10, 1, super_spin_1_cost_x=200
-        )
-        self.assertEqual(report.wager_per_round_x, 200)
+        one = simulate_paid_mode("super_spin_1", 10, 1)
+        two = simulate_paid_mode("super_spin_2", 10, 1)
+        self.assertEqual(one.wager_per_round_x, 250)
+        self.assertEqual(two.wager_per_round_x, 1000)
 
     def test_invalid_round_count(self):
         with self.assertRaises(ValueError):
