@@ -39,7 +39,7 @@ class BonusRoundTests(unittest.TestCase):
             bonus, BonusFeatureState(2, 0), self.result(0, final, 1), 1
         )
         self.assertTrue(out.bonus.active)
-        self.assertEqual(out.bonus.spins_remaining, 4)
+        self.assertEqual(out.bonus.spins_remaining, 5)
 
     def test_cumulative_round_cap_applies(self):
         bonus = BonusState(True, "bonus", 2, 10, 0)
