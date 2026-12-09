@@ -10,7 +10,10 @@ This register contains product decisions that must come from the owner. No item 
 - Target RTP: 96.5% (per-mode target to be confirmed)
 - Maximum win: 50,000×
 - Bonus entry multiplier: 2×
-- Bonus Buy price: 100× base bet
+- Bonus Buy price: 100× base bet; awards 10 Free Spins.
+- Bonus Chaser price: 4× base bet; awards 10 Free Spins.
+- Natural Scatter trigger: 4 Scatters award 10 Free Spins.
+- During Free Spins, every additional group of 3 Scatters awards 5 extra Free Spins.
 - Super Spin 1 starting multiplier: 32×
 - Super Spin 2 starting multiplier: 128×
 - Super Spin 1 purchase price: 250× base bet.
@@ -35,19 +38,19 @@ Confirm whether wins tumble/cascade. Specify the exact sequence: evaluate, award
 Define which symbols Wild substitutes for, whether it can appear in every mode, and how it interacts with Scatter, multiplier symbols and cluster awards.
 
 ### D-05. Scatter and base feature triggers
-Define Scatter count thresholds, whether positions matter, and what each threshold awards.
+**Partially approved:** 4 Scatters award 10 Free Spins on a natural trigger. During Free Spins, every additional group/event of 3 Scatters awards 5 extra Free Spins. Still define Scatter position rules, whether counts are evaluated per board or across cascades, and simultaneous/repeated trigger handling.
 
 ### D-06. Bonus and Super Bonus
 Define the trigger condition, initial spins, differences between Bonus and Super Bonus, and whether a direct trigger is possible.
 
 ### D-07. Retrigger and multiplier progression
-Define retrigger conditions, maximum spins, multiplier start/increment/reset rules, and whether the multiplier applies per cluster, per cascade, per spin or to the feature total.
+**Partially approved:** During Free Spins, every additional 3 Scatters awards 5 extra Free Spins. Still define whether the 3-Scatter condition is per board or cumulative across cascades, whether multiple awards can occur on one board, maximum Free Spins, and bonus multiplier start/increment/reset and scope.
 
 ### D-08. Bonus Chaser
-Define what the symbol/feature is, how it is collected, the threshold, award, whether it persists across spins/cascades and whether it can retrigger.
+**Partially approved:** Bonus Chaser is retained as a paid feature priced at 4× Base Bet and awards 10 Free Spins. Still define its trigger/purchase UX, whether any in-game Chaser symbol/collection mechanic exists, and how the paid feature enters the same Free Spins state. Do not infer a separate collection threshold.
 
 ### D-09. Bonus Buy award
-Confirm exactly what the 100× purchase awards: regular Bonus, Super Bonus, a guaranteed trigger, or another fully specified mode. Define whether the purchased round uses the same feature rules as a naturally triggered round.
+**Partially approved:** 100× Base Bet awards 10 Free Spins. Still define whether the purchased round uses the same multiplier and retrigger rules as a naturally triggered round, and how its entry state is represented in the SDK.
 
 ### D-10. Super Spin 1 mechanics
 The full-grid 32× starting multiplier, connection-driven doubling, 512× multiplier ceiling, continue-on-win/stop-on-no-win rule and 50,000× max-win stop are approved. Remaining board-generation and exact cascade/settlement details must be specified.
@@ -75,7 +78,7 @@ The following were discussed as examples only:
 - 5-symbol minimum clusters and orthogonal adjacency.
 - Four low-value and four high-value symbols.
 - Example Scatter awards of 3/4/5+ symbols for 10/15/20 spins.
-- Bonus Chaser collection after a fixed count.
+- Bonus Chaser collection after a fixed count (historical proposal only; not approved).
 - Random/selected multiplier positions for Super Spin 1 and full-grid multiplier application for Super Spin 2.
 
 None of these is an approved rule. Do not implement them without explicit owner approval.
