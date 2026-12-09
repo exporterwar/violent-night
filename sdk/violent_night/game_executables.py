@@ -60,4 +60,7 @@ class GameExecutables(GameCalculations):
         self.tot_fs += 5
         self.bonus_spins_awarded += 5
         self.bonus_retriggers += 1
+        if self.betmode != "super_free_spins":
+            self.bonus_multiplier = 1
+            self.bonus_connection_count = 0
         fs_trigger_event(self, freegame_trigger=True, basegame_trigger=False)
