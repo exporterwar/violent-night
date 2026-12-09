@@ -22,8 +22,7 @@ class BonusRoundResult:
     features: BonusFeatureState
     settlement: Settlement
     scatter_count: int
-    chasers_count: int
-    multiplier_used: int
+     multiplier_used: int
 
 
 def settle_bonus_spin(
@@ -65,5 +64,5 @@ def settle_bonus_spin(
         updated_features = reset_after_retrigger(updated_bonus, updated_features)
 
     return BonusRoundResult(
-        updated_bonus, updated_features, settlement, scatters, 0, multiplier_used
+        updated_bonus, updated_features, settlement, scatters, multiplier_used
     )
