@@ -15,11 +15,13 @@ class GameExecutables(GameCalculations):
         self.bonus_spins_awarded = 0
         self.bonus_retriggers = 0
         self._seen_scatter_ids = set()
+        self._seen_scatter_objects = {}
         self._scatter_positions_seen = []
 
     def reset_scatter_spin(self):
         """Start a new spin's unique-Scatter observation window."""
         self._seen_scatter_ids = set()
+        self._seen_scatter_objects = {}
         self._scatter_positions_seen = []
 
     def observe_scatter_symbols(self):
@@ -32,6 +34,9 @@ class GameExecutables(GameCalculations):
                     identity = id(symbol)
                     if identity not in self._seen_scatter_ids:
                         self._seen_scatter_ids.add(identity)
+                        # Retain a strong reference so Python cannot recycle id()
+                        # for a newly-refilled Scatter later in this same spin.
+                        self._seen_scatter_objects[identity] = symbol
                         self._scatter_positions_seen.append({"reel": reel, "row": row})
 
     def count_unique_scatter_symbols(self):
