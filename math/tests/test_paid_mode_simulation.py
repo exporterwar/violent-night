@@ -40,6 +40,18 @@ class PaidModeSimulationTests(unittest.TestCase):
         self.assertFalse(should_continue_super_spin(False, 100))
         self.assertFalse(should_continue_super_spin(True, 50_000))
 
+    def test_super_spin_simulations_use_mode_cost_and_report_played_spins(self):
+        one = simulate_paid_mode(SimulationMode.SUPER_SPIN_1, 30, 123)
+        two = simulate_paid_mode(SimulationMode.SUPER_SPIN_2, 30, 124)
+        self.assertEqual(one.wager_per_round_x, 250)
+        self.assertEqual(two.wager_per_round_x, 1000)
+        self.assertEqual(one.total_wager_x, 7500)
+        self.assertEqual(two.total_wager_x, 30000)
+        self.assertGreaterEqual(one.super_spin_spins_played, 30)
+        self.assertGreaterEqual(two.super_spin_spins_played, 30)
+        self.assertLessEqual(one.maximum_round_win_x, 50_000)
+        self.assertLessEqual(two.maximum_round_win_x, 50_000)
+
     def test_invalid_round_count(self):
         with self.assertRaises(ValueError):
             simulate_paid_mode("base", 0, 1)
