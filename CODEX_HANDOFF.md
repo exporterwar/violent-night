@@ -11,7 +11,7 @@ Gameplay decisions are locked. Do not ask the owner to repeat them. Do not reope
 
 ## Current branch and work
 
-Branch: `feat/approved-rules-reconciliation`.
+Branch: `feat/approved-rules-v1`.
 
 Python rules, symbol inventory, unique Scatter accounting, cascade loop, Wild assignment, Free Spins state, connection progression and Chaser diagnostic state have been updated. Core tests have been rewritten; CI execution is pending. Documentation has been reconciled. The SDK adapter has updated mode declarations and template file structure, but does not yet have full gameplay parity.
 
