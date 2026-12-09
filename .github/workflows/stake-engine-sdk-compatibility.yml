@@ -3,6 +3,8 @@ name: Stake Engine SDK Source Compatibility
 on:
   pull_request:
     paths:
+      - "sdk/violent_night/**"
+      - "sdk/violent_night/**"
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
@@ -31,11 +33,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify pinned SDK source compiles
-        run: python -m compileall -q .vendor/math-sdk
+      - name: Install VIOLENT NIGHT game into pinned SDK checkout
+        run: cp -R sdk/violent_night .vendor/math-sdk/games/violent_night
+      - name: Verify pinned SDK and VIOLENT NIGHT source compile
+        run: |
+          python -m compileall -q .vendor/math-sdk/games/violent_night
+          python -m compileall -q .vendor/math-sdk/games/0_0_cluster
       - name: Verify required SDK entry points exist
         run: |
           test -f .vendor/math-sdk/games/template/run.py
+          test -f .vendor/math-sdk/games/violent_night/run.py
+          test -f .vendor/math-sdk/games/violent_night/reels/BR0.csv
+          test -f .vendor/math-sdk/games/violent_night/reels/FR0.csv
           test -f .vendor/math-sdk/games/0_0_cluster/run.py
           test -f .vendor/math-sdk/utils/rgs_verification.py
           test -f .vendor/math-sdk/src/state/run_sims.py
