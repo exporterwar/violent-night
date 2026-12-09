@@ -6,8 +6,7 @@ explicitly provisional; they are not calibrated or approved for publishing.
 """
 import os
 
-from src.config.config import Config
-from src.config.betmode import BetMode
+from src.config.config import Config, BetMode
 from src.config.distributions import Distribution
 
 
