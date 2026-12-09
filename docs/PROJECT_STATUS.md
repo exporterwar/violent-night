@@ -1,74 +1,45 @@
-# Project Status and Game Specification
+# VIOLENT NIGHT — Project Status
 
 Last updated: 2026-12-10
 
-This file separates owner-confirmed parameters from provisional implementation assumptions. A code value is not an approved product rule merely because it exists in the repository.
+The owner-approved gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md), authoritative over older notes.
 
-## 1. Confirmed parameters
+## Approved product rules
 
-| Item | Confirmed value |
+- 7×7 Cluster Pays; minimum cluster 5; orthogonal adjacency only.
+- Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, WILD, SCATTER. No Chaser symbol.
+- Wild substitutes for six paying symbols, never Scatter; each Wild can be used in at most one winning cluster per board evaluation.
+- Evaluate all winning clusters on a board, remove winning positions simultaneously, apply gravity/refill, and cascade until no wins remain. No arbitrary cascade cap.
+- Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins. Check after the complete cascade chain; reset Scatter count each new Base Game spin.
+- Regular Bonus Buy: 50× base bet → 10 Free Spins.
+- Super Free Spins Bonus Buy: 100× base bet → 10 Free Spins.
+- Free Spins retrigger: exactly 3 or exactly 4 unique Scatters across one Free Spin and its cascades → +5 Free Spins, maximum 3 retriggers per Bonus round.
+- Natural and Regular Bonus Buy: first winning connection activates only; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
+- Super Free Spins: starts at 2×; first winning connection pays 2×; subsequent connections double to 512×; multiplier carries across retriggers.
+- Bonus Chaser: 4× purchase, no symbol, fresh 7×7 board, first connection activation-only, second pays 2×, doubles to 512×, persists until player disables or 10,000× Chaser payout cap. Settle pending cascade before disable. Natural Bonus interrupts Chaser.
+- Overall max win: 50,000× base bet. RTP target: 96.5%, not certified.
+
+## Implementation status on `feat/approved-rules-reconciliation`
+
+| Area | Status |
 |---|---|
-| Game title | VIOLENT NIGHT |
-| Grid | 7 columns × 7 rows (49 cells) |
-| Pay mechanic | Cluster Pays |
-| Target RTP | 96.5% (target only; achieved RTP unverified) |
-| Maximum win | 50,000× (accounting denominator unresolved) |
-| Bonus multiplier at entry | 2× (scope/progression unresolved) |
-| Bonus Buy price | 100× base bet → 10 Free Spins |
-| Bonus Chaser price | 4× base bet → 10 Free Spins |
-| Natural Scatter trigger | 4 Scatters → 10 Free Spins |
-| Free Spins retrigger | Every additional 3 Scatters → 5 extra Free Spins |
-| Super Spin 1 starting multiplier | 32× |
-| Super Spin 2 starting multiplier | 128× |
-| Super Spin 1 price | 250× base bet |
-| Super Spin 2 price | 1,000× base bet |
-| Super Spin multiplier scope | Full 7×7 grid |
-| Super Spin progression | After a winning connection, double for the next spin |
-| Super Spin ceiling | 512×; subsequent winning spins remain at 512× |
-| Super Spin continuation | Continue on a winning connection; stop on a no-win spin |
-| Super Spin max win | Stop at 50,000× cumulative awarded winnings |
+| Authoritative approved rules document | Added |
+| Python rules and eight-symbol inventory | Updated |
+| Natural Bonus and exact retrigger state | Updated |
+| Cascade cap removal and unique Scatter counting | Updated |
+| Wild single-use cluster assignment | Updated |
+| Per-connection bonus multiplier model | Updated |
+| Paid-mode and Chaser diagnostic state models | Updated |
+| Core Python tests | Rewritten; execution still required |
+| Stake Engine SDK adapter | Not yet reconciled to all approved rules |
+| Chaser static-book representation | Technical blocker: player-controlled stop semantics unverified |
+| Discrete books / optimized LUTs | Not generated or certified |
+| Web SDK event playback | Not integrated |
+| RGS staging / Studio upload | Not performed |
 
-32×/128× are game multipliers, not purchase prices. Super Spin prices are 250×/1,000×.
+## Math caveats
 
-## 2. Repository implementation status
-
-- Python math engine includes grid/evaluation/cascade/bonus primitives and seeded diagnostic simulation.
-- Super Spin 1/2 are simulated in Python against the current provisional board generator and cascade resolver. This is diagnostic logic, not final SDK-native book generation.
-- Stake Engine adapter scaffold exists under `sdk/violent_night/`; it currently declares only Base and Bonus Buy modes.
-- The SDK scaffold contains provisional paytable/reels, Scatter award mappings, forced quotas and feature hooks. These are not approved rules and are not publishable.
-- The client is a visual demo using local randomness; it is not connected to RGS or book events.
-- GitHub Actions includes math unit tests, long-running simulation validation, client build and pinned SDK compatibility workflows. Latest run status must be checked per commit; earlier passing tests do not certify later changes.
-- SDK source pins: Math SDK `141b4e89065ac4400769709a919259a923430c4d`; Web SDK `1843d60cedb94b390e641b563f32ad64353bec5e`.
-- No verified Studio upload or staging RGS test is recorded.
-
-## 3. Unresolved owner decisions
-
-See `docs/OPEN_DECISIONS.md`. In particular:
-- Complete symbol inventory, weights and paytable.
-- Minimum cluster and adjacency.
-- Cascade/refill/evaluation sequence and simultaneous-win handling.
-- Wild and Scatter behavior.
-- Remaining Bonus/Super Bonus distinctions, multiplier progression and Free Spins state rules.
-- Bonus Chaser entry/purchase UX and SDK paid-mode implementation.
-- Scatter evaluation semantics (per board vs cascade, repeated awards, max Free Spins).
-- Final SDK-native Super Spin board/cascade/display behavior.
-- Per-mode RTP accounting and max-win denominator.
-- Statistical acceptance targets and feature interaction rules.
-
-## 4. Provisional implementation assumptions — not approved
-
-Existing code includes proposed 5-symbol minimum/orthogonal cluster assumptions, symbol weights/paytable, Scatter mappings, Bonus Chaser collection/retrigger rules, Bonus multiplier growth and forced outcome quotas. These must remain labelled provisional until explicitly approved. Do not silently promote them to product rules or use their results as certified math.
-
-## 5. Release gates
-
-1. Resolve/explicitly defer all P0 decisions.
-2. Align the SDK scaffold to approved mechanics and remove unsupported assumptions.
-3. Pass unit tests and pinned SDK runtime/lifecycle tests.
-4. Implement all paid modes in SDK-native book generation.
-5. Optimize per-mode LUTs and verify book/LUT payout parity.
-6. Validate RTP, hit rate, volatility, feature frequency and max-win probability separately.
-7. Complete frontend book playback and reconnect.
-8. Complete RGS staging tests and Studio format checks.
-9. Complete `docs/RELEASE_CHECKLIST.md` and owner sign-off.
-
-No production-ready, RTP-certified or publishable claim is made at this stage.
+- Existing paytable values and symbol weights are provisional calibration inputs only.
+- Python Monte Carlo is diagnostic; it does not prove final discrete-book RTP or rare-event probability.
+- SDK compatibility requires pinned-source runtime checks and official format verification.
+- Do not merge to main or claim production readiness until tests, SDK runtime, format checks, RGS staging and release gates pass.
