@@ -28,6 +28,7 @@ class GameCalculations(Executables):
                         continue
 
                     component = [start]
+                    component_wilds = set()
                     visited.add(start)
                     stack = [start]
                     while stack:
@@ -52,10 +53,14 @@ class GameCalculations(Executables):
                                 continue
                             visited.add(position)
                             if is_wild:
-                                used_wilds.add(position)
+                                component_wilds.add(position)
                             component.append(position)
                             stack.append(position)
 
+                    # A Wild is consumed only by a paying connection. A
+                    # sub-threshold cluster cannot reserve it from later symbols.
+                    if (len(component), target) in self.config.paytable:
+                        used_wilds.update(component_wilds)
                     target_clusters.append(component)
 
             if target_clusters:
