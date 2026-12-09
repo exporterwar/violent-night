@@ -15,7 +15,11 @@ from utils.rgs_verification import execute_all_tests
 if __name__ == "__main__":
     config = GameConfig()
     gamestate = GameState(config)
-    rounds = {"base": 10_000_000, "bonus_buy": 1_000_000}
+    rounds = {
+        "base": 10_000_000,
+        "bonus_buy": 1_000_000,
+        "super_free_spins": 1_000_000,
+    }
     create_books(
         gamestate,
         config,
