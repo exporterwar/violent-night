@@ -2,6 +2,10 @@
 
 Run from the Math SDK repository root after copying this directory to
 games/violent_night/. Reels must exist in games/violent_night/reels/.
+
+This currently generates diagnostic books and runs the SDK format checks.
+It deliberately does not claim RTP optimization: an optimization setup and
+reviewed per-mode criteria must be added before these files are publishable.
 """
 from gamestate import GameState
 from game_config import GameConfig
@@ -18,7 +22,7 @@ if __name__ == "__main__":
         gamestate,
         config,
         rounds,
-        batch_size=50_000,
+        batching_size=50_000,
         threads=10,
         compress=True,
         profiling=False,
