@@ -1,7 +1,6 @@
-"""Reproducible base-game Monte Carlo runner.
+"""Seeded Monte Carlo simulation for all currently modeled paid modes.
 
-This is a diagnostic harness, not a complete RTP certification tool. It models
-paid base spins only; free spins, Bonus Buy and Super Spins are not included.
+Results are diagnostics over provisional game math, not RTP certification.
 """
 from __future__ import annotations
 
@@ -10,73 +9,182 @@ import json
 import math
 import random
 from dataclasses import asdict, dataclass
+from enum import Enum
 
+from .bonus import detect_bonus_trigger, enter_bonus
+from .bonus_features import start_bonus_features
+from .bonus_round import settle_bonus_spin
 from .cascade import resolve_cascades
+from .paid_modes import start_bonus_buy, start_super_spin
 from .rng import generate_grid, make_symbol_drawer
 from .rules import DEFAULT_RULES, Rules
+from .settlement import PaidMode, mode_wager, settle_win
+
+
+class SimulationMode(str, Enum):
+    BASE = "base"
+    BONUS_BUY = "bonus_buy"
+    SUPER_SPIN_1 = "super_spin_1"
+    SUPER_SPIN_2 = "super_spin_2"
 
 
 @dataclass(frozen=True, slots=True)
-class SimulationReport:
+class ModeSimulationReport:
+    mode: str
     seed: int
-    spins: int
+    rounds: int
+    wager_per_round_x: float
     total_wager_x: float
     total_return_x: float
     observed_rtp: float
-    hit_frequency: float
-    average_win_per_spin_x: float
-    sample_variance_x2: float
     standard_error_rtp: float
-    maximum_win_x: float
+    ci95_low: float
+    ci95_high: float
+    hit_frequency: float
+    sample_variance_return_x2: float
+    average_return_per_round_x: float
+    maximum_round_win_x: float
     max_win_cap_hits: int
-    average_cascades_per_spin: float
+    bonus_rounds_triggered: int
+    bonus_spins_played: int
+    average_cascades_per_round: float
 
 
-def simulate_base_game(
-    spins: int,
-    seed: int,
-    rules: Rules = DEFAULT_RULES,
-) -> SimulationReport:
-    if spins < 1:
-        raise ValueError("spins must be positive")
-    rng = random.Random(seed)
-    returns: list[float] = []
-    cascade_count = 0
-    cap_hits = 0
-    for _ in range(spins):
+def _run_bonus(
+    state, feature, rng, wager_x, previous_win, mode, rules
+):
+    total_win = previous_win
+    spins_played = 0
+    cascades_played = 0
+    while state.active:
         board = generate_grid(rng, rules)
         result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
-        payout = min(result.total_payout_x, float(rules.max_win_x))
-        if result.total_payout_x >= rules.max_win_x:
-            cap_hits += 1
-        returns.append(payout)
-        cascade_count += len(result.steps)
+        settled = settle_bonus_spin(
+            state, feature, result, wager_x,
+            previous_round_win_x=total_win,
+            paid_mode=mode, rules=rules,
+        )
+        total_win += settled.settlement.awarded_win_x
+        cascades_played += len(result.steps)
+        spins_played += 1
+        state, feature = settled.bonus, settled.features
+        if total_win >= rules.max_win_x:
+            break
+    return total_win - previous_win, spins_played, cascades_played
 
-    mean = sum(returns) / spins
-    variance = sum((value - mean) ** 2 for value in returns) / (spins - 1) if spins > 1 else 0.0
-    standard_error = math.sqrt(variance / spins)
-    return SimulationReport(
-        seed=seed,
-        spins=spins,
-        total_wager_x=float(spins),
-        total_return_x=sum(returns),
-        observed_rtp=mean,
-        hit_frequency=sum(value > 0 for value in returns) / spins,
-        average_win_per_spin_x=mean,
-        sample_variance_x2=variance,
-        standard_error_rtp=standard_error,
-        maximum_win_x=max(returns, default=0.0),
+
+def simulate_paid_mode(
+    mode: SimulationMode | str,
+    rounds: int,
+    seed: int,
+    rules: Rules = DEFAULT_RULES,
+    super_spin_1_cost_x: float | None = None,
+    super_spin_2_cost_x: float | None = None,
+) -> ModeSimulationReport:
+    """Simulate independent paid rounds; RTP denominator is actual mode cost."""
+    mode = SimulationMode(mode)
+    if rounds < 1:
+        raise ValueError("rounds must be positive")
+    paid_mode = PaidMode(mode.value)
+    wager = mode_wager(
+        paid_mode, rules,
+        super_spin_1_cost_x=super_spin_1_cost_x,
+        super_spin_2_cost_x=super_spin_2_cost_x,
+    )
+    rng = random.Random(seed)
+    returns: list[float] = []
+    bonus_triggers = bonus_spins = cascade_total = cap_hits = 0
+
+    for _ in range(rounds):
+        round_win = 0.0
+        if mode is SimulationMode.BONUS_BUY:
+            entry = start_bonus_buy(rules)
+            state, feature = entry.bonus, entry.features
+            earned, played, cascades = _run_bonus(
+                state, feature, rng, wager, round_win, paid_mode, rules
+            )
+            round_win += earned
+            bonus_spins += played
+            cascade_total += cascades
+            bonus_triggers += 1
+
+        elif mode in (SimulationMode.SUPER_SPIN_1, SimulationMode.SUPER_SPIN_2):
+            entry = start_super_spin(
+                paid_mode, super_spin_1_cost_x, super_spin_2_cost_x, rules
+            )
+            board = generate_grid(rng, rules)
+            result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+            settled = settle_win(
+                paid_mode, result.total_payout_x, wager,
+                multiplier=entry.starting_multiplier, rules=rules,
+            )
+            round_win = settled.awarded_win_x
+            cascade_total += len(result.steps)
+
+        else:
+            board = generate_grid(rng, rules)
+            result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+            settled = settle_win(
+                paid_mode, result.total_payout_x, wager, rules=rules
+            )
+            round_win = settled.awarded_win_x
+            cascade_total += len(result.steps)
+            trigger = detect_bonus_trigger(result.final_grid)
+            if trigger.triggered and round_win < rules.max_win_x:
+                state = enter_bonus(trigger)
+                feature = start_bonus_features()
+                earned, played, cascades = _run_bonus(
+                    state, feature, rng, wager, round_win, paid_mode, rules
+                )
+                round_win += earned
+                bonus_spins += played
+                cascade_total += cascades
+                bonus_triggers += 1
+
+        returns.append(min(round_win, float(rules.max_win_x)))
+        if round_win >= rules.max_win_x:
+            cap_hits += 1
+
+    mean = sum(returns) / rounds
+    variance = (
+        sum((value - mean) ** 2 for value in returns) / (rounds - 1)
+        if rounds > 1 else 0.0
+    )
+    se_return = math.sqrt(variance / rounds)
+    total_wager = wager * rounds
+    rtp = mean / wager
+    se_rtp = se_return / wager
+    return ModeSimulationReport(
+        mode=mode.value, seed=seed, rounds=rounds,
+        wager_per_round_x=wager, total_wager_x=total_wager,
+        total_return_x=sum(returns), observed_rtp=rtp,
+        standard_error_rtp=se_rtp,
+        ci95_low=max(0.0, rtp - 1.96 * se_rtp),
+        ci95_high=rtp + 1.96 * se_rtp,
+        hit_frequency=sum(value > 0 for value in returns) / rounds,
+        sample_variance_return_x2=variance,
+        average_return_per_round_x=mean,
+        maximum_round_win_x=max(returns, default=0.0),
         max_win_cap_hits=cap_hits,
-        average_cascades_per_spin=cascade_count / spins,
+        bonus_rounds_triggered=bonus_triggers,
+        bonus_spins_played=bonus_spins,
+        average_cascades_per_round=cascade_total / rounds,
     )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run seeded VIOLENT NIGHT base-game simulation")
-    parser.add_argument("--spins", type=int, default=100_000)
+    parser = argparse.ArgumentParser(description="Run seeded VIOLENT NIGHT paid-mode simulations")
+    parser.add_argument("--mode", choices=[item.value for item in SimulationMode], default="base")
+    parser.add_argument("--rounds", type=int, default=100_000)
     parser.add_argument("--seed", type=int, default=20261210)
+    parser.add_argument("--super-spin-1-cost", type=float)
+    parser.add_argument("--super-spin-2-cost", type=float)
     args = parser.parse_args()
-    report = simulate_base_game(args.spins, args.seed)
+    report = simulate_paid_mode(
+        args.mode, args.rounds, args.seed,
+        super_spin_1_cost_x=args.super_spin_1_cost,
+        super_spin_2_cost_x=args.super_spin_2_cost,
+    )
     print(json.dumps(asdict(report), indent=2, sort_keys=True))
 
 
