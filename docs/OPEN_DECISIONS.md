@@ -18,7 +18,7 @@ This register contains product decisions that must come from the owner. No item 
 - The 32× and 128× values are game multipliers, not purchase prices.
 - Super Spin 1 applies its current multiplier across the full 7×7 grid, starting at 32×. A winning connection doubles the multiplier for the next spin; without a winning connection, the multiplier stays unchanged.
 - Super Spin 2 uses the same full-grid, connection-based doubling rule, starting at 128×.
-- The multiplier ceiling and the number/termination condition of spins in each Super Spin remain open; do not infer them from the general 512× board-multiplier setting.
+- Both Super Spins continue while each spin produces a winning connection; a spin without a winning connection ends the sequence. A winning connection doubles the multiplier for the next spin, capped at 512×. Winning connections continue at 512× without further multiplier growth. Reaching 50,000× cumulative awarded winnings ends the sequence immediately.
 
 ## Priority 0 — Required before math implementation
 
@@ -50,10 +50,10 @@ Define what the symbol/feature is, how it is collected, the threshold, award, wh
 Confirm exactly what the 100× purchase awards: regular Bonus, Super Bonus, a guaranteed trigger, or another fully specified mode. Define whether the purchased round uses the same feature rules as a naturally triggered round.
 
 ### D-10. Super Spin 1 mechanics
-Define the board-generation rules, how 32× is assigned, whether multiplier locations are fixed/random/weighted, and exactly how multipliers combine with cluster payouts and cascades.
+The full-grid 32× starting multiplier, connection-driven doubling, 512× multiplier ceiling, continue-on-win/stop-on-no-win rule and 50,000× max-win stop are approved. Remaining board-generation and exact cascade/settlement details must be specified.
 
 ### D-11. Super Spin 2 mechanics
-Define the board-generation rules, how 128× is applied, and exactly how it combines with cluster payouts and cascades. Confirm whether it is a distinct mode or a feature within another mode.
+The full-grid 128× starting multiplier, connection-driven doubling, 512× multiplier ceiling, continue-on-win/stop-on-no-win rule and 50,000× max-win stop are approved. Remaining board-generation and exact cascade/settlement details must be specified.
 
 ### D-12. Mode prices and accounting
 Super Spin 1 price (250×) and Super Spin 2 price (1,000×) are approved. Confirm RTP accounting for each paid mode and whether the 50,000× cap is measured against base bet or total player debit. Specify whether 96% RTP is required for each mode independently, for the base game only, or for a defined weighted portfolio. Define whether 50,000× is measured against base bet or total player debit after the mode cost multiplier.
