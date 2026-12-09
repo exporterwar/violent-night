@@ -19,6 +19,8 @@ This file deliberately separates user-confirmed parameters from design proposals
 | Super Spin 2 starting multiplier | 128× |
 | Super Spin 1 price | 250× base bet |
 | Super Spin 2 price | 1,000× base bet |
+| Super Spin 1 multiplier progression | Starts at 32× across the full 7×7 grid; after a winning connection, doubles for the next spin; otherwise remains unchanged |
+| Super Spin 2 multiplier progression | Starts at 128× across the full 7×7 grid; after a winning connection, doubles for the next spin; otherwise remains unchanged |
 
 ### Special-bet distinction
 
