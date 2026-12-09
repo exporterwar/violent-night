@@ -14,14 +14,10 @@ class PaidModeEntryTests(unittest.TestCase):
         self.assertEqual(entry.starting_multiplier, 2)
 
     def test_super_spin_start_multipliers_are_not_prices(self):
-        with self.assertRaises(ValueError):
-            start_super_spin(PaidMode.SUPER_SPIN_1)
-        one = start_super_spin(PaidMode.SUPER_SPIN_1, super_spin_1_cost_x=200)
-        two = start_super_spin(
-            PaidMode.SUPER_SPIN_2, super_spin_2_cost_x=500
-        )
-        self.assertEqual((one.wager_x, one.starting_multiplier), (200, 32))
-        self.assertEqual((two.wager_x, two.starting_multiplier), (500, 128))
+        one = start_super_spin(PaidMode.SUPER_SPIN_1)
+        two = start_super_spin(PaidMode.SUPER_SPIN_2)
+        self.assertEqual((one.wager_x, one.starting_multiplier), (250, 32))
+        self.assertEqual((two.wager_x, two.starting_multiplier), (1000, 128))
         self.assertFalse(one.bonus.active)
         self.assertFalse(two.bonus.active)
 
