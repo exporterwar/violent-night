@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from violent_night.cascade import resolve_cascades, tumble
 from violent_night.grid import Grid, Position
@@ -42,9 +43,7 @@ class CascadeTests(unittest.TestCase):
         self.assertEqual(calls, [])
 
     def test_reports_limit_only_if_board_still_wins(self):
-        limited = DEFAULT_RULES.__class__(
-            **{**DEFAULT_RULES.__dict__, "cascade_limit": 1}
-        )
+        limited = replace(DEFAULT_RULES, cascade_limit=1)
         rows = [["SCATTER"] * 7 for _ in range(7)]
         rows[0][:5] = ["A"] * 5
         result = resolve_cascades(Grid(rows), lambda: "A", limited)
