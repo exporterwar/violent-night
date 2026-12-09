@@ -35,24 +35,26 @@ These are inspected upstream branch snapshots, not release tags or a compatibili
 
 ### Stage 1 — Math SDK foundation
 
-- [ ] Establish a clean VIOLENT NIGHT game directory from the official template.
-- [ ] Implement state, calculations, executables, events and overrides according to the pinned SDK.
-- [ ] Add deterministic unit tests for approved cluster evaluation, cascades, multipliers, feature transitions and win caps.
-- [ ] Keep generated outputs separate from source code and document required publishing artifacts.
+- [ ] Establish `games/violent_night/` inside a checkout of pinned Math SDK (`141b4e89065ac4400769709a919259a923430c4d`).
+- [ ] Port provisional rules into SDK-native state, calculations, executables, events and overrides; do not copy sample-game math.
+- [ ] Add deterministic unit tests for cluster evaluation, cascades, multipliers, feature transitions and win caps.
+- [ ] Generate SDK-native books and lookup tables for every paid mode; optimize weights and run official format checks.
+- [ ] Preserve Studio `index.json`, LUT CSV and compressed JSONL books separately from source.
 
-**Gate:** Do not start game-specific math until Priority 0 decisions are approved.
+**Gate:** Implement the SDK integration scaffold and deterministic mechanics now. Do not optimize or publish a mode until its complete rules and paid cost are resolved.
 
 **Exit criteria:** Tests pass and a small development build can be generated reproducibly.
 
 ### Stage 2 — Math design and simulation
 
 - [ ] Design symbol distributions and paytable from approved rules.
-- [ ] Simulate every paid mode independently.
-- [ ] Measure RTP, volatility, hit frequency, base-game/feature contribution, bonus frequency, max-win probability and cap behavior.
+- [ ] Run 10,000,000 standalone diagnostic Base rounds and 1,000,000 diagnostic rounds per paid-feature mode by default.
+- [ ] Generate SDK-native discrete books and optimize per-mode LUT weights.
+- [ ] Calculate weighted RTP, volatility, hit frequency, feature contribution, bonus frequency and max-win probability from final LUTs.
 - [ ] Verify the maximum win is 50,000× on the approved mode-cost basis.
 - [ ] Preserve simulation reports and configuration alongside the relevant build/version.
 
-**Exit criteria:** All mode-specific math meets documented Stake Engine requirements and approved targets.
+**Exit criteria:** Every mode has SDK-generated books, optimized weights, matching book/LUT payouts and successful official format checks; each mode's weighted RTP is within Stake Engine's acceptance band and rare-event targets are separately evidenced.
 
 ### Stage 3 — Frontend
 
