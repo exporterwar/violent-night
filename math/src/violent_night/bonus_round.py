@@ -33,6 +33,7 @@ def settle_bonus_spin(
     cascades: CascadeResult,
     wager_x: float,
     previous_round_win_x: float = 0.0,
+    paid_mode: PaidMode = PaidMode.BASE,
     rules: Rules = DEFAULT_RULES,
     bonus_config: BonusConfig = DEFAULT_BONUS_CONFIG,
     feature_config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
@@ -44,13 +45,14 @@ def settle_bonus_spin(
     Chasers and retrigger Scatters are counted once on the final post-cascade
     board. Feature awards are applied before consuming the just-played spin,
     so a retrigger on the final scheduled spin correctly keeps the bonus alive.
-    The max-win cap is cumulative across the entire paid round.
+    The max-win cap is cumulative across the entire paid round. Pass the
+    originating paid mode (BASE or BONUS_BUY) for correct mode attribution.
     """
     if not bonus.active or bonus.spins_remaining <= 0:
         raise ValueError("cannot settle a bonus spin when no spin is active")
     multiplier_used = features.multiplier
     settlement = settle_win(
-        PaidMode.BASE,
+        paid_mode,
         cascades.total_payout_x,
         wager_x,
         multiplier=multiplier_used,
