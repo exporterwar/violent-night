@@ -32,17 +32,21 @@ class GameConfig(Config):
         self.num_reels = 7
         self.num_rows = [7] * self.num_reels
 
-        # Provisional values copied from the current project math rules.
-        # Do not publish before the complete paytable and distributions are calibrated.
-        symbol_ranges = {
-            "A": ((5, 5), 0.20),
-            "K": ((5, 5), 0.18),
-            "Q": ((5, 5), 0.16),
-            "J": ((5, 5), 0.14),
-            "MASK": ((5, 5), 0.12),
-            "RAVEN": ((5, 5), 0.10),
+        # Provisional paytable copied from math/src/violent_night/rules.py.
+        # This is a development parity step, not a calibrated or approved paytable.
+        tier_table = {
+            "A": [(5,.20),(6,.30),(7,.45),(8,.65),(9,.90),(10,1.20),(12,1.80),(15,2.80),(20,5),(25,8),(30,12),(35,18),(40,28),(49,50)],
+            "K": [(5,.25),(6,.35),(7,.55),(8,.75),(9,1),(10,1.4),(12,2.1),(15,3.2),(20,6),(25,9.5),(30,15),(35,22),(40,34),(49,60)],
+            "Q": [(5,.30),(6,.45),(7,.65),(8,.90),(9,1.2),(10,1.6),(12,2.4),(15,3.8),(20,7),(25,11),(30,17),(35,26),(40,40),(49,75)],
+            "J": [(5,.35),(6,.50),(7,.75),(8,1),(9,1.4),(10,1.9),(12,2.8),(15,4.4),(20,8),(25,13),(30,20),(35,30),(40,48),(49,90)],
+            "MASK": [(5,.45),(6,.65),(7,.95),(8,1.3),(9,1.8),(10,2.4),(12,3.6),(15,5.5),(20,10),(25,16),(30,25),(35,38),(40,60),(49,120)],
+            "RAVEN": [(5,.60),(6,.85),(7,1.2),(8,1.7),(9,2.3),(10,3),(12,4.5),(15,7),(20,13),(25,21),(30,32),(35,50),(40,80),(49,160)],
         }
-        pay_group = {(span, symbol): payout for symbol, (span, payout) in symbol_ranges.items()}
+        pay_group = {}
+        for symbol, tiers in tier_table.items():
+            for index, (minimum, payout) in enumerate(tiers):
+                maximum = tiers[index + 1][0] - 1 if index + 1 < len(tiers) else 49
+                pay_group[((minimum, maximum), symbol)] = payout
         self.paytable = self.convert_range_table(pay_group)
 
         self.include_padding = True
