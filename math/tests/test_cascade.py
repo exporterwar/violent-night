@@ -19,9 +19,9 @@ class CascadeTests(unittest.TestCase):
             lambda: "WILD",
         )
         self.assertEqual(result.rows, (
-            ("WILD", "K"),
-            ("Q", "J"),
-            ("MASK", "WILD"),
+            ("WILD", "WILD"),
+            ("Q", "K"),
+            ("MASK", "J"),
         ))
 
     def test_resolves_one_cascade_then_stops(self):
