@@ -1,7 +1,7 @@
 # Paid-mode entry models
 
 - **Bonus Buy:** a separate 100x paid mode. It enters the standard bonus directly without requiring a Scatter trigger. Its provisional award is the configured standard bonus-spin count and its starting multiplier is 2x.
-- **Super Spin 1:** a separate paid mode with a locked 32x starting multiplier.
-- **Super Spin 2:** a separate paid mode with a locked 128x starting multiplier.
+- **Super Spin 1:** costs **250x base bet** and starts with a **32x game multiplier**.
+- **Super Spin 2:** costs **1,000x base bet** and starts with a **128x game multiplier**.
 
-Super Spin purchase prices are deliberately mandatory function inputs. The 32x and 128x values are multipliers, never prices. The models do not assign commercial prices or imply that Super Spins enter the standard bonus state. Bonus Buy spin count and the bonus feature rules remain provisional until approved.
+The purchase price is the RTP denominator for that paid mode; the starting multiplier is a separate game mechanic. Neither Super Spin is assumed to enter the standard Bonus state. Exact board-generation, multiplier placement/application, cascade interaction and per-mode math remain unapproved and must be specified before these modes are enabled in the Stake Engine configuration. Bonus Buy spin count and bonus feature rules also remain provisional.
