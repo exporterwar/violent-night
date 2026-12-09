@@ -47,31 +47,11 @@ class GameState(GameStateOverride):
             self.set_end_tumble_event()
             self.win_manager.update_gametype_wins(self.gametype)
 
-            # The multiplier used for this spin stays fixed. Growth applies to
-            # the next free spin, not to later cascades in the same spin.
-            if winning_cascades:
-                self.bonus_multiplier = min(
-                    self.bonus_multiplier + winning_cascades, 512
-                )
+            # Apply growth only after all cascades in this spin have settled.
+            self.grow_violent_night_bonus_multiplier(winning_cascades)
 
-            # Count Chasers once on the final post-cascade board.
-            chasers = self.count_special_symbols("chaser")
-            self.chasers_collected += chasers
-            chaser_awards, self.chasers_collected = divmod(
-                self.chasers_collected, 5
-            )
-            if chaser_awards:
-                already_awarded = max(0, self.tot_fs - 10)
-                remaining_award_room = max(0, 30 - already_awarded)
-                extra_spins = min(chaser_awards * 3, remaining_award_room)
-                self.tot_fs += extra_spins
-                if extra_spins:
-                    self.record({
-                        "kind": chasers,
-                        "symbol": "chaser",
-                        "gametype": self.gametype,
-                    })
-
+            # Features are evaluated once on the final post-cascade board.
+            self.collect_violent_night_chasers()
             if self.check_fs_condition():
                 self.update_fs_retrigger_amt()
 
