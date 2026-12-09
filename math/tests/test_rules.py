@@ -10,6 +10,7 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(r.max_win_x, 50_000)
         self.assertEqual(r.bonus_buy_cost_x, 100)
         self.assertEqual((r.super_spin_1_multiplier, r.super_spin_2_multiplier), (32, 128))
+        self.assertEqual((r.super_spin_1_cost_x, r.super_spin_2_cost_x), (250, 1000))
 
     def test_paytable_tiers(self):
         self.assertEqual(payout_for("A", 4), 0)
