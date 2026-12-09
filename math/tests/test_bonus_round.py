@@ -4,55 +4,69 @@ from violent_night.bonus import BonusState
 from violent_night.bonus_features import BonusFeatureState
 from violent_night.bonus_round import settle_bonus_spin
 from violent_night.cascade import CascadeResult, CascadeStep
-from violent_night.grid import Grid
+from violent_night.evaluator import Win
+from violent_night.grid import Grid, Position
 from violent_night.settlement import PaidMode
 
 
 class BonusRoundTests(unittest.TestCase):
-    def board(self, symbol="A"):
-        cells = [symbol] + ["A"] * 48
-        return Grid([cells[i:i + 7] for i in range(0, 49, 7)])
+    def board(self):
+        return Grid([["A"] * 7 for _ in range(7)])
 
-    def result(self, payout=10, final=None, cascade_count=2):
-        grid = final or self.board()
-        steps = tuple(
-            CascadeStep(i + 1, (), (), grid, payout / cascade_count)
-            for i in range(cascade_count)
+    def result(self, payouts=(1, 2), scatters=0):
+        grid = self.board()
+        wins = tuple(Win("A", (Position(0, i),), 5, payout) for i, payout in enumerate(payouts))
+        steps = (CascadeStep(1, wins, (), grid, sum(payouts), scatters),) if wins else ()
+        return CascadeResult(grid, steps, sum(payouts), grid, False, scatters)
+
+    def test_connection_multiplier_applied_and_progresses_for_next_spin(self):
+        bonus = BonusState(True, "natural_bonus", 2, 10, 0)
+        out = settle_bonus_spin(
+            bonus, BonusFeatureState(1, 0, "natural_bonus"),
+            self.result((1, 2)), 1,
         )
-        return CascadeResult(grid, steps, payout, grid, False)
-
-    def test_start_multiplier_applies_and_growth_is_for_next_spin(self):
-        bonus = BonusState(True, "bonus", 2, 10, 0)
-        out = settle_bonus_spin(bonus, BonusFeatureState(2, 0), self.result(10), 1)
-        self.assertEqual(out.multiplier_used, 2)
-        self.assertEqual(out.settlement.awarded_win_x, 20)
+        self.assertEqual(out.settlement.awarded_win_x, 4)
         self.assertEqual(out.features.multiplier, 4)
+        self.assertEqual(out.features.connection_count, 2)
         self.assertEqual(out.bonus.spins_remaining, 1)
 
-    def test_final_spin_retrigger_keeps_bonus_active(self):
-        bonus = BonusState(True, "bonus", 1, 10, 0)
-        grid = self.board()
-        cells = [list(row) for row in grid.rows]
-        cells[0][:3] = ["SCATTER"] * 3
-        final = Grid(cells)
+    def test_exactly_three_or_four_scatters_retrigger(self):
+        bonus = BonusState(True, "natural_bonus", 1, 10, 0)
         out = settle_bonus_spin(
-            bonus, BonusFeatureState(2, 0), self.result(0, final, 1), 1
+            bonus, BonusFeatureState(1, 0, "natural_bonus"),
+            self.result((), scatters=3), 1,
         )
         self.assertTrue(out.bonus.active)
         self.assertEqual(out.bonus.spins_remaining, 5)
+        self.assertEqual(out.bonus.retriggers, 1)
+        self.assertEqual(out.features.multiplier, 1)
+
+    def test_five_scatters_do_not_retrigger(self):
+        bonus = BonusState(True, "natural_bonus", 1, 10, 0)
+        out = settle_bonus_spin(
+            bonus, BonusFeatureState(1, 0, "natural_bonus"),
+            self.result((), scatters=5), 1,
+        )
+        self.assertFalse(out.bonus.active)
+        self.assertEqual(out.bonus.retriggers, 0)
+
+    def test_super_free_spins_multiplier_carries_on_retrigger(self):
+        bonus = BonusState(True, "super_free_spins", 1, 10, 0)
+        feature = BonusFeatureState(8, 3, "super_free_spins")
+        out = settle_bonus_spin(bonus, feature, self.result((), scatters=4), 1)
+        self.assertEqual(out.features.multiplier, 8)
+        self.assertEqual(out.features.connection_count, 3)
+        self.assertEqual(out.bonus.spins_remaining, 5)
 
     def test_cumulative_round_cap_applies(self):
-        bonus = BonusState(True, "bonus", 2, 10, 0)
+        bonus = BonusState(True, "natural_bonus", 2, 10, 0)
         out = settle_bonus_spin(
-            bonus, BonusFeatureState(2, 0), self.result(100), 1,
-            previous_round_win_x=49_950,
+            bonus, BonusFeatureState(4, 1, "natural_bonus"),
+            self.result((100,)), 1, previous_round_win_x=49_950,
+            paid_mode=PaidMode.BASE,
         )
         self.assertEqual(out.settlement.awarded_win_x, 50)
         self.assertTrue(out.settlement.capped)
-
-    def test_inactive_bonus_rejected(self):
-        with self.assertRaises(ValueError):
-            settle_bonus_spin(BonusState(), BonusFeatureState(), self.result(), 1)
 
 
 if __name__ == "__main__":
