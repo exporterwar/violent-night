@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - "sdk/violent_night/**"
-      - "sdk/violent_night/**"
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
       - ".github/workflows/stake-engine-sdk-compatibility.yml"
   push:
     paths:
+      - "sdk/violent_night/**"
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
