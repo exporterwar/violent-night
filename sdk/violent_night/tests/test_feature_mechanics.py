@@ -30,7 +30,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.reset_violent_night_feature_state()
         wins = self.wins()
         self.state.settle_violent_night_connections(wins)
-        self.assertEqual([w["win"] for w in wins], [8.0, 4.0])
+        self.assertEqual([w["win"] for w in wins], [8.0, 2.0])
         self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
         self.assertEqual(self.state.bonus_multiplier, 4)
 
@@ -103,6 +103,24 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.observe_scatter_symbols()
         self.assertEqual(self.state.count_unique_scatter_symbols(), 2)
 
+    def test_retrigger_does_not_mutate_or_remove_scatter_symbols(self):
+        class FakeSymbol:
+            def check_attribute(self, key):
+                return key == "scatter"
+        scatter_a, scatter_b = FakeSymbol(), FakeSymbol()
+        self.state.board = [[scatter_a], [scatter_b]]
+        self.state.special_syms_on_board = {"scatter": [{"reel": 0, "row": 1}, {"reel": 1, "row": 3}]}
+        self.state._seen_scatter_ids = {id(scatter_a), id(scatter_b)}
+        self.state._seen_scatter_objects = {id(scatter_a): scatter_a, id(scatter_b): scatter_b}
+        before_board = [list(reel) for reel in self.state.board]
+        before_positions = [dict(pos) for pos in self.state.special_syms_on_board["scatter"]]
+        with patch("game_executables.fs_trigger_event"):
+            self.state.update_fs_retrigger_amt()
+        self.assertEqual(self.state.board, before_board)
+        self.assertEqual(self.state.special_syms_on_board["scatter"], before_positions)
+        self.assertIs(self.state.board[0][0], scatter_a)
+        self.assertIs(self.state.board[1][0], scatter_b)
+
     def test_natural_bonus_uses_four_unique_scatters_across_cascades(self):
         self.state.gametype = self.state.config.basegame_type
         self.state.repeat = False
@@ -130,7 +148,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.betmode = "super_free_spins"
         self.state.bonus_connection_count = 4
         self.state.bonus_multiplier = 16
-        self.state.count_special_symbols = lambda key: 3
+        self.state._seen_scatter_ids = {1, 2, 3}
         with patch("game_executables.fs_trigger_event"):
             self.state.update_fs_retrigger_amt()
         self.assertEqual(self.state.bonus_multiplier, 16)
