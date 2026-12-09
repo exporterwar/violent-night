@@ -22,7 +22,7 @@ class BonusRoundResult:
     features: BonusFeatureState
     settlement: Settlement
     scatter_count: int
-     multiplier_used: int
+    multiplier_used: int
 
 
 def settle_bonus_spin(
