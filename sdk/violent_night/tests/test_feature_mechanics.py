@@ -69,7 +69,7 @@ class FeatureMechanicsTests(unittest.TestCase):
     def test_five_or_more_scatters_do_not_retrigger(self):
         for count in (5, 6, 9):
             self.state.bonus_retriggers = 0
-            self.state.count_special_symbols = lambda key, n=count: n
+            self.state._seen_scatter_ids = set(range(count))
             with patch("game_executables.fs_trigger_event") as event:
                 self.state.update_fs_retrigger_amt()
             event.assert_not_called()
@@ -120,7 +120,7 @@ class FeatureMechanicsTests(unittest.TestCase):
     def test_regular_retrigger_resets_multiplier_progression(self):
         self.state.bonus_connection_count = 4
         self.state.bonus_multiplier = 16
-        self.state.count_special_symbols = lambda key: 3
+        self.state._seen_scatter_ids = {1, 2, 3}
         with patch("game_executables.fs_trigger_event"):
             self.state.update_fs_retrigger_amt()
         self.assertEqual(self.state.bonus_multiplier, 1)
