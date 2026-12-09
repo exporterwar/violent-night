@@ -56,7 +56,10 @@ class GameConfig(Config):
         # reachable triggering count so dense reel stops cannot raise KeyError.
         self.freespin_triggers = {
             self.basegame_type: {count: 10 for count in range(4, 50)},
-            self.freegame_type: {3: 5, 4: 5},
+            self.freegame_type: {
+                count: (5 if count in (3, 4) else 0)
+                for count in range(3, 50)
+            },
         }
         self.anticipation_triggers = {
             self.basegame_type: 3,
