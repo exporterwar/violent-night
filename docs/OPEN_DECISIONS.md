@@ -16,6 +16,9 @@ This register contains product decisions that must come from the owner. No item 
 - Super Spin 1 purchase price: 250× base bet.
 - Super Spin 2 purchase price: 1,000× base bet.
 - The 32× and 128× values are game multipliers, not purchase prices.
+- Super Spin 1 applies its current multiplier across the full 7×7 grid, starting at 32×. A winning connection doubles the multiplier for the next spin; without a winning connection, the multiplier stays unchanged.
+- Super Spin 2 uses the same full-grid, connection-based doubling rule, starting at 128×.
+- The multiplier ceiling and the number/termination condition of spins in each Super Spin remain open; do not infer them from the general 512× board-multiplier setting.
 
 ## Priority 0 — Required before math implementation
 
