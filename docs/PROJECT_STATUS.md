@@ -21,6 +21,9 @@ This file deliberately separates user-confirmed parameters from design proposals
 | Super Spin 2 price | 1,000× base bet |
 | Super Spin 1 multiplier progression | Starts at 32× across the full 7×7 grid; after a winning connection, doubles for the next spin; otherwise remains unchanged |
 | Super Spin 2 multiplier progression | Starts at 128× across the full 7×7 grid; after a winning connection, doubles for the next spin; otherwise remains unchanged |
+| Super Spin multiplier ceiling | 512× for both Super Spins; further winning spins remain at 512× |
+| Super Spin continuation | Winning connections continue the sequence; no winning connection ends it |
+| Super Spin max win | 50,000× cumulative awarded winnings; reaching the cap ends the sequence |
 
 ### Special-bet distinction
 
@@ -51,7 +54,7 @@ The following are not locked:
 - Retrigger rules and bonus multiplier progression/carry rules.
 - Whether Bonus Buy triggers the regular Bonus, Super Bonus, or another defined feature.
 - Bonus Chaser trigger, collection, award and retrigger behavior.
-- Exact Super Spin 1 and Super Spin 2 board layouts and multiplier application/aggregation.
+- Exact Super Spin board-generation details and remaining cascade/settlement integration.
 - Per-mode RTP targets and mode identifiers.
 - Max-win handling, including whether the 50,000× cap is measured against the paid mode cost for every mode.
 - Volatility, hit frequency, feature frequency and max-win probability acceptance targets.
