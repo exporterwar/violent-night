@@ -33,7 +33,7 @@ The owner-approved gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_A
 | Core Python tests | Rewritten; GitHub Actions runs queued, no passing result recorded |
 | Stake Engine SDK adapter | Template-shaped files and mode declarations updated; gameplay parity incomplete |
 | Chaser static-book representation | Technical blocker: player-controlled stop semantics unverified |
-| Free Spin Scatter removal/tumble after retrigger | Not yet wired into cascade resolver; must be reconciled before parity sign-off |
+| Free Spin Scatter removal/tumble after retrigger | Python resolver updated; SDK parity pending |
 | Discrete books / optimized LUTs | Not generated or certified |
 | Web SDK event playback | Not integrated |
 | RGS staging / Studio upload | Not performed |
