@@ -1,0 +1,86 @@
+# VIOLENT NIGHT — Open Decision Register
+
+This register contains product decisions that must come from the owner. No item below is approved merely because it is listed here.
+
+## Locked parameters (reference only)
+
+- Game: VIOLENT NIGHT
+- Grid: 7 columns × 7 rows
+- Mechanic: Cluster Pays
+- Target RTP: 96%
+- Maximum win: 50,000×
+- Bonus entry multiplier: 2×
+- Bonus Buy price: 100× base bet
+- Super Spin 1 starting multiplier: 32×
+- Super Spin 2 starting multiplier: 128×
+- The 32× and 128× values are game multipliers, not purchase prices.
+- Super Spin purchase prices are not yet decided.
+
+## Priority 0 — Required before math implementation
+
+### D-01. Symbol inventory and paytable
+Choose every regular and special symbol, the number of symbol tiers, and the payout values for each valid cluster size. Define whether payout values are fixed multipliers or another representation.
+
+### D-02. Cluster definition
+Choose the minimum cluster size and adjacency rule (for example, orthogonal-only or diagonal-inclusive). Define whether one symbol can belong to more than one winning cluster in the same evaluation.
+
+### D-03. Cascade/refill sequence
+Confirm whether wins tumble/cascade. Specify the exact sequence: evaluate, award, remove, refill, re-evaluate, and when the round ends. Define simultaneous-win handling.
+
+### D-04. Wild rules
+Define which symbols Wild substitutes for, whether it can appear in every mode, and how it interacts with Scatter, multiplier symbols and cluster awards.
+
+### D-05. Scatter and base feature triggers
+Define Scatter count thresholds, whether positions matter, and what each threshold awards.
+
+### D-06. Bonus and Super Bonus
+Define the trigger condition, initial spins, differences between Bonus and Super Bonus, and whether a direct trigger is possible.
+
+### D-07. Retrigger and multiplier progression
+Define retrigger conditions, maximum spins, multiplier start/increment/reset rules, and whether the multiplier applies per cluster, per cascade, per spin or to the feature total.
+
+### D-08. Bonus Chaser
+Define what the symbol/feature is, how it is collected, the threshold, award, whether it persists across spins/cascades and whether it can retrigger.
+
+### D-09. Bonus Buy award
+Confirm exactly what the 100× purchase awards: regular Bonus, Super Bonus, a guaranteed trigger, or another fully specified mode. Define whether the purchased round uses the same feature rules as a naturally triggered round.
+
+### D-10. Super Spin 1 mechanics
+Define the board-generation rules, how 32× is assigned, whether multiplier locations are fixed/random/weighted, and exactly how multipliers combine with cluster payouts and cascades.
+
+### D-11. Super Spin 2 mechanics
+Define the board-generation rules, how 128× is applied, and exactly how it combines with cluster payouts and cascades. Confirm whether it is a distinct mode or a feature within another mode.
+
+### D-12. Mode prices and accounting
+Confirm the cost of each paid mode. Specify whether 96% RTP is required for each mode independently, for the base game only, or for a defined weighted portfolio. Define whether 50,000× is measured against base bet or total player debit after the mode cost multiplier.
+
+## Priority 1 — Required before math acceptance
+
+### D-13. Statistical acceptance targets
+Set acceptable hit frequency, base-game RTP contribution, feature RTP contribution, bonus frequency, volatility metric(s), maximum-win probability and any other review thresholds.
+
+### D-14. Feature interaction matrix
+Define which features can occur together, which are mutually exclusive, and the order of precedence when multiple special symbols/features trigger.
+
+### D-15. Round and payout display rules
+Confirm whether displayed win amounts are per cascade, per spin, per feature or total round; define rounding and any display requirements.
+
+## Historical proposals — not approved
+
+The following were discussed as examples only:
+- 5-symbol minimum clusters and orthogonal adjacency.
+- Four low-value and four high-value symbols.
+- Example Scatter awards of 3/4/5+ symbols for 10/15/20 spins.
+- Bonus Chaser collection after a fixed count.
+- Random/selected multiplier positions for Super Spin 1 and full-grid multiplier application for Super Spin 2.
+
+None of these is an approved rule. Do not implement them without explicit owner approval.
+
+## Decision process
+
+For each decision:
+1. Record the owner's exact approved rule.
+2. Update `docs/PROJECT_STATUS.md` and this register.
+3. Add the decision date and a focused commit.
+4. Map the rule to the pinned SDK source and required tests.
+5. Only then implement math behavior.
