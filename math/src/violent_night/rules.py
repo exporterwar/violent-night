@@ -75,6 +75,7 @@ DEFAULT_RULES = Rules(
     bonus_entry_multiplier=2, bonus_buy_cost_x=100, bonus_spins=10,
     super_spin_1_multiplier=32, super_spin_2_multiplier=128,
     super_spin_1_cost_x=250, super_spin_2_cost_x=1000,
+    super_spin_multiplier_cap=512,
     symbols=(
         Symbol("A", SymbolKind.PAY, 10), Symbol("K", SymbolKind.PAY, 12),
         Symbol("Q", SymbolKind.PAY, 14), Symbol("J", SymbolKind.PAY, 16),
