@@ -47,7 +47,7 @@ Define the trigger condition, initial spins, differences between Bonus and Super
 **Partially approved:** During Free Spins, every additional 3 Scatters awards 5 extra Free Spins. Still define whether the 3-Scatter condition is per board or cumulative across cascades, whether multiple awards can occur on one board, maximum Free Spins, and bonus multiplier start/increment/reset and scope.
 
 ### D-08. Bonus Chaser
-**Partially approved:** Bonus Chaser is retained as a paid feature priced at 4× Base Bet and awards 10 Free Spins. Still define its trigger/purchase UX, whether any in-game Chaser symbol/collection mechanic exists, and how the paid feature enters the same Free Spins state. Do not infer a separate collection threshold.
+**Partially approved:** Bonus Chaser is retained as a paid feature priced at 4× Base Bet and awards 10 Free Spins. Still define its trigger/purchase UX and how the paid feature enters the same Free Spins state. Do not infer a separate collection threshold. The legacy code mechanic (collect 5 Chaser symbols → 3 extra Free Spins) is not approved by this decision and must not be conflated with the paid Bonus Chaser.
 
 ### D-09. Bonus Buy award
 **Partially approved:** 100× Base Bet awards 10 Free Spins. Still define whether the purchased round uses the same multiplier and retrigger rules as a naturally triggered round, and how its entry state is represented in the SDK.
