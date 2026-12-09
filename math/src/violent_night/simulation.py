@@ -15,7 +15,12 @@ from .bonus import detect_bonus_trigger, enter_bonus
 from .bonus_features import start_bonus_features
 from .bonus_round import settle_bonus_spin
 from .cascade import resolve_cascades
-from .paid_modes import start_bonus_buy, start_super_spin
+from .paid_modes import (
+    advance_super_spin_multiplier,
+    should_continue_super_spin,
+    start_bonus_buy,
+    start_super_spin,
+)
 from .rng import generate_grid, make_symbol_drawer
 from .rules import DEFAULT_RULES, Rules
 from .settlement import PaidMode, mode_wager, settle_win
@@ -47,12 +52,11 @@ class ModeSimulationReport:
     max_win_cap_hits: int
     bonus_rounds_triggered: int
     bonus_spins_played: int
+    super_spin_spins_played: int
     average_cascades_per_round: float
 
 
-def _run_bonus(
-    state, feature, rng, wager_x, previous_win, mode, rules
-):
+def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
     total_win = previous_win
     spins_played = 0
     cascades_played = 0
@@ -71,6 +75,40 @@ def _run_bonus(
         if total_win >= rules.max_win_x:
             break
     return total_win - previous_win, spins_played, cascades_played
+
+
+def _run_super_spin(entry, mode, wager_x, rng, rules):
+    """Run until a no-connection spin or the cumulative round win cap.
+
+    One spin is one generated 7x7 board plus its complete cascade resolution.
+    Any winning connection in that resolved spin advances the multiplier once
+    for the next spin. The current multiplier applies to all cascade wins on
+    the current board.
+    """
+    multiplier = entry.starting_multiplier
+    cumulative_win = 0.0
+    spins_played = 0
+    cascades_played = 0
+
+    while cumulative_win < rules.max_win_x:
+        board = generate_grid(rng, rules)
+        result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+        won_connection = bool(result.steps)
+        settled = settle_win(
+            mode, result.total_payout_x, wager_x,
+            multiplier=multiplier,
+            previous_round_win_x=cumulative_win,
+            rules=rules,
+        )
+        cumulative_win += settled.awarded_win_x
+        spins_played += 1
+        cascades_played += len(result.steps)
+
+        if not should_continue_super_spin(won_connection, cumulative_win, rules):
+            break
+        multiplier = advance_super_spin_multiplier(multiplier, won_connection, rules)
+
+    return cumulative_win, spins_played, cascades_played
 
 
 def simulate_paid_mode(
@@ -93,7 +131,7 @@ def simulate_paid_mode(
     )
     rng = random.Random(seed)
     returns: list[float] = []
-    bonus_triggers = bonus_spins = cascade_total = cap_hits = 0
+    bonus_triggers = bonus_spins = super_spin_spins = cascade_total = cap_hits = 0
 
     for _ in range(rounds):
         round_win = 0.0
@@ -112,14 +150,11 @@ def simulate_paid_mode(
             entry = start_super_spin(
                 paid_mode, super_spin_1_cost_x, super_spin_2_cost_x, rules
             )
-            board = generate_grid(rng, rules)
-            result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
-            settled = settle_win(
-                paid_mode, result.total_payout_x, wager,
-                multiplier=entry.starting_multiplier, rules=rules,
+            round_win, played, cascades = _run_super_spin(
+                entry, paid_mode, wager, rng, rules
             )
-            round_win = settled.awarded_win_x
-            cascade_total += len(result.steps)
+            super_spin_spins += played
+            cascade_total += cascades
 
         else:
             board = generate_grid(rng, rules)
@@ -168,6 +203,7 @@ def simulate_paid_mode(
         max_win_cap_hits=cap_hits,
         bonus_rounds_triggered=bonus_triggers,
         bonus_spins_played=bonus_spins,
+        super_spin_spins_played=super_spin_spins,
         average_cascades_per_round=cascade_total / rounds,
     )
 
