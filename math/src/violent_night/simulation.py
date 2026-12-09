@@ -172,6 +172,11 @@ def simulate_paid_mode(
     )
 
 
+def simulate_base_game(spins: int, seed: int, rules: Rules = DEFAULT_RULES) -> ModeSimulationReport:
+    """Backward-compatible base-mode entry point."""
+    return simulate_paid_mode(SimulationMode.BASE, spins, seed, rules)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run seeded VIOLENT NIGHT paid-mode simulations")
     parser.add_argument("--mode", choices=[item.value for item in SimulationMode], default="base")
