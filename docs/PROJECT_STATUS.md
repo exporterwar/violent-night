@@ -14,7 +14,10 @@ This file separates owner-confirmed parameters from provisional implementation a
 | Target RTP | 96.5% (target only; achieved RTP unverified) |
 | Maximum win | 50,000× (accounting denominator unresolved) |
 | Bonus multiplier at entry | 2× (scope/progression unresolved) |
-| Bonus Buy price | 100× base bet |
+| Bonus Buy price | 100× base bet → 10 Free Spins |
+| Bonus Chaser price | 4× base bet → 10 Free Spins |
+| Natural Scatter trigger | 4 Scatters → 10 Free Spins |
+| Free Spins retrigger | Every additional 3 Scatters → 5 extra Free Spins |
 | Super Spin 1 starting multiplier | 32× |
 | Super Spin 2 starting multiplier | 128× |
 | Super Spin 1 price | 250× base bet |
@@ -45,9 +48,9 @@ See `docs/OPEN_DECISIONS.md`. In particular:
 - Minimum cluster and adjacency.
 - Cascade/refill/evaluation sequence and simultaneous-win handling.
 - Wild and Scatter behavior.
-- Bonus/Super Bonus triggers, spins, retriggers and multiplier rules.
-- Bonus Chaser behavior (or explicit removal).
-- Exact Bonus Buy award.
+- Remaining Bonus/Super Bonus distinctions, multiplier progression and Free Spins state rules.
+- Bonus Chaser entry/purchase UX and SDK paid-mode implementation.
+- Scatter evaluation semantics (per board vs cascade, repeated awards, max Free Spins).
 - Final SDK-native Super Spin board/cascade/display behavior.
 - Per-mode RTP accounting and max-win denominator.
 - Statistical acceptance targets and feature interaction rules.
