@@ -43,6 +43,30 @@ class CascadeTests(unittest.TestCase):
         self.assertEqual(result.unique_scatter_count, 45)
         self.assertEqual(result.steps[0].unique_scatter_count, 45)
 
+    def test_free_spin_retrigger_scatters_are_removed_and_tumbled(self):
+        names = ("A", "K", "Q", "J", "MASK", "RAVEN")
+        rows = [[names[(row + col) % len(names)] for col in range(7)] for row in range(7)]
+        for row, col in ((0, 0), (3, 3), (6, 6)):
+            rows[row][col] = "SCATTER"
+        draws = iter(("A", "K", "Q"))
+        result = resolve_cascades(
+            Grid(rows), lambda: next(draws), free_spin=True
+        )
+        self.assertEqual(result.retrigger_scatter_count, 3)
+        self.assertEqual(result.unique_scatter_count, 3)
+        self.assertTrue(result.steps[0].is_scatter_clear)
+        self.assertFalse(any(cell == "SCATTER" for row in result.final_grid.rows for cell in row))
+
+    def test_base_game_scatters_are_not_cleared_by_free_spin_retrigger_rule(self):
+        names = ("A", "K", "Q", "J", "MASK", "RAVEN")
+        rows = [[names[(row + col) % len(names)] for col in range(7)] for row in range(7)]
+        for row, col in ((0, 0), (3, 3), (6, 6)):
+            rows[row][col] = "SCATTER"
+        result = resolve_cascades(Grid(rows), lambda: "A")
+        self.assertEqual(result.retrigger_scatter_count, 0)
+        self.assertEqual(result.unique_scatter_count, 3)
+        self.assertEqual(result.steps, ())
+
     def test_no_win_means_no_refill_calls(self):
         grid = Grid([["SCATTER"] * 7 for _ in range(7)])
         calls = []
