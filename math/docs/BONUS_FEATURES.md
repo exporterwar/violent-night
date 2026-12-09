@@ -1,19 +1,25 @@
 # VIOLENT NIGHT Bonus feature progression
 
-Status: provisional engineering defaults; not commercially approved or RTP-calibrated.
+Status: mixed — owner-approved entry/retrigger awards are recorded below; multiplier progression and legacy Chaser-symbol collection remain provisional.
 
-## Implemented provisional model
-- Bonus entry starts at 2x (the starting multiplier is a locked product parameter).
-- Each winning cascade during a bonus spin adds +1x to the persistent bonus multiplier.
-- Chasers are counted once from the completed bonus-spin board.
-- Every 5 collected Chasers awards 3 additional bonus spins.
-- Chaser awards respect the 30 total-spin award ceiling.
-- Chaser collection remainder carries between bonus spins.
-- The multiplier and Chaser counter are separate feature state and must be initialized at bonus entry.
+## Owner-confirmed rules
+- Natural trigger: 4 Scatters award 10 Free Spins.
+- Bonus Buy: 100× Base Bet awards 10 Free Spins.
+- Bonus Chaser: 4× Base Bet awards 10 Free Spins.
+- During Free Spins, every additional 3 Scatters awards 5 extra Free Spins.
 
-## Important boundaries
-- The multiplier increment, Chaser threshold, Chaser spin award, and 30-spin ceiling are provisional.
-- This module does not yet multiply cascade payouts, settle a complete bonus round, or integrate with SDK book events.
-- The caller must pass the actual number of winning cascades and Chasers from the resolved bonus-spin board exactly once.
-- No Chaser collection occurs outside an active bonus.
-- A full end-to-end bonus settlement and simulation are still required before RTP claims.
+## Provisional code behavior — not approved
+- Bonus entry starts at 2×; scope and progression are not fully specified.
+- Each winning cascade currently adds +1× to the persistent bonus multiplier.
+- The legacy module counts Chaser symbols on the completed bonus-spin board; every 5 collected Chasers currently awards 3 additional spins.
+- The legacy Chaser counter carries its remainder and uses a 30-spin award ceiling.
+
+These legacy Chaser-symbol rules are not the paid Bonus Chaser purchase rule and must not be treated as approved. Python and SDK tests still cover this legacy behavior and need revision before the new paid mode can be considered implemented.
+
+## Remaining implementation decisions
+- Define Scatter counting window: per final post-cascade board or cumulative across cascades.
+- Define whether each additional group of 3 Scatters awards 5 spins independently on the same board (e.g. 6 Scatters → 10 extra spins).
+- Define maximum Free Spins and whether the cap is shared by natural, Bonus Buy and Bonus Chaser entries.
+- Define bonus multiplier progression, reset and payout scope.
+- Define the Bonus Chaser purchase/entry UX and SDK paid-mode representation.
+- Reconcile Python settlement, SDK state/events and frontend event playback.
