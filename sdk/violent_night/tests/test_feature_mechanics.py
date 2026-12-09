@@ -1,4 +1,4 @@
-"""SDK adapter tests for approved multiplier progression and interim retrigger hook."""
+"""SDK adapter tests for approved multiplier progression and Scatter-preserving retriggers."""
 import unittest
 from unittest.mock import patch
 
@@ -57,12 +57,14 @@ class FeatureMechanicsTests(unittest.TestCase):
             self.state.tot_fs = 10
             self.state.bonus_spins_awarded = 10
             self.state.bonus_retriggers = 0
-            self.state.count_special_symbols = lambda key, n=count: n
+            self.state._seen_scatter_ids = set(range(count))
+            self.state.special_syms_on_board = {"scatter": [{"reel": i, "row": 2} for i in range(count)]}
             with patch("game_executables.fs_trigger_event") as event:
                 self.state.update_fs_retrigger_amt()
             self.assertEqual(self.state.tot_fs, 15)
+            self.assertEqual(self.state.bonus_spins_awarded, 15)
             self.assertEqual(self.state.bonus_retriggers, 1)
-            event.assert_called_once()
+            event.assert_called_once_with(self.state, basegame_trigger=False, freegame_trigger=True)
 
     def test_five_or_more_scatters_do_not_retrigger(self):
         for count in (5, 6, 9):
@@ -74,7 +76,7 @@ class FeatureMechanicsTests(unittest.TestCase):
 
     def test_retrigger_is_limited_to_three_per_bonus_round(self):
         self.state.bonus_retriggers = 3
-        self.state.count_special_symbols = lambda key: 3
+        self.state._seen_scatter_ids = {1, 2, 3}
         with patch("game_executables.fs_trigger_event") as event:
             self.state.update_fs_retrigger_amt()
         self.assertEqual(self.state.tot_fs, 10)
