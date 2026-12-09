@@ -35,6 +35,14 @@ class CascadeTests(unittest.TestCase):
         self.assertFalse(result.stopped_by_limit)
         self.assertEqual(result.final_grid.rows[0][:5], ("SCATTER",) * 5)
 
+    def test_unique_scatter_count_includes_initial_board_and_new_refills_once(self):
+        rows = [["SCATTER"] * 7 for _ in range(7)]
+        rows[0][:5] = ["A"] * 5
+        draws = iter(["SCATTER", "A", "A", "A", "A"])
+        result = resolve_cascades(Grid(rows), lambda: next(draws))
+        self.assertEqual(result.unique_scatter_count, 45)
+        self.assertEqual(result.steps[0].unique_scatter_count, 45)
+
     def test_no_win_means_no_refill_calls(self):
         grid = Grid([["SCATTER"] * 7 for _ in range(7)])
         calls = []
