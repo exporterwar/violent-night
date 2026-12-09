@@ -40,9 +40,12 @@ class GameExecutables(GameCalculations):
         if spins_added:
             self.tot_fs += spins_added
             self.bonus_spins_awarded += spins_added
-            add_chaser_collection_event(
-                self, collected, self.chasers_collected
-            )
+
+        # Emit progress even when fewer than five chasers have accumulated.
+        # This lets the client display the collection meter consistently.
+        add_chaser_collection_event(
+            self, collected, self.chasers_collected, spins_added
+        )
 
     def update_fs_retrigger_amt(self, scatter_key: str = "scatter"):
         """Award +5 spins for 3+ scatters, respecting the 30-spin total cap."""
