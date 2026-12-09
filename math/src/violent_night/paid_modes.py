@@ -1,6 +1,6 @@
 """Distinct entry models for Bonus Buy and Super Spin paid modes.
 
-Purchase prices for Super Spins remain explicit inputs until approved.
+Super Spin prices are owner-approved; gameplay mechanics remain gated pending specification.
 """
 from __future__ import annotations
 
