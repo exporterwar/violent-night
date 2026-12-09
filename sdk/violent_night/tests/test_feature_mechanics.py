@@ -35,6 +35,28 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.bonus_multiplier, 2)
         self.assertEqual(self.state.book.events, [])
 
+    def test_freegame_cluster_calculation_uses_persistent_bonus_multiplier(self):
+        self.state.gametype = self.state.config.freegame_type
+        self.state.bonus_multiplier = 32
+        with patch("game_calculations.Cluster.get_clusters", return_value=[]), \
+             patch("game_calculations.Cluster.evaluate_clusters", return_value=(
+                 self.state.board, {"totalWin": 0, "wins": []}, 0
+             )) as evaluate, \
+             patch("game_calculations.Cluster.record_cluster_wins"):
+            self.state.get_clusters_update_wins()
+        self.assertEqual(evaluate.call_args.kwargs["global_multiplier"], 32)
+
+    def test_basegame_cluster_calculation_keeps_sdk_global_multiplier(self):
+        self.state.gametype = self.state.config.basegame_type
+        self.state.global_multiplier = 7
+        with patch("game_calculations.Cluster.get_clusters", return_value=[]), \
+             patch("game_calculations.Cluster.evaluate_clusters", return_value=(
+                 self.state.board, {"totalWin": 0, "wins": []}, 0
+             )) as evaluate, \
+             patch("game_calculations.Cluster.record_cluster_wins"):
+            self.state.get_clusters_update_wins()
+        self.assertEqual(evaluate.call_args.kwargs["global_multiplier"], 7)
+
     def test_partial_chaser_collection_emits_progress_without_awarding_spins(self):
         self.state.count_special_symbols = lambda key: 2
         self.state.collect_violent_night_chasers()
