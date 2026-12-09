@@ -51,10 +51,16 @@ class GameConfig(Config):
 
         self.include_padding = True
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "chaser": ["C"]}
-        # The SDK indexes this map by the exact active scatter count.
+
+        # SDK update_freespin_amount performs an exact dictionary lookup using
+        # the number of scatters visible on the full 7x7 board. Supply every
+        # reachable triggering count so dense reel stops cannot raise KeyError.
         self.freespin_triggers = {
-            self.basegame_type: {4: 10, 5: 12, 6: 15, 7: 18, 8: 20},
-            self.freegame_type: {3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5},
+            self.basegame_type: {
+                count: (10 if count == 4 else 12 if count == 5 else 15 if count == 6 else 18 if count == 7 else 20)
+                for count in range(4, 50)
+            },
+            self.freegame_type: {count: 5 for count in range(3, 50)},
         }
         self.anticipation_triggers = {
             self.basegame_type: 3,
@@ -79,8 +85,6 @@ class GameConfig(Config):
                 is_feature=True,
                 is_buybonus=False,
                 distributions=[
-                    # Quotas stratify diagnostic book generation; the optimizer
-                    # determines final weighted probabilities in the LUT.
                     Distribution(
                         criteria="wincap",
                         quota=0.001,
