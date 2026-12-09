@@ -60,8 +60,8 @@ jobs:
           assert config.game_id == "violent_night"
           assert config.num_reels == 7
           assert config.num_rows == [7] * 7
-          assert len(config.bet_modes) == 2
-          assert [mode.get_name() for mode in config.bet_modes] == ["base", "bonus_buy"]
+          assert len(config.bet_modes) == 3
+          assert [mode.get_name() for mode in config.bet_modes] == ["base", "bonus_buy", "super_free_spins"]
           assert all(mode.get_rtp() == 0.965 for mode in config.bet_modes)
           state = GameState(config)
           assert state.config is config
@@ -104,13 +104,23 @@ jobs:
           assert buy_state.triggered_freegame is True
           assert buy_state.fs > 0
           assert buy_state.final_win >= 0
-          print("VIOLENT NIGHT actual Base and Bonus Buy round tests passed")
+
+          super_state = GameState(config)
+          super_state.betmode = "super_free_spins"
+          super_state.criteria = "freegame"
+          super_state.run_spin(2, 98765)
+          assert super_state.triggered_freegame is True
+          assert super_state.fs > 0
+          assert super_state.final_win >= 0
+          print("VIOLENT NIGHT actual Base, Bonus Buy and Super Free Spins round tests passed")
           PY
           python -m unittest discover -s games/violent_night/tests -v
       - name: Verify required SDK entry points and reel assets
         run: |
           test -f .vendor/math-sdk/games/template/run.py
           test -f .vendor/math-sdk/games/violent_night/run.py
+          test -f .vendor/math-sdk/games/violent_night/game_optimization.py
+          test -f .vendor/math-sdk/games/violent_night/readme.txt
           test -f .vendor/math-sdk/games/violent_night/reels/BR0.csv
           test -f .vendor/math-sdk/games/violent_night/reels/FR0.csv
           test -f .vendor/math-sdk/utils/rgs_verification.py

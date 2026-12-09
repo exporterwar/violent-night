@@ -1,84 +1,54 @@
 # Stake Engine SDK Implementation Plan
 
-## Objective
+## Authority and pins
 
-Build VIOLENT NIGHT as a Stake Engine-compatible 7×7 Cluster Pays game using the official Math SDK and Web SDK, with math-generated outcomes consumed by the RGS and rendered by the frontend.
+Owner-approved gameplay rules: `OWNER_APPROVED_RULESET.md`. Math SDK pin: `141b4e89065ac4400769709a919259a923430c4d`. Web SDK pin: `1843d60cedb94b390e641b563f32ad64353bec5e`.
 
-## Verified source snapshots
+## Verified publication model
 
-- Math SDK: `141b4e89065ac4400769709a919259a923430c4d`
-- Web SDK: `1843d60cedb94b390e641b563f32ad64353bec5e`
+Stake Engine precomputes outcomes. The Math SDK produces ordered books, per-mode LUTs and `index.json`; the RGS selects a book row by LUT weight; the frontend replays returned book events. Official format details: https://stake-engine.com/docs/math/math-file-format.
 
-These are inspected upstream branch snapshots, not release tags or a compatibility certification. See `docs/SDK_SOURCE_AUDIT.md`.
+## Current implementation
 
-## Technical boundaries
+- Python diagnostic rules and tests have been reconciled on `feat/approved-rules-reconciliation`.
+- SDK adapter has Base, Regular Bonus Buy (50×) and Super Free Spins (100×) mode declarations, plus the template-named optimization entry point and game readme.
+- Bonus Chaser (4×) is intentionally excluded from SDK paid modes pending a verified player-controlled stop mechanism.
+- Reel strips still contain legacy `C` placeholders; paytable/reels/weights remain provisional.
+- SDK scatter accumulation and connection-level multiplier payout are not yet equivalent to the Python rules.
+- No final books/LUTs, Web SDK integration, RGS staging or Studio upload exist.
 
-- **Math SDK:** Python-based game math, state transitions, outcome generation, simulation, lookup tables and publishing assets.
-- **Web SDK:** Svelte/PixiJS frontend, presentation and animation of server-provided book events.
-- **RGS:** Wallet/session integration and round lifecycle. The frontend must not calculate or decide payouts.
-- **Source of truth:** Exact SDK source and official docs. Sample games are references for structure and code paths, not approved payout math.
+## Work stages
 
-## Stages
+### Stage 1 — Complete SDK-native gameplay parity
 
-### Stage 0 — Specification and source verification
+- Rebuild reel strips from an approved symbol distribution; no legacy Chaser symbol.
+- Implement per-spin unique Scatter accumulation across initial board and all cascades.
+- Trigger Natural Bonus only after the full Base spin cascade chain; fixed 10 Free Spins for 4+ Scatters.
+- Implement exact 3/4 Scatter retrigger, +5 spins, maximum 3 per Bonus round.
+- Implement per-winning-connection multiplier progression and reset/carry behavior for each Bonus mode.
+- Map all events to the pinned Web SDK contract.
+- Resolve whether Chaser player stop can be represented by the precomputed outcome/RGS contract.
 
-- [x] Inspect repository and current project docs.
-- [x] Inspect official Math SDK template and 7×7 cluster sample source.
-- [x] Inspect Web SDK cluster app event types, handlers and playback utilities.
-- [x] Record inspected source SHAs and relevant source paths.
-- [x] Record documented Windows toolchain requirements.
-- [ ] Complete RGS schema verification against the current API contract and staging behavior.
-- [ ] Obtain owner approval for all Priority 0 product decisions.
-- [ ] Verify the exact Studio math file format and acceptance requirements for generated VIOLENT NIGHT assets.
+### Stage 2 — Math calibration and publication
 
-**Current status:** Source inspection is substantially complete; product approval and end-to-end RGS/Studio verification remain open. The audit did not execute either SDK.
+- Calibrate each supported paid mode independently to the official RTP acceptance band.
+- Generate all outcomes and optimize integer LUT weights.
+- Verify every LUT payout against its corresponding book `payoutMultiplier`.
+- Run official format/statistics checks; calculate exact max-win probability from final book weights.
+- Do not use Monte Carlo alone to claim rare-event probability.
 
-### Stage 1 — Math SDK foundation
+### Stage 3 — Frontend and RGS
 
-- [ ] Establish `games/violent_night/` inside a checkout of pinned Math SDK (`141b4e89065ac4400769709a919259a923430c4d`).
-- [ ] Port provisional rules into SDK-native state, calculations, executables, events and overrides; do not copy sample-game math.
-- [ ] Add deterministic unit tests for cluster evaluation, cascades, multipliers, feature transitions and win caps.
-- [ ] Generate SDK-native books and lookup tables for every paid mode; optimize weights and run official format checks.
-- [ ] Preserve Studio `index.json`, LUT CSV and compressed JSONL books separately from source.
+- Replace local demo randomness with authoritative book playback.
+- Map every event to pinned Web SDK event handlers.
+- Test authenticate, play, end-round, wallet settlement, replay and reconnect in authorized staging.
 
-**Gate:** Implement the SDK integration scaffold and deterministic mechanics now. Do not optimize or publish a mode until its complete rules and paid cost are resolved.
+### Stage 4 — Release
 
-**Exit criteria:** Tests pass and a small development build can be generated reproducibly.
+- Complete `docs/RELEASE_CHECKLIST.md`.
+- Record exact SDK SHAs, CI runs, book/LUT hashes, per-mode stats and staging evidence.
+- Submit to Studio only after every gate passes.
 
-### Stage 2 — Math design and simulation
+## Non-negotiable constraints
 
-- [ ] Design symbol distributions and paytable from approved rules.
-- [ ] Run 10,000,000 standalone diagnostic Base rounds and 1,000,000 diagnostic rounds per paid-feature mode by default.
-- [ ] Generate SDK-native discrete books and optimize per-mode LUT weights.
-- [ ] Calculate weighted RTP, volatility, hit frequency, feature contribution, bonus frequency and max-win probability from final LUTs.
-- [ ] Verify the maximum win is 50,000× on the approved mode-cost basis.
-- [ ] Preserve simulation reports and configuration alongside the relevant build/version.
-
-**Exit criteria:** Every mode has SDK-generated books, optimized weights, matching book/LUT payouts and successful official format checks; each mode's weighted RTP is within Stake Engine's acceptance band and rare-event targets are separately evidenced.
-
-### Stage 3 — Frontend
-
-- [ ] Implement the 7×7 presentation using the verified Web SDK architecture.
-- [ ] Consume the actual Math SDK/RGS book-event contract.
-- [ ] Animate wins, cascades, feature transitions and special spins without inventing outcomes client-side.
-- [ ] Add rules, paytable, bet controls, accessibility/responsive behavior and required confirmations.
-
-**Exit criteria:** Every supported event renders correctly and displayed results match server/RGS results.
-
-### Stage 4 — RGS integration and QA
-
-- [ ] Implement the documented authentication, play and end-round lifecycle.
-- [ ] Test incomplete rounds, zero-payout completion and non-zero payout completion.
-- [ ] Verify currency precision, bet modes, limits, replay and reconnect behavior.
-- [ ] Run end-to-end tests across all modes and device sizes.
-
-**Exit criteria:** RGS integration, math outputs, frontend and approval checklist are verified together.
-
-## Engineering rules
-
-- Never hardcode a payout in the frontend.
-- Never use a sample game's RTP, paytable, symbol weights, win cap or feature price as VIOLENT NIGHT math.
-- Never change a published math configuration without regenerating and revalidating dependent artifacts.
-- Record SDK commit hashes, build commands and simulation results.
-- Do not commit secrets, session IDs, wallet credentials or private keys.
-- Keep generated/publishable artifacts only where required by the current Studio publishing workflow; do not blanket-ignore them without checking the output contract.
+Never copy sample-game math or fabricate SDK APIs. Never claim RTP certification, SDK compatibility, RGS staging, Studio acceptance or production readiness without reproducible evidence.

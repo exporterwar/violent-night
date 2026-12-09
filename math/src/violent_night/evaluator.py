@@ -1,10 +1,4 @@
-"""Cluster-pay evaluation with Wild substitution for VIOLENT NIGHT.
-
-Wilds may substitute for one paying symbol at a time. A Wild can therefore
-participate in more than one symbol's evaluated win (a common cluster-game
-interpretation); this is provisional and must be confirmed against final rules.
-Scatter and Chaser never participate in paying clusters.
-"""
+"""Cluster evaluation with orthogonal adjacency and single-use Wild positions."""
 from __future__ import annotations
 
 from collections import deque
@@ -25,7 +19,13 @@ class Win:
 def evaluate_grid(
     grid: Grid[str], rules: Rules = DEFAULT_RULES
 ) -> tuple[Win, ...]:
-    """Return all qualifying symbol clusters in deterministic symbol order."""
+    """Return all qualifying clusters in symbol order.
+
+    Wild positions can substitute for any paying symbol, but each Wild position
+    is assigned to at most one winning cluster per board evaluation. Assignment
+    is deterministic in the configured paying-symbol order. Scatter never
+    participates in a cluster and is never substituted.
+    """
     if (grid.height, grid.width) != (rules.rows, rules.columns):
         raise ValueError(
             f"expected {rules.rows}x{rules.columns} grid, "
@@ -38,15 +38,26 @@ def evaluate_grid(
         raise ValueError(f"unknown symbols in grid: {sorted(unknown)}")
 
     wins: list[Win] = []
+    claimed_wilds: set[Position] = set()
     for symbol in rules.symbols:
         if symbol.kind is not SymbolKind.PAY:
             continue
-        eligible = {symbol.id, "WILD"}
+        eligible = {symbol.id}
+        eligible_positions = {
+            Position(row, column)
+            for row in range(grid.height)
+            for column in range(grid.width)
+            if grid[Position(row, column)] == symbol.id
+            or (
+                grid[Position(row, column)] == "WILD"
+                and Position(row, column) not in claimed_wilds
+            )
+        }
         visited: set[Position] = set()
         for row in range(grid.height):
             for column in range(grid.width):
                 start = Position(row, column)
-                if start in visited or grid[start] not in eligible:
+                if start in visited or start not in eligible_positions:
                     continue
                 queue = deque([start])
                 visited.add(start)
@@ -55,16 +66,17 @@ def evaluate_grid(
                     current = queue.popleft()
                     component.append(current)
                     for neighbour in grid.neighbours(current, ORTHOGONAL):
-                        if neighbour not in visited and grid[neighbour] in eligible:
+                        if neighbour in eligible_positions and neighbour not in visited:
                             visited.add(neighbour)
                             queue.append(neighbour)
-                size = len(component)
-                # A Wild-only component is not a paying-symbol cluster.
                 if not any(grid[position] == symbol.id for position in component):
                     continue
+                size = len(component)
                 payout = payout_for(symbol.id, size, rules)
                 if payout > 0:
-                    wins.append(
-                        Win(symbol.id, tuple(sorted(component)), size, payout)
+                    positions = tuple(sorted(component))
+                    wins.append(Win(symbol.id, positions, size, payout))
+                    claimed_wilds.update(
+                        position for position in positions if grid[position] == "WILD"
                     )
     return tuple(wins)

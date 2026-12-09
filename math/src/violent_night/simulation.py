@@ -19,6 +19,7 @@ from .paid_modes import (
     advance_super_spin_multiplier,
     should_continue_super_spin,
     start_bonus_buy,
+    start_super_free_spins,
     start_super_spin,
 )
 from .rng import generate_grid, make_symbol_drawer
@@ -29,6 +30,7 @@ from .settlement import PaidMode, mode_wager, settle_win
 class SimulationMode(str, Enum):
     BASE = "base"
     BONUS_BUY = "bonus_buy"
+    SUPER_FREE_SPINS = "super_free_spins"
     SUPER_SPIN_1 = "super_spin_1"
     SUPER_SPIN_2 = "super_spin_2"
 
@@ -62,7 +64,9 @@ def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
     cascades_played = 0
     while state.active:
         board = generate_grid(rng, rules)
-        result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+        result = resolve_cascades(
+            board, make_symbol_drawer(rng, rules), rules, free_spin=True
+        )
         settled = settle_bonus_spin(
             state, feature, result, wager_x,
             previous_round_win_x=total_win,
@@ -146,6 +150,17 @@ def simulate_paid_mode(
             cascade_total += cascades
             bonus_triggers += 1
 
+        elif mode is SimulationMode.SUPER_FREE_SPINS:
+            entry = start_super_free_spins(rules)
+            state, feature = entry.bonus, entry.features
+            earned, played, cascades = _run_bonus(
+                state, feature, rng, wager, round_win, paid_mode, rules
+            )
+            round_win += earned
+            bonus_spins += played
+            cascade_total += cascades
+            bonus_triggers += 1
+
         elif mode in (SimulationMode.SUPER_SPIN_1, SimulationMode.SUPER_SPIN_2):
             entry = start_super_spin(
                 paid_mode, super_spin_1_cost_x, super_spin_2_cost_x, rules
@@ -164,10 +179,10 @@ def simulate_paid_mode(
             )
             round_win = settled.awarded_win_x
             cascade_total += len(result.steps)
-            trigger = detect_bonus_trigger(result.final_grid)
+            trigger = detect_bonus_trigger(result.unique_scatter_count)
             if trigger.triggered and round_win < rules.max_win_x:
                 state = enter_bonus(trigger)
-                feature = start_bonus_features()
+                feature = start_bonus_features("natural_bonus")
                 earned, played, cascades = _run_bonus(
                     state, feature, rng, wager, round_win, paid_mode, rules
                 )

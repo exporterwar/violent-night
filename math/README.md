@@ -1,27 +1,19 @@
 # VIOLENT NIGHT Math Engine
 
-Executable Python math-engine and seeded Monte Carlo diagnostic layer for the 7×7 Cluster Pays game.
+Python diagnostic engine for the owner-approved 7×7 Cluster Pays game. The complete rules are in [docs/OWNER_APPROVED_RULESET.md](../docs/OWNER_APPROVED_RULESET.md).
 
-## Implemented
-- Immutable rectangular grid model and position/cluster value objects.
-- Deterministic connected-component detection and configurable cluster evaluation.
-- Cascade/tumble resolution with injected seeded randomness.
-- Base-game and Bonus Buy round simulation.
-- Super Spin 1 and Super Spin 2 simulation using the approved mode costs, starting multipliers, connection-driven continuation, 512× multiplier ceiling and 50,000× cumulative round cap.
-- Per-mode diagnostic reports with observed RTP, standard error, confidence interval, hit frequency, variance, max-win cap hits and feature/spin counts.
-- Standard-library unit tests.
+## Implemented on feature branch
 
-## Run tests
+- Exactly eight symbols; no Chaser symbol.
+- 7×7 cluster evaluation with 5+ orthogonal wins and single-use Wild assignment.
+- Simultaneous win removal, gravity/refill and unlimited cascade loop (no arbitrary product cascade cap).
+- Unique Scatter accounting across initial board and new cascade refills.
+- Natural Bonus threshold and exact Free Spins retrigger state.
+- Per-connection bonus multiplier progression and Chaser payout-state diagnostics.
+- Paid-mode cost accounting for Base, Regular Bonus Buy and Super Free Spins.
 
-```bash
-python -m unittest discover -s tests -v
-```
+## Validation status
 
-## Run a diagnostic simulation
+Tests have been updated but must pass in CI before the Python layer is considered validated. The paytable and symbol weights are provisional and not RTP-calibrated. Monte Carlo reports are diagnostics only and do not prove the exact RTP or rare-event probability of the final discrete books.
 
-```bash
-python -m violent_night.simulation --mode super_spin_1 --rounds 1000000 --seed 20261212
-python -m violent_night.simulation --mode super_spin_2 --rounds 1000000 --seed 20261213
-```
-
-The current symbol weights, paytable and several feature rules remain provisional. Monte Carlo output is diagnostic only: it does not certify 96.5% RTP, max-win probability, volatility acceptance or Stake Engine compatibility. The Super Spin loop is integrated with the current board generator and cascade resolver, but must be reviewed against the final approved game specification before release. Stake Engine SDK execution, outcome-book generation, RGS staging and Studio upload have not yet been completed.
+The Stake Engine adapter is not yet fully equivalent: cascade-wide Scatter tracking and per-connection multiplier application require SDK-specific work. Chaser's player-controlled stop remains a technical blocker for static precomputed books. No books/LUTs, RGS staging or Studio upload are certified.

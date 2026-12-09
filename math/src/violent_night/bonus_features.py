@@ -1,40 +1,27 @@
-"""Provisional Bonus Chaser collection and multiplier progression.
-
-These defaults are implementation assumptions, not approved commercial rules.
-The feature state is separate from the base BonusState so the progression can
-be simulated and changed without altering scatter-entry mechanics.
-"""
+"""Connection-driven multiplier progression for bonus and Chaser features."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .bonus import BonusState
-from .grid import Grid
+from .cascade import CascadeResult
+from .rules import DEFAULT_RULES, Rules
 
 
 @dataclass(frozen=True, slots=True)
 class BonusFeatureConfig:
-    initial_multiplier: int = 2
-    multiplier_increment_per_cascade: int = 1
-    chaser_symbol: str = "CHASER"
-    chasers_required: int = 5
-    chaser_spin_award: int = 3
-    maximum_spins_awarded: int = 30
+    multiplier_cap: int = 512
 
     def validate(self) -> None:
-        if self.initial_multiplier < 1:
-            raise ValueError("initial multiplier must be positive")
-        if self.multiplier_increment_per_cascade < 0:
-            raise ValueError("multiplier increment cannot be negative")
-        if min(self.chasers_required, self.chaser_spin_award,
-               self.maximum_spins_awarded) < 1:
-            raise ValueError("Chaser collection settings must be positive")
+        if self.multiplier_cap != 512:
+            raise ValueError("V1 bonus multiplier cap is locked at 512x")
 
 
 @dataclass(frozen=True, slots=True)
 class BonusFeatureState:
-    multiplier: int = 2
-    chasers_collected: int = 0
+    multiplier: int = 1
+    connection_count: int = 0
+    mode: str = "natural_bonus"
 
 
 DEFAULT_BONUS_FEATURE_CONFIG = BonusFeatureConfig()
@@ -42,50 +29,57 @@ DEFAULT_BONUS_FEATURE_CONFIG.validate()
 
 
 def start_bonus_features(
+    mode: str = "natural_bonus",
     config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
 ) -> BonusFeatureState:
-    """Start the feature at the locked 2x bonus-entry multiplier."""
     config.validate()
-    return BonusFeatureState(multiplier=config.initial_multiplier)
+    if mode not in {"natural_bonus", "bonus_buy", "super_free_spins"}:
+        raise ValueError(f"unsupported bonus multiplier mode: {mode}")
+    return BonusFeatureState(
+        multiplier=2 if mode == "super_free_spins" else 1,
+        connection_count=0,
+        mode=mode,
+    )
 
 
-def count_chasers(grid: Grid[str], config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG) -> int:
-    config.validate()
-    return sum(cell == config.chaser_symbol for row in grid.rows for cell in row)
-
-
-def process_bonus_spin(
-    bonus: BonusState,
+def settle_bonus_connections(
+    cascades: CascadeResult,
     feature: BonusFeatureState,
-    chasers_on_board: int,
-    winning_cascades: int,
     config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
-) -> tuple[BonusState, BonusFeatureState]:
-    """Apply one completed bonus spin's Chasers and cascade multiplier growth.
+) -> tuple[float, BonusFeatureState]:
+    """Return multiplier-adjusted payout and the next connection state.
 
-    Chasers are collected once from the completed spin's board. Every full
-    collection threshold awards extra spins, subject to the shared total-spin
-    award ceiling. Multiplier growth is based on winning cascades in that spin.
+    Clusters from each board evaluation are ordered by ascending base payout.
+    Natural/regular Bonus Buy: connection 1 activates only; connection 2 pays
+    2x; later connections double to 512x. Super Free Spins starts by paying
+    connection 1 at 2x and doubles after each winning connection.
     """
     config.validate()
-    if chasers_on_board < 0 or winning_cascades < 0:
-        raise ValueError("counts cannot be negative")
-    if not bonus.active:
-        return bonus, feature
+    multiplier = feature.multiplier
+    connection_count = feature.connection_count
+    total = 0.0
 
-    multiplier = feature.multiplier + (
-        winning_cascades * config.multiplier_increment_per_cascade
-    )
-    collected = feature.chasers_collected + chasers_on_board
-    awards, remainder = divmod(collected, config.chasers_required)
+    for step in cascades.steps:
+        for win in sorted(step.wins, key=lambda item: (item.payout_x, item.symbol_id)):
+            connection_count += 1
+            if feature.mode == "super_free_spins":
+                total += win.payout_x * multiplier
+                multiplier = min(multiplier * 2, config.multiplier_cap)
+            elif connection_count == 1:
+                # Activation-only connection.
+                multiplier = 2
+            else:
+                total += win.payout_x * multiplier
+                multiplier = min(multiplier * 2, config.multiplier_cap)
 
-    room = max(0, config.maximum_spins_awarded - bonus.spins_awarded_total)
-    spins_added = min(awards * config.chaser_spin_award, room)
-    updated_bonus = BonusState(
-        active=bonus.active,
-        mode=bonus.mode,
-        spins_remaining=bonus.spins_remaining + spins_added,
-        spins_awarded_total=bonus.spins_awarded_total + spins_added,
-        retriggers=bonus.retriggers + (1 if spins_added else 0),
-    )
-    return updated_bonus, BonusFeatureState(multiplier, remainder)
+    return total, BonusFeatureState(multiplier, connection_count, feature.mode)
+
+
+def reset_after_retrigger(
+    bonus: BonusState,
+    feature: BonusFeatureState,
+) -> BonusFeatureState:
+    """Natural and regular Bonus Buy reset; Super Free Spins carries state."""
+    if bonus.retriggers <= 0 or feature.mode == "super_free_spins":
+        return feature
+    return BonusFeatureState(1, 0, feature.mode)
