@@ -1,19 +1,8 @@
-"""VIOLENT NIGHT event helpers.
+"""VIOLENT NIGHT book-event helpers.
 
-Event names/payloads must be reconciled with the final Web SDK event contract
-before client integration and Studio submission.
+Event names and payloads remain provisional until mapped to pinned Web SDK
+book-event types and handlers.
 """
-def add_chaser_collection_event(
-    gamestate, collected: int, total: int, spins_awarded: int
-) -> None:
-    """Publish every chaser collection, including partial progress to five."""
-    gamestate.book.add_event({
-        "index": len(gamestate.book.events),
-        "type": "violentNightChaser",
-        "collected": collected,
-        "total": total,
-        "spinsAwarded": spins_awarded,
-    })
 
 
 def add_bonus_multiplier_event(gamestate, multiplier: int) -> None:
