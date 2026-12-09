@@ -1,97 +1,116 @@
 # SDK Source Audit — VIOLENT NIGHT
 
 Checked: 2026-12-10  
-Scope: official Stake Engine documentation and public SDK repository landing/documentation pages. This is a documentation-level audit, not a source-code execution audit.
+Scope: official documentation plus direct inspection of the public Math SDK and Web SDK source at the exact commits recorded below. No SDK was cloned, installed, or executed in this session.
 
-## 1. Primary sources reviewed
+## 1. Pinned source snapshots inspected
 
-| Area | Official source | What it establishes |
+| Repository | Branch inspected | Commit SHA | Commit date |
+|---|---|---|---|
+| Math SDK | `main` | `141b4e89065ac4400769709a919259a923430c4d` | 2026-11-02 |
+| Web SDK | `main` | `1843d60cedb94b390e641b563f32ad64353bec5e` | 2025-11-27 |
+
+These are reproducible audit snapshots, not a claim that they are immutable release tags or a compatibility-certified SDK pair. Recheck upstream before implementation or publishing.
+
+## 2. Primary official documentation
+
+| Area | Official source | Verified information |
 |---|---|---|
-| Engine overview and publishing model | https://stake-engine.com/docs | Engine games publish static math outcomes and a browser frontend; math and frontend SDKs are optional if the published formats are met. |
-| Math SDK overview | https://stake-engine.com/docs/math | Python-based framework for defining rules, simulating outcomes and optimizing payout distributions. |
-| Math SDK setup | https://stake-engine.com/docs/math/setup | Python 3.12+ and pip required; Rust/Cargo required when using the optimization algorithm; Windows activation command is documented. |
-| Math SDK quick start | https://stake-engine.com/docs/math/quick-start | Sample games are under `games/`; run configuration is handled by each game's `run.py`; generated publishing files are under `library/publish_files/`. |
-| Math SDK directory | https://stake-engine.com/docs/math/sdk-directory | Documents `games/`, `src/`, `utils/`, `tests/`, `docs/` and optimization directories; identifies `0_0_cluster` as a cascading cluster-wins sample and `template` as a starting template. |
-| Math SDK repository | https://github.com/engineio/math-sdk | Official public repository; README describes a Python-based engine. |
-| Web SDK repository | https://github.com/engineio/web-sdk | Official public repository; README describes Svelte 5, PixiJS 8 and TurboRepo, and gives Node 22.16.0 / pnpm 10.5.0 setup instructions. |
-| RGS | https://stake-engine.com/docs/rgs | Authenticate/play/end-round lifecycle, launch parameters, money units, bet validation and bet-mode cost multipliers. |
+| Engine overview | https://stake-engine.com/docs | A game is published as precomputed math outcomes plus a browser frontend; SDKs are optional if accepted file formats are met. |
+| Math SDK overview | https://stake-engine.com/docs/math | Python framework for game rules, simulations, payout distributions, lookup tables and compressed game files. |
+| Math SDK setup | https://stake-engine.com/docs/math/setup | Python 3.12+ and pip; Rust/Cargo when the optimization algorithm is used. |
+| Math SDK quick start | https://stake-engine.com/docs/math/quick-start | Per-game `run.py`; output under `library/publish_files/`; format checks are run by `utils/rgs_verification.py`. |
+| Math SDK directory | https://stake-engine.com/docs/math/sdk-directory | `games/0_0_cluster` is the cascading cluster sample; `games/template` is the starting template. |
+| RGS | https://stake-engine.com/docs/rgs | Wallet authentication, play and end-round lifecycle; mode/cost and bet validation contracts. |
+| Math SDK source | https://github.com/engineio/math-sdk | Exact snapshot above inspected. |
+| Web SDK source | https://github.com/engineio/web-sdk | Exact snapshot above inspected. |
 
-## 2. Verified publishing and math architecture
+## 3. Math SDK source findings
 
-The Engine documentation states that a published game contains two static-file components:
+### 3.1 Template and cluster sample
 
-1. Math outcomes generated before publication, with outcome records and payout/selection data.
-2. A frontend that renders the selected outcome events.
+At Math SDK commit `141b4e89065ac4400769709a919259a923430c4d`, the relevant files are:
 
-The RGS selects an outcome according to the published selection weights and returns events through the wallet play response. This supports the repository rule that the browser must render authoritative results rather than determine payouts itself.
+- `games/template/game_config.py`
+- `games/template/game_executables.py`
+- `games/template/game_calculations.py`
+- `games/template/game_events.py`
+- `games/template/gamestate.py`
+- `games/template/run.py`
+- `games/0_0_cluster/game_config.py`
+- `games/0_0_cluster/game_calculations.py`
+- `games/0_0_cluster/game_events.py`
+- `games/0_0_cluster/game_executables.py`
+- `games/0_0_cluster/gamestate.py`
+- `games/0_0_cluster/run.py`
 
-The Math SDK documentation describes the math engine as generating game logic, lookup tables, compressed game files and simulation outputs. The SDK is optional: a custom math or frontend implementation is possible if the files satisfy the formats accepted by Studio.
+The cluster sample's `GameConfig` sets 7 reels and 7 rows per reel, uses `win_type = "cluster"`, and configures a sample paytable and sample bet modes. **Do not copy its game balance:** its source sets a 5,000x win cap, 96.70% RTP, sample symbol tiers/paytable, scatter triggers and a bonus mode cost of 200. Those values are not VIOLENT NIGHT approvals.
 
-## 3. Verified SDK and environment facts
+The sample's `readme.txt` says clusters of 5 or more like-symbols are removed and symbols above fall to fill spaces. It describes Scatter/Wild in base game and grid-position multipliers in free game. These are sample mechanics only; the owner has not approved them for VIOLENT NIGHT.
 
-### Math SDK
-- Python 3.12 or newer is required by the current setup documentation.
-- pip is required.
-- Rust/Cargo is required if the optimization algorithm is used; it is not stated as a universal requirement for every math build.
-- The documented Make-based setup creates an `env/` virtual environment and installs requirements.
-- The Windows activation example is `env\\Scripts\\activate.bat`.
-- Per-game simulation configuration is in that game's `run.py`; the quick-start example uses `make run GAME=0_0_lines`.
-- The documented publishing output location is `library/publish_files/`.
+### 3.2 Exact cluster calculation behavior
 
-### Web SDK
-The official repository README currently describes:
-- Svelte 5
-- PixiJS 8
-- TurboRepo
-- Node.js 22.16.0
-- pnpm 10.5.0
+`src/calculations/cluster.py` implements neighbor traversal in four directions: previous/next reel and previous/next row. Its matching logic accepts the original symbol name or a symbol carrying the configured Wild attribute. The function `get_clusters` returns clusters of size at least one; the sample's configured paytable determines which sizes pay.
 
-The README demonstrates building the `lines` app with `pnpm run build --filter=lines`. This is an example command, not yet a VIOLENT NIGHT build command.
+This is evidence about the SDK sample implementation, not an approved VIOLENT NIGHT cluster rule. If the project uses this calculation path, the chosen minimum cluster size and Wild behavior still need explicit configuration/product approval and tests.
 
-## 4. RGS lifecycle facts relevant to this game
+### 3.3 Sample grid-multiplier behavior
 
-The RGS documentation describes:
-- `/wallet/authenticate` must be called before wallet play/balance/end-round operations.
-- `/wallet/play` starts a betting round.
-- A non-zero win round remains active and must be completed with `/wallet/end-round`.
-- A zero-payout round may be closed by `/wallet/play` itself; the frontend must inspect `round.active`, not assume it.
-- A player can have only one active round.
-- `/bet/event` can record progress through multi-step rounds; an unfinished round can be restored after reconnect through authentication data.
-- The `rgs_url` launch parameter must not be hardcoded.
-- RGS monetary amounts are integer values with six decimal places of precision.
-- Bet amount must satisfy authenticated `minBet`, `maxBet` and `stepBet` constraints.
-- Bet modes expose a `costMultiplier`; player debit is base bet multiplied by the selected mode cost multiplier.
+`games/0_0_cluster/game_calculations.py` defines `evaluate_clusters_with_grid`. For each paying cluster it sums the position multipliers at winning positions, floors that aggregate at 1, then multiplies the paytable amount by that aggregate and the global multiplier. It emits `winInfo` metadata including `globalMult`, `clusterMult`, `winWithoutMult` and an overlay position.
 
-These are integration constraints, not permission to assume VIOLENT NIGHT's mode identifiers or cost multipliers.
+`games/0_0_cluster/game_executables.py` initializes position multipliers to zero. In its free-game update path, positions participating in wins are activated at 1 and incremented for later wins, bounded by `maximum_board_mult`. The sample therefore has a specific position-multiplier accumulation model; it must not be assumed to be the intended 32x/128x Super Spin design.
 
-## 5. Important project implications
+### 3.4 Sample round sequence
 
-1. VIOLENT NIGHT's 7×7 board and feature events must be represented in the authoritative math/event pipeline.
-2. Cluster, cascade, bonus and Super Spin rules must be finalized before a valid outcome model can be implemented.
-3. Each paid mode must be mapped to its actual RGS mode configuration and cost multiplier. Do not assume a displayed feature multiplier is also a purchase price.
-4. The 50,000× cap requires an explicit definition of its denominator (base bet or total mode debit) before math can be validated.
-5. Reconnect/resume behavior matters for any multi-step bonus or feature sequence.
+`games/0_0_cluster/gamestate.py`:
+- resets the book and draws a board for each spin;
+- evaluates clusters and emits tumble-win events;
+- tumbles and re-evaluates while there is a win and the win cap has not been triggered;
+- ends the tumble sequence;
+- checks and runs free games when the configured condition/trigger succeeds;
+- evaluates the final win and repeats if required.
 
-## 6. Not yet verified at source-code level
+The free-game loop updates the free-spin counter, draws a board, emits grid multiplier updates, evaluates/tumbles wins, updates position multipliers and checks retriggers. This is a sample execution order, not an approved VIOLENT NIGHT feature specification.
 
-The following remain open and must not be described as verified:
-- Exact current Math SDK commit SHA/tag to pin.
-- Exact current Web SDK commit SHA/tag to pin.
-- Exact template files and current cluster sample implementation details.
-- Exact Python class/function/event field mapping for this game's intended mechanics.
-- Exact Web SDK event playback API and authentication integration points for the pinned revision.
-- Exact publication schema details and format-check behavior for the pinned revision.
-- Whether the SDK has changed since the documentation pages were last updated.
+### 3.5 Math SDK setup and output
 
-## 7. Next audit steps
+The current setup docs specify Python 3.12+ and pip. Rust/Cargo is needed only if using the optimization algorithm. The documented setup uses `make setup`; the Windows activation example is `env\\Scripts\\activate.bat`. The documented test command is `make test`. The quick start documents `make run GAME=<game_id>`, publishing files under `library/publish_files/`, and format checks via `utils/rgs_verification.py`.
 
-1. Fetch both repositories' current default-branch commit SHAs and record them.
-2. Inspect the Math SDK `games/template` and `games/0_0_cluster` source files at the pinned commit.
-3. Inspect the Web SDK `apps/lines` starter and event playback flow at its pinned commit.
-4. Map exact source symbols and tests in `SDK_MAPPING.md`.
-5. Re-run this audit whenever either pinned SDK revision changes.
+## 4. Web SDK source findings
 
-## Source links
+At Web SDK commit `1843d60cedb94b390e641b563f32ad64353bec5e`:
+
+- Root `package.json` requires Node `>=22.16.0` and declares `pnpm@10.5.0`.
+- The README identifies Svelte 5, PixiJS 8 and TurboRepo.
+- `apps/cluster` is a dedicated cluster-game frontend app.
+- `apps/cluster/src/game/typesBookEvent.ts` defines typed book events including `reveal`, `winInfo`, `updateTumbleWin`, `setTotalWin`, `freeSpinTrigger`, `updateFreeSpin`, `updateGlobalMult`, `freeSpinEnd`, `tumbleBoard`, `finalWin`, `setWin`, `updateGrid`, `freeSpinRetrigger` and a bonus snapshot event.
+- `apps/cluster/src/game/bookEventHandlerMap.ts` maps those event types to UI/animation behavior. The frontend plays the supplied book events; it is not the authority for generating payouts.
+- `apps/cluster/src/game/utils.ts` uses `createPlayBookUtils` and `playBookEvents` to process the event stream and includes a resumable-bet snapshot helper.
+
+The exact app package declares Svelte 5.20.5, Vite 6.2.0 and SvelteKit 2.17.3 at this snapshot. This is source evidence, not a recommendation to independently pin transitive dependencies; the upstream lockfile remains authoritative.
+
+## 5. RGS lifecycle facts to verify at integration
+
+The RGS documentation describes authentication before play, wallet play and round completion; non-zero payout rounds require end-round completion, while zero-payout rounds may auto-complete. It also documents active-round recovery and bet-mode cost multipliers. Treat the live RGS schema and staging responses as authoritative during integration. Do not hardcode `rgs_url`, session IDs or credentials.
+
+## 6. VIOLENT NIGHT implementation implications
+
+1. A 7×7 grid aligns dimensionally with the Math SDK cluster sample, but this does not make its balance or features reusable.
+2. The SDK cluster evaluator is orthogonal-neighbor based in the inspected snapshot. Product approval is still required before adopting it.
+3. The sample has a position-multiplier model and a global multiplier path; this is not evidence that 32x/128x Super Spins can be implemented by simply setting either field.
+4. The Web SDK cluster app already has event types and handlers for cluster wins, tumble boards, grid multipliers and free spins. Exact game-specific event compatibility must be checked against the chosen math event output.
+5. Bonus Buy and Super Spin purchase modes must be represented using actual configured bet-mode costs. The display multiplier is not automatically the mode cost.
+6. The 50,000x cap requires an explicit denominator and mode-cost policy before math can be validated.
+
+## 7. Unresolved / not executed
+
+- No Math SDK or Web SDK repository was cloned or run in this environment.
+- No Python/Node dependencies were installed.
+- No SDK unit tests, simulations, optimization, frontend build, RGS staging test or Studio upload was executed.
+- No SDK release tag or compatibility certification was established; the SHAs above are inspected branch snapshots.
+- Exact game-specific mode configuration, payout accounting, 50,000x cap denominator and feature rules remain owner decisions.
+
+## 8. Source links
 
 - https://stake-engine.com/docs
 - https://stake-engine.com/docs/math
@@ -99,5 +118,5 @@ The following remain open and must not be described as verified:
 - https://stake-engine.com/docs/math/quick-start
 - https://stake-engine.com/docs/math/sdk-directory
 - https://stake-engine.com/docs/rgs
-- https://github.com/engineio/math-sdk
-- https://github.com/engineio/web-sdk
+- https://github.com/engineio/math-sdk/tree/141b4e89065ac4400769709a919259a923430c4d
+- https://github.com/engineio/web-sdk/tree/1843d60cedb94b390e641b563f32ad64353bec5e
