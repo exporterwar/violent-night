@@ -50,17 +50,14 @@ class GameConfig(Config):
         self.paytable = self.convert_range_table(pay_group)
 
         self.include_padding = True
-        self.special_symbols = {"wild": ["W"], "scatter": ["S"], "chaser": ["C"]}
+        self.special_symbols = {"wild": ["W"], "scatter": ["S"]}
 
         # SDK update_freespin_amount performs an exact dictionary lookup using
         # the number of scatters visible on the full 7x7 board. Supply every
         # reachable triggering count so dense reel stops cannot raise KeyError.
         self.freespin_triggers = {
-            self.basegame_type: {
-                count: (10 if count == 4 else 12 if count == 5 else 15 if count == 6 else 18 if count == 7 else 20)
-                for count in range(4, 50)
-            },
-            self.freegame_type: {count: 5 for count in range(3, 50)},
+            self.basegame_type: {count: 10 for count in range(4, 50)},
+            self.freegame_type: {3: 5, 4: 5},
         }
         self.anticipation_triggers = {
             self.basegame_type: 3,
@@ -73,8 +70,9 @@ class GameConfig(Config):
             "FR0": self.read_reels_csv(os.path.join(self.reels_path, "FR0.csv")),
         }
 
-        # Only Base and Bonus Buy have currently specified paid costs.
-        # Super Spin paid costs remain intentionally absent.
+        # Base, Regular Bonus Buy (50x) and Super Free Spins (100x).
+        # Player-controlled Chaser is excluded pending proof that the pinned
+        # static-book/RGS contract supports player stop decisions.
         self.bet_modes = [
             BetMode(
                 name="base",
@@ -134,7 +132,7 @@ class GameConfig(Config):
             ),
             BetMode(
                 name="bonus_buy",
-                cost=100.0,
+                cost=50.0,
                 rtp=self.rtp,
                 max_win=self.wincap,
                 auto_close_disabled=False,
@@ -150,6 +148,29 @@ class GameConfig(Config):
                                 self.freegame_type: {"FR0": 1},
                             },
                             "scatter_triggers": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5},
+                            "force_wincap": False,
+                            "force_freegame": True,
+                        },
+                    )
+                ],
+            ),
+            BetMode(
+                name="super_free_spins",
+                cost=100.0,
+                rtp=self.rtp,
+                max_win=self.wincap,
+                auto_close_disabled=False,
+                is_feature=False,
+                is_buybonus=True,
+                distributions=[
+                    Distribution(
+                        criteria="freegame",
+                        quota=1.0,
+                        conditions={
+                            "reel_weights": {
+                                self.basegame_type: {"BR0": 1},
+                                self.freegame_type: {"FR0": 1},
+                            },
                             "force_wincap": False,
                             "force_freegame": True,
                         },
