@@ -6,7 +6,7 @@ class GameState(GameStateOverride):
     """SDK lifecycle adapter; the SDK owns book generation and serialization."""
 
     def run_spin(self, sim, simulation_seed=None):
-        self.reset_seed(sim)
+        self.reset_seed(sim, simulation_seed)
         self.repeat = True
         while self.repeat:
             self.reset_book()
@@ -31,7 +31,8 @@ class GameState(GameStateOverride):
 
     def run_freespin(self):
         self.reset_fs_spin()
-        while self.fs < self.tot_fs:
+        # A reached round cap terminates the feature immediately.
+        while self.fs < self.tot_fs and not self.wincap_triggered:
             self.update_freespin()
             self.draw_board()
             self.get_clusters_update_wins()
@@ -50,9 +51,10 @@ class GameState(GameStateOverride):
             # Apply growth only after all cascades in this spin have settled.
             self.grow_violent_night_bonus_multiplier(winning_cascades)
 
-            # Features are evaluated once on the final post-cascade board.
-            self.collect_violent_night_chasers()
-            if self.check_fs_condition():
-                self.update_fs_retrigger_amt()
+            # Do not award additional spins after the round has reached its cap.
+            if not self.wincap_triggered:
+                self.collect_violent_night_chasers()
+                if self.check_fs_condition():
+                    self.update_fs_retrigger_amt()
 
         self.end_freespin()
