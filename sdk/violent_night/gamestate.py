@@ -53,7 +53,6 @@ class GameState(GameStateOverride):
 
             # Do not award additional spins after the round has reached its cap.
             if not self.wincap_triggered:
-                self.collect_violent_night_chasers()
                 if self.check_fs_condition():
                     self.update_fs_retrigger_amt()
 
