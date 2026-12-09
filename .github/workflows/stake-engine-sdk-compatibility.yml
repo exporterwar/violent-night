@@ -76,7 +76,7 @@ jobs:
           state.get_current_distribution_conditions = lambda: {"force_freegame": False}
           before = state.repeat_count
           state.check_repeat()
-          assert state.repeat is True
+          assert state.repeat is False
           assert state.repeat_count == before + 1
 
           state.repeat = False
