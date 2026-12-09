@@ -53,3 +53,17 @@ The sample grid multiplier is also a specific mechanic: the inspected calculatio
 ## Completion gate
 
 Do not mark an integration row complete until the exact source revision, runtime behavior and relevant test result are recorded. A source inspection alone does not prove the project integration works.
+
+
+## Discrete outcome and Provably Fair architecture update
+
+Official Stake Engine documentation confirms that the RGS selects a pre-generated outcome by lookup-table weight. The game must therefore be calibrated as a finite weighted outcome distribution, not only as a runtime random-board simulator.
+
+- Required Studio assets: `index.json`, lookup-table CSV and zStandard-compressed JSONL books per mode.
+- Each LUT row maps to its corresponding book by row order; payout multipliers must match exactly.
+- Outcome probability is `row_weight / sum(all_mode_weights)`.
+- Exact max-win probability is `sum(weights of max-win rows) / sum(all weights)`, calculated separately per paid mode.
+- Provably Fair entropy/seed/nonce selects among published weighted outcomes; it does not establish the correctness of RTP or payout distribution.
+- Implementation status and remaining gates: `docs/STAKE_ENGINE_OUTCOME_PIPELINE.md`.
+
+Official references: https://stake-engine.com/docs/math/math-file-format and https://stake-engine.com/fair.
