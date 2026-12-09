@@ -1,8 +1,4 @@
-"""Deterministic tumble/cascade resolution for VIOLENT NIGHT.
-
-Randomness is injected by the caller. This keeps the engine reproducible and
-allows a seeded RNG in simulations or precomputed-outcome generation.
-"""
+"""Deterministic, unbounded tumble resolution with per-spin Scatter accounting."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,6 +16,7 @@ class CascadeStep:
     removed: tuple[Position, ...]
     grid_after: Grid[str]
     payout_x: float
+    unique_scatter_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +26,7 @@ class CascadeResult:
     total_payout_x: float
     final_grid: Grid[str]
     stopped_by_limit: bool
+    unique_scatter_count: int = 0
 
 
 def tumble(
@@ -36,7 +34,7 @@ def tumble(
     removed: set[Position],
     draw_symbol: Callable[[], str],
 ) -> Grid[str]:
-    """Remove positions, apply downward gravity, and refill empty cells at top."""
+    """Remove all winning positions simultaneously, apply gravity, refill at top."""
     rows, columns = grid.height, grid.width
     output = [[None for _ in range(columns)] for _ in range(rows)]
     for column in range(columns):
@@ -57,28 +55,45 @@ def resolve_cascades(
     draw_symbol: Callable[[], str],
     rules: Rules = DEFAULT_RULES,
 ) -> CascadeResult:
-    """Resolve wins until no win remains or the configured cascade limit is hit.
+    """Evaluate/refill until no win remains; None cascade_limit means unlimited.
 
-    The initial board is evaluated as cascade 1. The refill callback is called
-    only for cells vacated by winning clusters.
+    Scatter accounting counts all initial Scatters plus each newly generated
+    Scatter exactly once. A surviving Scatter is never recounted on later
+    cascades. A finite limit remains available only for explicit test fixtures.
     """
     current = grid
     steps: list[CascadeStep] = []
     total = 0.0
-    for index in range(1, rules.cascade_limit + 1):
+    unique_scatters = sum(cell == "SCATTER" for row in grid.rows for cell in row)
+    index = 0
+
+    while True:
         wins = evaluate_grid(current, rules)
         if not wins:
             break
+        if rules.cascade_limit is not None and index >= rules.cascade_limit:
+            return CascadeResult(
+                grid, tuple(steps), total, current, True, unique_scatters
+            )
+
+        index += 1
         removed = {position for win in wins for position in win.positions}
         payout = sum(win.payout_x for win in wins)
-        next_grid = tumble(current, removed, draw_symbol)
+        new_scatter_count = 0
+
+        def draw_and_count() -> str:
+            nonlocal new_scatter_count
+            symbol = draw_symbol()
+            if symbol == "SCATTER":
+                new_scatter_count += 1
+            return symbol
+
+        next_grid = tumble(current, removed, draw_and_count)
+        unique_scatters += new_scatter_count
         steps.append(
-            CascadeStep(index, wins, tuple(sorted(removed)), next_grid, payout)
+            CascadeStep(index, wins, tuple(sorted(removed)), next_grid, payout, unique_scatters)
         )
         total += payout
         current = next_grid
-    else:
-        # The limit is considered hit only if another winning board remains.
-        stopped_by_limit = bool(evaluate_grid(current, rules))
-        return CascadeResult(grid, tuple(steps), total, current, stopped_by_limit)
-    return CascadeResult(grid, tuple(steps), total, current, False)
+
+    return CascadeResult(grid, tuple(steps), total, current, False, unique_scatters)
