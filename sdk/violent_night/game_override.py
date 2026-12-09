@@ -12,9 +12,5 @@ class GameStateOverride(GameExecutables):
         self.bonus_spins_awarded = self.tot_fs
 
     def check_repeat(self) -> None:
-        """Run canonical SDK validation, then reject empty non-fixed outcomes."""
+        """Use SDK criteria/forced-feature checks without biasing zero-win outcomes."""
         super().check_repeat()
-        if self.repeat is False:
-            win_criteria = self.get_current_betmode_distributions().get_win_criteria()
-            if win_criteria is None and self.final_win == 0:
-                self.repeat = True
