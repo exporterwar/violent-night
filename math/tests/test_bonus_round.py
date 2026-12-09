@@ -17,7 +17,7 @@ class BonusRoundTests(unittest.TestCase):
         grid = self.board()
         wins = tuple(Win("A", (Position(0, i),), 5, payout) for i, payout in enumerate(payouts))
         steps = (CascadeStep(1, wins, (), grid, sum(payouts), scatters),) if wins else ()
-        return CascadeResult(grid, steps, sum(payouts), grid, False, scatters)
+        return CascadeResult(grid, steps, sum(payouts), grid, False, scatters, scatters if scatters in (3, 4) else 0)
 
     def test_connection_multiplier_applied_and_progresses_for_next_spin(self):
         bonus = BonusState(True, "natural_bonus", 2, 10, 0)
