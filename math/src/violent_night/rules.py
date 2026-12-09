@@ -36,14 +36,17 @@ class Rules:
     bonus_spins: int
     super_spin_1_multiplier: int
     super_spin_2_multiplier: int
+    super_spin_1_cost_x: int
+    super_spin_2_cost_x: int
     symbols: tuple[Symbol, ...]
     paytable: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
 
     def validate(self) -> None:
         locked = (self.rows, self.columns, self.max_win_x, self.target_rtp,
                   self.bonus_entry_multiplier, self.bonus_buy_cost_x,
-                  self.super_spin_1_multiplier, self.super_spin_2_multiplier)
-        if locked != (7, 7, 50_000, 0.965, 2, 100, 32, 128):
+                  self.super_spin_1_multiplier, self.super_spin_2_multiplier,
+                  self.super_spin_1_cost_x, self.super_spin_2_cost_x)
+        if locked != (7, 7, 50_000, 0.965, 2, 100, 32, 128, 250, 1000):
             raise ValueError("A locked VIOLENT NIGHT product parameter changed")
         if self.minimum_cluster < 2 or self.cascade_limit < 1:
             raise ValueError("Invalid cluster or cascade limit")
@@ -69,6 +72,7 @@ DEFAULT_RULES = Rules(
     max_win_x=50_000, target_rtp=0.965,
     bonus_entry_multiplier=2, bonus_buy_cost_x=100, bonus_spins=10,
     super_spin_1_multiplier=32, super_spin_2_multiplier=128,
+    super_spin_1_cost_x=250, super_spin_2_cost_x=1000,
     symbols=(
         Symbol("A", SymbolKind.PAY, 10), Symbol("K", SymbolKind.PAY, 12),
         Symbol("Q", SymbolKind.PAY, 14), Symbol("J", SymbolKind.PAY, 16),
