@@ -75,18 +75,16 @@ class GameExecutables(GameCalculations):
 
     def check_fs_condition(self, scatter_key: str = "scatter") -> bool:
         """Natural trigger threshold uses unique Scatters seen in this spin."""
-        return (
-            self.gametype == self.config.basegame_type
-            and self.count_unique_scatter_symbols() >= 4
-            and not self.repeat
-        )
+        unique_scatters = self.count_unique_scatter_symbols()
+        if self.gametype == self.config.basegame_type:
+            return unique_scatters >= 4 and not self.repeat
+        return unique_scatters in (3, 4) and self.bonus_retriggers < 3
 
     def check_freespin_entry(self, scatter_key: str = "scatter") -> bool:
         """Honor SDK forced-freegame distributions with cascade-wide Scatter count."""
-        return (
-            self.get_current_distribution_conditions()["force_freegame"]
-            and self.count_unique_scatter_symbols() >= 4
-        )
+        # Natural bonuses are valid in ordinary Base Game distributions too;
+        # forced-freegame distributions cover the paid Bonus Buy modes.
+        return self.count_unique_scatter_symbols() >= 4
 
     def update_freespin_amount(self, scatter_key: str = "scatter") -> None:
         """Award exactly ten spins for a natural trigger or forced Bonus Buy."""
