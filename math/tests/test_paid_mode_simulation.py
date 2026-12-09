@@ -25,6 +25,21 @@ class PaidModeSimulationTests(unittest.TestCase):
         self.assertEqual((one.wager_x, one.starting_multiplier), (250, 32))
         self.assertEqual((two.wager_x, two.starting_multiplier), (1000, 128))
 
+    def test_super_spin_multiplier_doubles_only_after_connection_and_caps_at_512(self):
+        from violent_night.paid_modes import advance_super_spin_multiplier
+        self.assertEqual(advance_super_spin_multiplier(32, True), 64)
+        self.assertEqual(advance_super_spin_multiplier(64, True), 128)
+        self.assertEqual(advance_super_spin_multiplier(128, True), 256)
+        self.assertEqual(advance_super_spin_multiplier(256, True), 512)
+        self.assertEqual(advance_super_spin_multiplier(512, True), 512)
+        self.assertEqual(advance_super_spin_multiplier(128, False), 128)
+
+    def test_super_spin_continues_on_connection_until_win_cap(self):
+        from violent_night.paid_modes import should_continue_super_spin
+        self.assertTrue(should_continue_super_spin(True, 49_999))
+        self.assertFalse(should_continue_super_spin(False, 100))
+        self.assertFalse(should_continue_super_spin(True, 50_000))
+
     def test_invalid_round_count(self):
         with self.assertRaises(ValueError):
             simulate_paid_mode("base", 0, 1)
