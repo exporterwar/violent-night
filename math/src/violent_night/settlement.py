@@ -1,8 +1,7 @@
 """Round and feature settlement primitives for VIOLENT NIGHT.
 
 Settlement applies the active multiplier to raw cascade wins and enforces the
-round-level max-win cap. Feature purchase prices are deliberately not defined
-here: only Bonus Buy's 100x cost is locked; Super Spin prices remain open.
+round-level max-win cap. Super Spin prices are locked at 250x and 1,000x base bet, separately from their game multipliers.
 """
 from __future__ import annotations
 
@@ -38,13 +37,9 @@ def mode_wager(mode: PaidMode, rules: Rules = DEFAULT_RULES,
     if mode is PaidMode.BONUS_BUY:
         return float(rules.bonus_buy_cost_x)
     if mode is PaidMode.SUPER_SPIN_1:
-        if super_spin_1_cost_x is None:
-            raise ValueError("Super Spin 1 purchase price is not approved")
-        return _positive_cost(super_spin_1_cost_x)
+        return _positive_cost(rules.super_spin_1_cost_x if super_spin_1_cost_x is None else super_spin_1_cost_x)
     if mode is PaidMode.SUPER_SPIN_2:
-        if super_spin_2_cost_x is None:
-            raise ValueError("Super Spin 2 purchase price is not approved")
-        return _positive_cost(super_spin_2_cost_x)
+        return _positive_cost(rules.super_spin_2_cost_x if super_spin_2_cost_x is None else super_spin_2_cost_x)
     raise ValueError(f"unsupported paid mode: {mode}")
 
 
