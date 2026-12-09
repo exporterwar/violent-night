@@ -43,7 +43,7 @@ class Rules:
         locked = (self.rows, self.columns, self.max_win_x, self.target_rtp,
                   self.bonus_entry_multiplier, self.bonus_buy_cost_x,
                   self.super_spin_1_multiplier, self.super_spin_2_multiplier)
-        if locked != (7, 7, 50_000, 0.96, 2, 100, 32, 128):
+        if locked != (7, 7, 50_000, 0.965, 2, 100, 32, 128):
             raise ValueError("A locked VIOLENT NIGHT product parameter changed")
         if self.minimum_cluster < 2 or self.cascade_limit < 1:
             raise ValueError("Invalid cluster or cascade limit")
@@ -66,7 +66,7 @@ class Rules:
 DEFAULT_RULES = Rules(
     version="v1-provisional-0.1",
     rows=7, columns=7, minimum_cluster=5, cascade_limit=20,
-    max_win_x=50_000, target_rtp=0.96,
+    max_win_x=50_000, target_rtp=0.965,
     bonus_entry_multiplier=2, bonus_buy_cost_x=100, bonus_spins=10,
     super_spin_1_multiplier=32, super_spin_2_multiplier=128,
     symbols=(
