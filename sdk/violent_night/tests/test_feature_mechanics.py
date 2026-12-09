@@ -121,6 +121,20 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertIs(self.state.board[0][0], scatter_a)
         self.assertIs(self.state.board[1][0], scatter_b)
 
+    def test_natural_base_draw_does_not_reroll_four_scatters(self):
+        self.state.gametype = self.state.config.basegame_type
+        self.state.get_current_betmode_distributions = lambda: type(
+            "Distribution", (), {"get_win_criteria": lambda self: None}
+        )()
+        self.state.get_current_distribution_conditions = lambda: {"force_freegame": False}
+        calls = []
+        self.state.create_board_reelstrips = lambda: calls.append("draw")
+        self.state.observe_scatter_symbols = lambda: calls.append("observe")
+        with patch("gamestate.reveal_event") as reveal:
+            self.state.draw_board()
+        self.assertEqual(calls, ["draw", "observe"])
+        reveal.assert_called_once_with(self.state)
+
     def test_natural_bonus_uses_four_unique_scatters_across_cascades(self):
         self.state.gametype = self.state.config.basegame_type
         self.state.repeat = False
