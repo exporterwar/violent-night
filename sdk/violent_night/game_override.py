@@ -9,20 +9,16 @@ class GameStateOverride(GameExecutables):
         return None
 
     def reset_fs_spin(self):
-        # Preserve feature state initialized by reset_book; only initialize the
-        # total-awarded-spin counter after the SDK has assigned tot_fs.
+        # Initialize the total-awarded-spin counter after SDK assigns tot_fs.
         super().reset_fs_spin()
         self.bonus_spins_awarded = self.tot_fs
 
     def check_repeat(self) -> None:
-        """Enforce SDK distribution criteria and forced-feature requirements."""
+        """Run canonical SDK validation, then reject empty non-fixed outcomes."""
+        # Preserve SDK criteria/force_freegame checks and repeat_count tracking.
+        super().check_repeat()
+
         if self.repeat is False:
             win_criteria = self.get_current_betmode_distributions().get_win_criteria()
-            if win_criteria is not None and self.final_win != win_criteria:
-                self.repeat = True
-
-            if self.get_current_distribution_conditions()["force_freegame"] and not self.triggered_freegame:
-                self.repeat = True
-
-            if self.win_manager.running_bet_win == 0 and self.criteria != "0":
+            if win_criteria is None and self.final_win == 0:
                 self.repeat = True
