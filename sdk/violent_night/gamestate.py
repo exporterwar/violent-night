@@ -1,12 +1,25 @@
 """VIOLENT NIGHT SDK round state."""
+from src.events.events import reveal_event
 from game_override import GameStateOverride
 
 
 class GameState(GameStateOverride):
     """SDK lifecycle adapter; the SDK owns book generation and serialization."""
 
-    def draw_board(self, *args, **kwargs):
-        super().draw_board(*args, **kwargs)
+    def draw_board(self, emit_event=True, trigger_symbol="scatter"):
+        """Draw one natural Base Game board without the SDK's anti-Scatter reroll.
+
+        Paid Bonus Buy modes still use the SDK's forced-Scatter board path.
+        The owner-approved Natural Bonus must remain possible from ordinary
+        base reels, including four or more Scatters on the initial reveal.
+        """
+        conditions = self.get_current_distribution_conditions()
+        if conditions["force_freegame"] and self.gametype == self.config.basegame_type:
+            super().draw_board(emit_event=emit_event, trigger_symbol=trigger_symbol)
+        else:
+            self.create_board_reelstrips()
+            if emit_event:
+                reveal_event(self)
         self.observe_scatter_symbols()
 
     def tumble_game_board(self):
