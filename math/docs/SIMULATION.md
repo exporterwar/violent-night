@@ -3,7 +3,7 @@
 Run from the `math` directory after `python -m pip install -e .`:
 
 ```bash
-python -m violent_night.simulation --mode base --rounds 1000000 --seed 20261210
+python -m violent_night.simulation --mode base --rounds 10000000 --seed 20261210
 python -m violent_night.simulation --mode bonus_buy --rounds 1000000 --seed 20261211
 python -m violent_night.simulation --mode super_spin_1 --rounds 1000000 --seed 20261212 --super-spin-1-cost 200
 python -m violent_night.simulation --mode super_spin_2 --rounds 1000000 --seed 20261213 --super-spin-2-cost 500
@@ -25,8 +25,8 @@ This is an initial integrated engineering simulator, not certified game math. De
 
 ## Required validation volume and max-win probability target
 
-The standard diagnostic validation run is **1,000,000 independent paid rounds per mode** (Base, Bonus Buy, Super Spin 1 and Super Spin 2), for 4,000,000 rounds total. The GitHub Actions workflow defaults to this volume for every mode.
+The diagnostic validation run defaults to **10,000,000 independent Base paid rounds** and **1,000,000 rounds for each paid-feature mode** (Bonus Buy, Super Spin 1 and Super Spin 2), for 13,000,000 rounds total. The GitHub Actions workflow uses these defaults.
 
 The product target for a 50,000x max-win event is a probability of **0.00001% per paid round** (one in 10,000,000). This is a design target, not an observed or certified probability. At that rate, a 1,000,000-round sample has an expected 0.1 max-win events; observing zero events is therefore unsurprising and does not demonstrate that the target has been met. Even a zero-event sample of one million rounds only gives an approximate 95% one-sided upper bound of 3 events per million (0.0003%), roughly 30 times higher than the target. Use substantially larger independent samples and an appropriate rare-event/statistical method before making a probability claim.
 
-The current report's normal-approximation RTP interval is diagnostic only and may be unreliable for heavy-tailed slot returns. The simulator's max_win_cap_hits count is an empirical count, not proof of the true max-win probability. All current symbol weights, paytable values, feature frequencies and Super Spin cost assumptions remain provisional until calibration and rule approval.
+This standalone Monte Carlo report is not a Stake Engine outcome book or LUT. Production RGS probabilities must be calculated from the final SDK-generated book/LUT files. The current report's normal-approximation RTP interval is diagnostic only and may be unreliable for heavy-tailed slot returns. The simulator's max_win_cap_hits count is an empirical count, not proof of the true max-win probability. All current symbol weights, paytable values, feature frequencies and Super Spin cost assumptions remain provisional until calibration and rule approval.
