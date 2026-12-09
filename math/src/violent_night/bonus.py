@@ -1,10 +1,4 @@
-"""Scatter-triggered bonus state machine.
-
-The owner-approved Free Spins retrigger awards exactly five extra spins once
-per completed Free Spin when the final board contains at least three Scatters,
-regardless of how many Scatters are present. Other entry thresholds remain
-provisional. This module models state only; it does not draw random boards.
-"""
+"""Natural bonus and Free Spins state machine for VIOLENT NIGHT."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,22 +10,18 @@ from .grid import Grid
 class BonusConfig:
     scatter_symbol: str = "SCATTER"
     bonus_threshold: int = 4
-    super_bonus_threshold: int = 6
     base_bonus_spins: int = 10
-    super_bonus_spins: int = 15
-    retrigger_threshold: int = 3
+    retrigger_scatter_counts: tuple[int, ...] = (3, 4)
     retrigger_spins: int = 5
-    maximum_spins_awarded: int = 30
+    maximum_retriggers: int = 3
 
     def validate(self) -> None:
-        if self.bonus_threshold < 1:
-            raise ValueError("bonus threshold must be positive")
-        if self.super_bonus_threshold < self.bonus_threshold:
-            raise ValueError("super bonus threshold must be >= bonus threshold")
-        if min(self.base_bonus_spins, self.super_bonus_spins,
-               self.retrigger_threshold, self.retrigger_spins,
-               self.maximum_spins_awarded) < 1:
-            raise ValueError("bonus spin settings must be positive")
+        if self.bonus_threshold < 1 or self.base_bonus_spins < 1:
+            raise ValueError("bonus threshold and initial spins must be positive")
+        if self.retrigger_scatter_counts != (3, 4):
+            raise ValueError("V1 retrigger requires exactly 3 or exactly 4 Scatters")
+        if self.retrigger_spins < 1 or self.maximum_retriggers != 3:
+            raise ValueError("V1 retrigger is +5 Free Spins, at most 3 times")
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,13 +51,17 @@ def count_scatters(grid: Grid[str], config: BonusConfig = DEFAULT_BONUS_CONFIG) 
 
 
 def detect_bonus_trigger(
-    grid: Grid[str], config: BonusConfig = DEFAULT_BONUS_CONFIG
+    grid_or_count: Grid[str] | int, config: BonusConfig = DEFAULT_BONUS_CONFIG
 ) -> BonusTrigger:
-    count = count_scatters(grid, config)
-    if count >= config.super_bonus_threshold:
-        return BonusTrigger(True, "super_bonus", config.super_bonus_spins, count)
+    """Natural trigger uses the unique Scatter count accumulated over the full spin.
+
+    Pass an integer from CascadeResult.unique_scatter_count for cascade-aware
+    accounting. Passing a Grid is retained for simple board-only unit tests.
+    """
+    config.validate()
+    count = grid_or_count if isinstance(grid_or_count, int) else count_scatters(grid_or_count, config)
     if count >= config.bonus_threshold:
-        return BonusTrigger(True, "bonus", config.base_bonus_spins, count)
+        return BonusTrigger(True, "natural_bonus", config.base_bonus_spins, count)
     return BonusTrigger(False, None, 0, count)
 
 
@@ -77,7 +71,7 @@ def enter_bonus(
     config.validate()
     if not trigger.triggered:
         return BonusState()
-    spins = min(trigger.spins_awarded, config.maximum_spins_awarded)
+    spins = config.base_bonus_spins
     return BonusState(True, trigger.mode, spins, spins, 0)
 
 
@@ -86,27 +80,26 @@ def apply_retrigger(
     scatter_count: int,
     config: BonusConfig = DEFAULT_BONUS_CONFIG,
 ) -> BonusState:
-    """Award one fixed retrigger increment per spin at the Scatter threshold.
-
-Scatter counts above the threshold do not multiply the award: 3, 6 or 9
-Scatters on one completed Free Spin all award the same configured increment.
-The caller must invoke this function only once per completed Free Spin.
-"""
+    """Award +5 only for exactly 3 or 4 unique Scatters, maximum three retriggers."""
     config.validate()
-    if not state.active or scatter_count < config.retrigger_threshold:
+    if (
+        not state.active
+        or scatter_count not in config.retrigger_scatter_counts
+        or state.retriggers >= config.maximum_retriggers
+    ):
         return state
-    room = max(0, config.maximum_spins_awarded - state.spins_awarded_total)
-    added = min(config.retrigger_spins, room)
+    added = config.retrigger_spins
     return BonusState(
-        active=state.active,
+        active=True,
         mode=state.mode,
         spins_remaining=state.spins_remaining + added,
         spins_awarded_total=state.spins_awarded_total + added,
-        retriggers=state.retriggers + (1 if added else 0),
+        retriggers=state.retriggers + 1,
     )
 
 
 def consume_bonus_spin(state: BonusState) -> BonusState:
+    """Consume a spin after its cascades and retrigger decision are complete."""
     if not state.active or state.spins_remaining <= 0:
         return state
     remaining = state.spins_remaining - 1
