@@ -16,11 +16,11 @@ class BonusConfig:
     maximum_retriggers: int = 3
 
     def validate(self) -> None:
-        if self.bonus_threshold < 1 or self.base_bonus_spins < 1:
-            raise ValueError("bonus threshold and initial spins must be positive")
+        if self.bonus_threshold != 4 or self.base_bonus_spins != 10:
+            raise ValueError("V1 Natural Bonus is locked at 4+ Scatters for exactly 10 Free Spins")
         if self.retrigger_scatter_counts != (3, 4):
             raise ValueError("V1 retrigger requires exactly 3 or exactly 4 Scatters")
-        if self.retrigger_spins < 1 or self.maximum_retriggers != 3:
+        if self.retrigger_spins != 5 or self.maximum_retriggers != 3:
             raise ValueError("V1 retrigger is +5 Free Spins, at most 3 times")
 
 
