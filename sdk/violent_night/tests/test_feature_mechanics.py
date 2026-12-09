@@ -35,6 +35,19 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.bonus_multiplier, 2)
         self.assertEqual(self.state.book.events, [])
 
+    def test_partial_chaser_collection_emits_progress_without_awarding_spins(self):
+        self.state.count_special_symbols = lambda key: 2
+        self.state.collect_violent_night_chasers()
+        self.assertEqual(self.state.tot_fs, 10)
+        self.assertEqual(self.state.chasers_collected, 2)
+        self.assertEqual(self.state.book.events[-1], {
+            "index": 0,
+            "type": "violentNightChaser",
+            "collected": 2,
+            "total": 2,
+            "spinsAwarded": 0,
+        })
+
     def test_five_chasers_award_three_spins_and_keep_remainder(self):
         self.state.count_special_symbols = lambda key: 7
         self.state.collect_violent_night_chasers()
@@ -42,6 +55,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.bonus_spins_awarded, 13)
         self.assertEqual(self.state.chasers_collected, 2)
         self.assertEqual(self.state.book.events[-1]["type"], "violentNightChaser")
+        self.assertEqual(self.state.book.events[-1]["spinsAwarded"], 3)
 
     def test_chaser_award_respects_total_thirty_spin_cap(self):
         self.state.tot_fs = 29
@@ -50,6 +64,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.collect_violent_night_chasers()
         self.assertEqual(self.state.tot_fs, 30)
         self.assertEqual(self.state.bonus_spins_awarded, 30)
+        self.assertEqual(self.state.book.events[-1]["spinsAwarded"], 1)
 
     def test_scatter_retrigger_awards_five_spins(self):
         self.state.count_special_symbols = lambda key: 3
