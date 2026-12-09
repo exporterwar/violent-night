@@ -80,6 +80,41 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.tot_fs, 10)
         event.assert_not_called()
 
+
+    def test_scatter_identity_is_counted_once_across_tumbles(self):
+        class FakeSymbol:
+            def __init__(self, scatter):
+                self.scatter = scatter
+            def check_attribute(self, key):
+                return key == "scatter" and self.scatter
+
+        first = FakeSymbol(True)
+        self.state.board = [[first]]
+        self.state.reset_scatter_spin()
+        self.state.observe_scatter_symbols()
+        self.state.board = [[first]]
+        self.state.observe_scatter_symbols()
+        self.assertEqual(self.state.count_unique_scatter_symbols(), 1)
+
+        second = FakeSymbol(True)
+        self.state.board = [[first, second]]
+        self.state.observe_scatter_symbols()
+        self.assertEqual(self.state.count_unique_scatter_symbols(), 2)
+
+    def test_natural_bonus_uses_four_unique_scatters_across_cascades(self):
+        self.state.gametype = self.state.config.basegame_type
+        self.state.repeat = False
+        self.state._seen_scatter_ids = {1, 2, 3, 4}
+        self.assertTrue(self.state.check_fs_condition())
+        self.assertTrue(self.state.check_freespin_entry())
+
+    def test_free_spin_retrigger_requires_exactly_three_or_four_unique_scatters(self):
+        self.state.gametype = self.state.config.freegame_type
+        self.state.bonus_retriggers = 0
+        for count, expected in ((2, False), (3, True), (4, True), (5, False)):
+            self.state._seen_scatter_ids = set(range(count))
+            self.assertEqual(self.state.check_fs_condition(), expected)
+
     def test_regular_retrigger_resets_multiplier_progression(self):
         self.state.bonus_connection_count = 4
         self.state.bonus_multiplier = 16
