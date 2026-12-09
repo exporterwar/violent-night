@@ -1,37 +1,26 @@
-# VIOLENT NIGHT — Stake Engine SDK integration scaffold
+# VIOLENT NIGHT — Stake Engine Math SDK adapter
 
-This directory is a development adapter intended to be copied into the pinned Math SDK checkout as `games/violent_night/`.
+This directory is an adapter intended to be copied into the pinned Math SDK checkout under `games/violent_night/`. It is not yet a complete or publishable Stake Engine game package.
 
-## What exists
+## Owner-approved modes
 
-- A 7×7 SDK configuration and game-state adapter.
-- Cluster calculation hooks using the SDK's cluster evaluator.
-- A Base mode and Bonus Buy mode declaration.
-- Placeholder BR0/FR0 reel strips and a runner scaffold.
-- Feature hooks and a small deterministic unit-test file.
+- `base`: 1× base bet; natural Scatter bonus is 4+ unique Scatters across the full spin/cascade sequence for 10 Free Spins.
+- `bonus_buy`: 50× base bet; direct 10 Free Spins entry.
+- `super_free_spins`: 100× base bet; direct 10 Free Spins entry, 2× starting connection multiplier.
+- `bonus_chaser`: 4× base bet; player-controlled stop, fresh board, connection progression, and 10,000× feature payout cap. This mode is deliberately not declared in `game_config.py` until a supported RGS/Math SDK representation of player-controlled stopping is verified.
 
-## Not approved and not publishable
+## Required SDK structure and publishing outputs
 
-The following SDK configuration values are provisional development assumptions, not owner-approved product rules:
+The pinned SDK template structure includes `run.py`, `game_config.py`, `game_executables.py`, `game_calculations.py`, `game_events.py`, `game_override.py`, `gamestate.py`, `game_optimization.py`, `readme.txt`, `reels/` and generated `library/` directories. The SDK creates `library/publish_files/index.json`, one LUT CSV per mode and the corresponding JSONL/Zstandard book files. Do not hand-author or fabricate generated outcome assets.
 
-- Paytable and placeholder reel strips.
-- Scatter trigger thresholds and awarded-spin mapping.
-- Forced distribution quotas and their conditions.
-- Legacy in-bonus Chaser-symbol collection threshold/award (not the paid Bonus Chaser mode) and Scatter retrigger multi-group behavior.
-- Bonus multiplier growth behavior.
+## Current limitations
 
-These assumptions must not be used to claim a calibrated RTP, feature frequency, volatility profile or production-ready outcome distribution. Do not extend them into new modes without resolving the P0 decision register.
+- Paytable and reel strips remain provisional; weights are not RTP calibrated.
+- The SDK adapter does not yet implement unique Scatter accumulation across all cascades or the approved per-connection multiplier progression with full parity.
+- Existing event names still require verification against the pinned Web SDK event types and handlers.
+- Chaser is not an SDK paid mode because its player-controlled stop semantics are unresolved for precomputed static books.
+- Legacy Super Spin 1/2 code is retained separately and must not be confused with the newly approved Super Free Spins mode.
 
-## Paid modes
+## Validation required
 
-The SDK configuration currently declares only:
-- Base: 1×
-- Bonus Buy: 100×
-
-Bonus Chaser (4× cost, 10 Free Spins), Super Spin 1 (250× cost, 32× starting multiplier) and Super Spin 2 (1,000× cost, 128× starting multiplier) are not yet declared in this SDK config. Their Python diagnostic simulation is not equivalent to SDK-native book generation.
-
-## Running and validation
-
-The SDK compatibility workflow installs the pinned Math SDK, instantiates the configuration/state, performs lifecycle smoke tests and runs the local test file. Passing that workflow proves only the exact checks it executes; it does not certify RTP, complete game mechanics, LUT/book consistency, Web SDK playback, RGS staging or Studio publishing.
-
-See `docs/STAKE_ENGINE_OUTCOME_PIPELINE.md`, `docs/OPEN_DECISIONS.md` and `docs/RELEASE_CHECKLIST.md` before changing this scaffold.
+Run the pinned SDK runtime tests, generate sample books, inspect events, run the official RGS format checks and compare every LUT payout against the corresponding book payout. A passing local Python diagnostic suite does not prove SDK parity, RTP certification, RGS staging or Studio acceptance.
