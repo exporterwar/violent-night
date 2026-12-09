@@ -48,7 +48,9 @@ Earlier 200x/500x Super Spin prices were temporary diagnostic inputs only. They 
 ## Current status and next implementation
 - `math/src/violent_night` is a standalone rules engine/Monte Carlo diagnostic. It does not yet generate Stake Engine books, optimized LUTs or Studio publish files.
 - Current Super Spin simulation is a multiplied base-board diagnostic, not the final Super Spin model.
-- Next: port provisional rules into pinned SDK's `games/violent_night/`, generate books, optimize LUTs and run official RGS format checks.
+- Added `sdk/violent_night/` with SDK-native config, 7x7 game-state adapter, cluster evaluation hooks, feature hooks, deterministic placeholder BR0/FR0 strips and runner scaffold.
+- Compatibility CI now copies the adapter into the pinned SDK checkout and compiles the game source. This is a source-compatibility gate only; it does not yet prove game imports, lifecycle correctness or successful book generation.
+- Next: complete SDK lifecycle parity tests, validate all event payloads and bonus-buy entry semantics, calibrate reel strips/paytable, then run SDK book generation, LUT optimization and official RGS format checks.
 - No production-ready or Studio-upload claim until SDK-native game logic, per-mode distributions, book/LUT consistency, frontend event mapping and staging RGS lifecycle pass.
 
 ## Official references
