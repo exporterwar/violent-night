@@ -64,7 +64,9 @@ def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
     cascades_played = 0
     while state.active:
         board = generate_grid(rng, rules)
-        result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+        result = resolve_cascades(
+            board, make_symbol_drawer(rng, rules), rules, free_spin=True
+        )
         settled = settle_bonus_spin(
             state, feature, result, wager_x,
             previous_round_win_x=total_win,
