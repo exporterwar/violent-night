@@ -51,9 +51,10 @@ class GameConfig(Config):
 
         self.include_padding = True
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "chaser": ["C"]}
+        # The SDK indexes this map by the exact active scatter count.
         self.freespin_triggers = {
-            self.basegame_type: {4: 10, 6: 15},
-            self.freegame_type: {3: 5},
+            self.basegame_type: {4: 10, 5: 12, 6: 15, 7: 18, 8: 20},
+            self.freegame_type: {3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5},
         }
         self.anticipation_triggers = {
             self.basegame_type: 3,
@@ -78,18 +79,53 @@ class GameConfig(Config):
                 is_feature=True,
                 is_buybonus=False,
                 distributions=[
+                    # Quotas stratify diagnostic book generation; the optimizer
+                    # determines final weighted probabilities in the LUT.
                     Distribution(
-                        criteria="basegame",
-                        quota=1.0,
+                        criteria="wincap",
+                        quota=0.001,
+                        win_criteria=self.wincap,
                         conditions={
                             "reel_weights": {
                                 self.basegame_type: {"BR0": 1},
                                 self.freegame_type: {"FR0": 1},
                             },
+                            "force_wincap": True,
+                            "force_freegame": True,
+                        },
+                    ),
+                    Distribution(
+                        criteria="freegame",
+                        quota=0.10,
+                        conditions={
+                            "reel_weights": {
+                                self.basegame_type: {"BR0": 1},
+                                self.freegame_type: {"FR0": 1},
+                            },
+                            "scatter_triggers": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5},
+                            "force_wincap": False,
+                            "force_freegame": True,
+                        },
+                    ),
+                    Distribution(
+                        criteria="0",
+                        quota=0.40,
+                        win_criteria=0.0,
+                        conditions={
+                            "reel_weights": {self.basegame_type: {"BR0": 1}},
                             "force_wincap": False,
                             "force_freegame": False,
                         },
-                    )
+                    ),
+                    Distribution(
+                        criteria="basegame",
+                        quota=0.499,
+                        conditions={
+                            "reel_weights": {self.basegame_type: {"BR0": 1}},
+                            "force_wincap": False,
+                            "force_freegame": False,
+                        },
+                    ),
                 ],
             ),
             BetMode(
