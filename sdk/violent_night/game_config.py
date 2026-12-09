@@ -46,7 +46,7 @@ class GameConfig(Config):
         self.paytable = self.convert_range_table(pay_group)
 
         self.include_padding = True
-        self.special_symbols = {"wild": ["W"], "scatter": ["S"]}
+        self.special_symbols = {"wild": ["W"], "scatter": ["S"], "chaser": ["C"]}
         self.freespin_triggers = {
             self.basegame_type: {4: 10, 6: 15},
             self.freegame_type: {3: 5},
