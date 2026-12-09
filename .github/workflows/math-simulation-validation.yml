@@ -8,19 +8,20 @@ on:
   workflow_dispatch:
     inputs:
       base_rounds:
-        description: "Base-game diagnostic rounds"
+        description: "Base-game rounds (default: 1,000,000)"
         required: true
-        default: "10000"
+        default: "1000000"
         type: string
       feature_rounds:
-        description: "Paid-feature diagnostic rounds per mode"
+        description: "Rounds per paid-feature mode (default: 1,000,000)"
         required: true
-        default: "1000"
+        default: "1000000"
         type: string
 
 jobs:
   simulate:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     defaults:
       run:
         working-directory: math
