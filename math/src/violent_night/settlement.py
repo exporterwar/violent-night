@@ -31,7 +31,7 @@ class Settlement:
 def mode_wager(mode: PaidMode, rules: Rules = DEFAULT_RULES,
                super_spin_1_cost_x: float | None = None,
                super_spin_2_cost_x: float | None = None) -> float:
-    """Return paid-mode cost; unknown Super Spin prices fail closed."""
+    """Return the approved paid-mode cost; optional overrides support isolated tests."""
     if mode is PaidMode.BASE:
         return 1.0
     if mode is PaidMode.BONUS_BUY:
