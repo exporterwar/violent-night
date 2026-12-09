@@ -17,6 +17,8 @@ This file deliberately separates user-confirmed parameters from design proposals
 | Bonus Buy price | 100× base bet |
 | Super Spin 1 starting multiplier | 32× |
 | Super Spin 2 starting multiplier | 128× |
+| Super Spin 1 price | 250× base bet |
+| Super Spin 2 price | 1,000× base bet |
 
 ### Special-bet distinction
 
