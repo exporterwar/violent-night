@@ -1,11 +1,9 @@
 """Entry point for the pinned Stake Engine Math SDK.
 
 Run from the Math SDK repository root after copying this directory to
-games/violent_night/. Reels must exist in games/violent_night/reels/.
-
-This currently generates diagnostic books and runs the SDK format checks.
-It deliberately does not claim RTP optimization: an optimization setup and
-reviewed per-mode criteria must be added before these files are publishable.
+games/violent_night/. This stage creates diagnostic books and SDK configs.
+RTP optimization is deliberately not invoked until per-mode distributions
+and optimization conditions have been reviewed and implemented.
 """
 from gamestate import GameState
 from game_config import GameConfig
@@ -22,10 +20,10 @@ if __name__ == "__main__":
         gamestate,
         config,
         rounds,
-        batching_size=50_000,
-        threads=10,
-        compress=True,
-        profiling=False,
+        50_000,  # batch_size in pinned SDK 141b4e8
+        10,      # threads
+        True,    # compress
+        False,   # profiling
     )
     generate_configs(gamestate)
     execute_all_tests(config)
