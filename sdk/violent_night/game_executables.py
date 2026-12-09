@@ -9,7 +9,7 @@ from src.events.events import fs_trigger_event
 
 class GameExecutables(GameCalculations):
     def reset_violent_night_feature_state(self):
-        self.bonus_multiplier = 1
+        self.bonus_multiplier = 2 if getattr(self, "betmode", "") == "super_free_spins" else 1
         self.bonus_spins_awarded = 0
         self.bonus_retriggers = 0
 
