@@ -93,12 +93,26 @@ class GameExecutables(GameCalculations):
         self.tot_fs = 10
         fs_trigger_event(self, basegame_trigger=True, freegame_trigger=False)
 
-    def update_fs_retrigger_amt(self, scatter_key: str = "scatter"):
-        """Retrigger award remains gated until Scatter removal/tumble is implemented."""
+    def update_fs_retrigger_amt(self, scatter_key: str = "scatter") -> None:
+        """Award +5 after the spin cascade; triggering Scatters stay on board.
+
+        The SDK tumble removes only symbols marked by winning clusters.
+        Scatters do not form paying clusters, so they remain in place while
+        winning connections disappear and refill. This hook runs after the
+        full cascade chain has finished.
+        """
         count = self.count_unique_scatter_symbols()
         if count not in (3, 4) or self.bonus_retriggers >= 3:
             return
-        raise NotImplementedError(
-            "VIOLENT NIGHT retrigger requires removing the triggering Scatter set, "
-            "tumbling/refilling, and resolving resulting wins before awarding +5 FS."
-        )
+
+        self.tot_fs += 5
+        self.bonus_spins_awarded += 5
+        self.bonus_retriggers += 1
+
+        # Regular Bonus restarts progression; Super Free Spins preserves it.
+        if self.betmode != "super_free_spins":
+            self.bonus_multiplier = 1
+            self.bonus_connection_count = 0
+
+        # The triggering Scatters are still visible on the current board.
+        fs_trigger_event(self, basegame_trigger=False, freegame_trigger=True)
