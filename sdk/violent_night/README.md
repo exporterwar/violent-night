@@ -1,28 +1,37 @@
 # VIOLENT NIGHT — Stake Engine SDK integration scaffold
 
-This directory is designed to be copied into the pinned Math SDK checkout as
-`games/violent_night/`. It does not copy sample-game reel strips or sample-game
-RTP distributions.
+This directory is a development adapter intended to be copied into the pinned Math SDK checkout as `games/violent_night/`.
 
-## Current scope
-- 7×7 cluster game configuration and SDK-native round lifecycle.
-- SDK cluster discovery and event/book generation entry points.
-- Base mode (1x) and Bonus Buy (100x) mode declarations.
-- 10,000,000 Base and 1,000,000 Bonus Buy diagnostic book-generation defaults.
+## What exists
 
-## Explicitly provisional / not publishable
-- `BR0.csv` and `FR0.csv` are deterministic placeholder strips generated from
-  current provisional symbol weights. They are not calibrated reel strips.
-- The SDK paytable mirrors current provisional `rules.py` tiers for parity; it is
-  not a calibrated or approved production paytable.
-- Bonus multiplier/Chaser hooks are incomplete and must be wired into the exact
-  SDK feature lifecycle after deterministic tests.
-- Super Spin 1/2 are omitted because purchase costs and full mechanics are not
-  specified. Their 32x/128x start multipliers are not costs.
-- No RTP, hit rate, max-win probability, or certification claim is made.
+- A 7×7 SDK configuration and game-state adapter.
+- Cluster calculation hooks using the SDK's cluster evaluator.
+- A Base mode and Bonus Buy mode declaration.
+- Placeholder BR0/FR0 reel strips and a runner scaffold.
+- Feature hooks and a small deterministic unit-test file.
 
-## Integration
-The compatibility workflow copies this folder into the pinned SDK checkout
-and verifies Python source compilation plus required SDK assets. A full SDK book
-generation run is still gated on lifecycle tests, valid reel/paytable calibration,
-and SDK/RGS format verification. Execute from the SDK repository root.
+## Not approved and not publishable
+
+The following SDK configuration values are provisional development assumptions, not owner-approved product rules:
+
+- Paytable and placeholder reel strips.
+- Scatter trigger thresholds and awarded-spin mapping.
+- Forced distribution quotas and their conditions.
+- Bonus Chaser collection threshold/award and Scatter retrigger behavior.
+- Bonus multiplier growth behavior.
+
+These assumptions must not be used to claim a calibrated RTP, feature frequency, volatility profile or production-ready outcome distribution. Do not extend them into new modes without resolving the P0 decision register.
+
+## Paid modes
+
+The SDK configuration currently declares only:
+- Base: 1×
+- Bonus Buy: 100×
+
+Super Spin 1 (250× cost, 32× starting multiplier) and Super Spin 2 (1,000× cost, 128× starting multiplier) are not yet declared in this SDK config. Their Python diagnostic simulation is not equivalent to SDK-native book generation.
+
+## Running and validation
+
+The SDK compatibility workflow installs the pinned Math SDK, instantiates the configuration/state, performs lifecycle smoke tests and runs the local test file. Passing that workflow proves only the exact checks it executes; it does not certify RTP, complete game mechanics, LUT/book consistency, Web SDK playback, RGS staging or Studio publishing.
+
+See `docs/STAKE_ENGINE_OUTCOME_PIPELINE.md`, `docs/OPEN_DECISIONS.md` and `docs/RELEASE_CHECKLIST.md` before changing this scaffold.
