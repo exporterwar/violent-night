@@ -1,62 +1,81 @@
 # VIOLENT NIGHT — Stake Engine outcome pipeline
 
 ## Purpose
-Move production math from the standalone Monte Carlo diagnostic to the pinned Stake Engine Math SDK. The RGS selects a pre-generated published outcome using its lookup-table weight; the frontend replays the returned events.
+
+Move production math from the standalone Python diagnostic engine to the pinned Stake Engine Math SDK. The RGS selects a pre-generated published outcome using its lookup-table weight; the frontend replays the returned book events.
 
 ## Pinned upstream dependency
-- Repository: https://github.com/engineio/math-sdk
-- Inspected commit: `141b4e89065ac4400769709a919259a923430c4d`
-- Closest game reference: `games/0_0_cluster` (structure and event flow only; never copy its math)
-- Target game ID: `violent_night` (subject to Studio naming constraints)
 
-Do not silently follow upstream `main`. Update the pin only after reviewing source changes and rerunning compatibility checks.
+- Math SDK: https://github.com/engineio/math-sdk
+- Inspected commit: `141b4e89065ac4400769709a919259a923430c4d`
+- Closest reference: `games/0_0_cluster` (structure/event flow only; never copy its math)
+- Web SDK inspected commit: `1843d60cedb94b390e641b563f32ad64353bec5e`
+
+Do not silently follow upstream main. Update pins only after source review and compatibility checks.
 
 ## Production data flow
-1. **Game rules/state:** implement cluster, cascade, bonus, Chaser, multiplier and cap rules in SDK-native game modules.
-2. **Book generation:** generate complete round outcomes, event sequences and final payout multipliers for every paid mode.
-3. **Lookup-table optimization:** assign integer selection weights to generated books. An outcome's probability is its weight divided by the mode's total weight.
-4. **Format verification:** verify each LUT payout matches the corresponding book's `payoutMultiplier`; run SDK format checks and inspect per-mode statistics.
-5. **Studio package:** publish `index.json`, lookup-table CSV and zStandard-compressed JSONL books per mode.
-6. **Provably Fair:** platform entropy selects among published outcomes according to their weights. It does not create or repair the underlying payout distribution.
+
+1. Implement approved rules and state transitions in SDK-native modules.
+2. Generate complete books for every paid mode.
+3. Optimize integer selection weights independently per mode.
+4. Verify each LUT payout against its matching book payout.
+5. Run official format checks and calculate weighted per-mode statistics.
+6. Publish the required Studio package.
+7. Render only the returned book events in the frontend.
 
 ## Required Studio format
-- `index.json`: `modes` array; each entry has `name`, `cost`, `events`, `weights`.
-- LUT CSV: no header; each row is `simulation_id,weight,payout_multiplier`; unsigned base-10 integers. Payout multiplier is in hundredths of base bet (100 = 1.00x) and must match the book.
-- Game logic: zStandard-compressed JSON Lines (`.jsonl.zst`); each round has at least `id`, `events`, `payoutMultiplier`.
-- Mode RTP is weighted expected payout divided by that mode's `cost`. Do not multiply lookup-table payouts by mode cost a second time.
 
-## Mode plan
-| Mode | Paid cost | Product input | Status |
-|---|---:|---|---|
-| Base | 1x | 7x7 Cluster Pays, 50,000x cap | Rules/paytable/distribution provisional |
-| Bonus Buy | 100x | Direct standard bonus entry | Feature details/distribution provisional |
-| Super Spin 1 | TBD | 32x starting multiplier | Purchase cost/full mechanic unresolved |
-| Super Spin 2 | TBD | 128x starting multiplier | Purchase cost/full mechanic unresolved |
+- `index.json`: modes with name, cost, events and weights.
+- LUT CSV: no header; rows contain simulation ID, weight and payout multiplier.
+- Payout multiplier is in hundredths of base bet (100 = 1.00×).
+- Compressed JSONL books contain round ID, events and payoutMultiplier.
+- Mode RTP is weighted expected payout divided by that mode's cost. Do not multiply payouts by mode cost a second time.
 
-Earlier 200x/500x Super Spin prices were temporary diagnostic inputs only. They are not product decisions. 32x/128x are starting multipliers, not purchase prices.
+## Approved mode parameters
 
-## Calibration policy
-- Base diagnostic Monte Carlo: 10,000,000 paid rounds.
-- Other paid-feature diagnostic modes: 1,000,000 rounds each by default.
-- 50,000x max-win probability target: 0.00001% per paid round (1 in 10,000,000).
-- These samples are diagnostics, not proof of the rare-event target.
-- In the final discrete package, compute exact weighted max-win probability as the sum of weights of max-win books divided by total mode weight.
-- Forced max-win books/quota are not evidence of natural max-win probability; their final selection weights must be calibrated.
-- Calibrate each paid mode independently. Current official Stake Engine FAQ requires each mode RTP between 96.0% and 96.7%; the project's 96.5% target is not achieved until verified from final weighted LUTs.
-- Treat RTP, hit frequency, volatility and rare-event probability as separate acceptance metrics.
+| Mode | Paid cost | Starting multiplier | Current implementation status |
+|---|---:|---:|---|
+| Base | 1× | — | Python diagnostic exists; SDK scaffold provisional |
+| Bonus Buy | 100× | 2× bonus-entry value | SDK scaffold exists; award and feature rules unresolved |
+| Super Spin 1 | 250× | 32× | Python board/cascade diagnostic exists; not in SDK bet modes |
+| Super Spin 2 | 1,000× | 128× | Python board/cascade diagnostic exists; not in SDK bet modes |
 
-## Current status and next implementation
-- `math/src/violent_night` is a standalone rules engine/Monte Carlo diagnostic. It does not yet generate Stake Engine books, optimized LUTs or Studio publish files.
-- Current Super Spin simulation is a multiplied base-board diagnostic, not the final Super Spin model.
-- Added `sdk/violent_night/` with SDK-native config, 7x7 game-state adapter, cluster evaluation hooks, feature hooks, deterministic placeholder BR0/FR0 strips and runner scaffold.
-- Compatibility CI now copies the adapter into the pinned SDK checkout and compiles the game source. This is a source-compatibility gate only; it does not yet prove game imports, lifecycle correctness or successful book generation.
-- Next: complete SDK lifecycle parity tests, validate all event payloads and bonus-buy entry semantics, calibrate reel strips/paytable, then run SDK book generation, LUT optimization and official RGS format checks.
-- No production-ready or Studio-upload claim until SDK-native game logic, per-mode distributions, book/LUT consistency, frontend event mapping and staging RGS lifecycle pass.
+Super Spin 1 and 2 apply the current multiplier across the full 7×7 grid, double after a winning connection, stop growing at 512×, continue at 512× while connections keep winning, and stop on a no-win spin or 50,000× cumulative awarded winnings. The Python diagnostic implements this rule against the current provisional board generator and cascade resolver. This is not a final SDK book implementation or an approved resolution of all cascade/display details.
 
-## Official references
-- https://stake-engine.com/docs/math
-- https://stake-engine.com/docs/math/math-file-format
-- https://stake-engine.com/docs/math/quick-start
-- https://stake-engine.com/docs/math/source-files/outputs
-- https://stake-engine.com/fair
-- https://github.com/engineio/math-sdk/tree/141b4e89065ac4400769709a919259a923430c4d
+## Provisional implementation warning
+
+The current SDK scaffold contains development-only assumptions, including placeholder reel strips, provisional paytable values, provisional scatter award mappings, a forced-distribution quota, and Bonus Chaser/retrigger hooks. Those values are not approved game rules and must not be used to claim balanced RTP, feature frequencies, or publishable outcomes. The scaffold currently declares only Base and Bonus Buy paid modes; Super Spin paid modes are not present in its SDK configuration.
+
+The SDK runner currently requests Base and Bonus Buy diagnostic book-generation counts only. It does not generate Super Spin books. Do not infer otherwise from the Python simulation workflow.
+
+## Calibration and rare-event policy
+
+- Diagnostic targets: 10,000,000 Base rounds and 1,000,000 rounds per paid-feature mode.
+- Product max-win target: 50,000×. Its denominator (base bet vs total paid mode debit) still requires owner approval.
+- Previously discussed max-win probability target: 0.00001% per paid round (1 in 10,000,000); this is a target, not demonstrated probability.
+- Monte Carlo samples are diagnostics, not proof of rare-event probability.
+- In the final discrete package, calculate exact max-win probability from the weighted books for each mode.
+- Calibrate each mode independently. Official Stake Engine acceptance band and exact current requirements must be rechecked before publishing.
+- RTP, hit frequency, volatility, feature frequency and max-win probability are separate metrics.
+
+## Current verified status
+
+- Python rules engine, cascade resolver and seeded diagnostic simulations exist.
+- GitHub Actions has historical passing Math Engine Test runs on earlier commits. Latest runs on current revisions were still queued at last inspection; the large simulation runs on older revisions remained in progress.
+- SDK adapter files exist under `sdk/violent_night/`; this is a scaffold, not a completed SDK project.
+- The compatibility workflow is configured to install the pinned SDK, instantiate config/state and smoke-test Base and Bonus Buy. Its latest result must be checked before claiming runtime success.
+- No final per-mode LUT optimization, complete Super Spin SDK integration, Web SDK event playback, staging RGS lifecycle test or Studio upload has been evidenced.
+- The client currently uses local demo randomness and is not connected to RGS or outcome books.
+
+## Next gates
+
+1. Obtain owner approval or explicit deferral for every P0 decision in `docs/OPEN_DECISIONS.md`.
+2. Remove or quarantine provisional SDK assumptions until approved.
+3. Complete SDK lifecycle tests and actual event-schema validation.
+4. Implement all paid modes with approved costs and feature rules.
+5. Calibrate distributions, generate books/LUTs, and run official format checks.
+6. Map every emitted event to the pinned Web SDK and test full playback/reconnect.
+7. Test RGS authentication, play, end-round, bet-mode costs and recovery in staging.
+8. Complete `docs/RELEASE_CHECKLIST.md` and obtain owner sign-off.
+
+No production-ready, RTP-certified, RGS-tested or Studio-uploaded claim is valid until its evidence is recorded.
