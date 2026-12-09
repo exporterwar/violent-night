@@ -7,7 +7,7 @@ This register contains product decisions that must come from the owner. No item 
 - Game: VIOLENT NIGHT
 - Grid: 7 columns × 7 rows
 - Mechanic: Cluster Pays
-- Target RTP: 96%
+- Target RTP: 96.5% (per-mode target to be confirmed)
 - Maximum win: 50,000×
 - Bonus entry multiplier: 2×
 - Bonus Buy price: 100× base bet
@@ -53,7 +53,7 @@ Define the board-generation rules, how 32× is assigned, whether multiplier loca
 Define the board-generation rules, how 128× is applied, and exactly how it combines with cluster payouts and cascades. Confirm whether it is a distinct mode or a feature within another mode.
 
 ### D-12. Mode prices and accounting
-Confirm the cost of each paid mode. Specify whether 96% RTP is required for each mode independently, for the base game only, or for a defined weighted portfolio. Define whether 50,000× is measured against base bet or total player debit after the mode cost multiplier.
+Super Spin 1 price (250×) and Super Spin 2 price (1,000×) are approved. Confirm RTP accounting for each paid mode and whether the 50,000× cap is measured against base bet or total player debit. Specify whether 96% RTP is required for each mode independently, for the base game only, or for a defined weighted portfolio. Define whether 50,000× is measured against base bet or total player debit after the mode cost multiplier.
 
 ## Priority 1 — Required before math acceptance
 
