@@ -27,7 +27,7 @@ Free Spins retrigger on exactly 3 or exactly 4 unique Scatters across the spin's
 
 ## Implementation status
 
-Python diagnostic rules have been reconciled on the feature branch for symbol inventory, unique Scatter accounting, unlimited cascade loop, single-use Wilds, bonus/retrigger state, connection progression and Chaser payout state. Python tests were updated but must still be executed.
+The SDK adapter now overrides the stock Base Game anti-Scatter reroll so natural 4+ Scatter triggers can occur on ordinary Base reels. It tracks Scatter object identities across the initial board and all cascade refills, retains strong references to prevent Python object-id reuse, and applies exact 3/4 retriggers after the cascade loop. Scatters remain non-paying and therefore survive the pinned SDK tumble filter. The adapter also settles Free Spin connections in ascending raw payout order. These changes are under pinned-runtime CI validation; passing tests and event/LUT parity are not yet established.
 
 The SDK adapter remains incomplete: its standard freegame trigger hook has not yet been proven to count unique Scatters across cascades; its current cluster calculation path has not yet been proven to implement the per-winning-connection multiplier progression; the event contract is not yet mapped to the pinned Web SDK. Do not treat the SDK scaffold's provisional distributions, reel strips or event hooks as final math.
 
