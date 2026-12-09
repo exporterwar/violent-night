@@ -1,9 +1,10 @@
-"""Configurable VIOLENT NIGHT V1 math rules.
+"""Owner-approved VIOLENT NIGHT V1 rules.
 
-Provisional defaults are engineering assumptions, not balanced game math.
-Locked product parameters are validated and cannot drift accidentally.
+Paytable and weights are provisional calibration inputs. The approved gameplay
+rules are mirrored in docs/OWNER_APPROVED_RULESET.md.
 """
 from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import Enum
 
@@ -12,7 +13,6 @@ class SymbolKind(str, Enum):
     PAY = "pay"
     WILD = "wild"
     SCATTER = "scatter"
-    CHASER = "chaser"
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,12 +28,15 @@ class Rules:
     rows: int
     columns: int
     minimum_cluster: int
-    cascade_limit: int
+    cascade_limit: int | None
     max_win_x: int
     target_rtp: float
     bonus_entry_multiplier: int
     bonus_buy_cost_x: int
+    super_free_spins_cost_x: int
+    bonus_chaser_cost_x: int
     bonus_spins: int
+    bonus_multiplier_cap: int
     super_spin_1_multiplier: int
     super_spin_2_multiplier: int
     super_spin_1_cost_x: int
@@ -43,36 +46,45 @@ class Rules:
     paytable: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
 
     def validate(self) -> None:
-        locked = (self.rows, self.columns, self.max_win_x, self.target_rtp,
-                  self.bonus_entry_multiplier, self.bonus_buy_cost_x,
-                  self.super_spin_1_multiplier, self.super_spin_2_multiplier,
-                  self.super_spin_1_cost_x, self.super_spin_2_cost_x,
-                  self.super_spin_multiplier_cap)
-        if locked != (7, 7, 50_000, 0.965, 2, 100, 32, 128, 250, 1000, 512):
-            raise ValueError("A locked VIOLENT NIGHT product parameter changed")
-        if self.minimum_cluster < 2 or self.cascade_limit < 1:
-            raise ValueError("Invalid cluster or cascade limit")
-        ids = [s.id for s in self.symbols]
-        if len(ids) != len(set(ids)) or any(s.weight <= 0 for s in self.symbols):
+        locked = (
+            self.rows, self.columns, self.minimum_cluster, self.max_win_x,
+            self.target_rtp, self.bonus_entry_multiplier, self.bonus_buy_cost_x,
+            self.super_free_spins_cost_x, self.bonus_chaser_cost_x,
+            self.bonus_spins, self.bonus_multiplier_cap,
+        )
+        if locked != (7, 7, 5, 50_000, 0.965, 1, 50, 100, 4, 10, 512):
+            raise ValueError("An owner-approved VIOLENT NIGHT parameter changed")
+        if self.cascade_limit is not None and self.cascade_limit < 1:
+            raise ValueError("cascade_limit must be positive or None for unlimited")
+        ids = [symbol.id for symbol in self.symbols]
+        if len(ids) != len(set(ids)) or any(symbol.weight <= 0 for symbol in self.symbols):
             raise ValueError("Symbol ids must be unique and weights positive")
-        kinds = {s.kind for s in self.symbols}
-        if not {SymbolKind.PAY, SymbolKind.WILD, SymbolKind.SCATTER}.issubset(kinds):
-            raise ValueError("Pay, Wild and Scatter symbols are required")
+        expected = {
+            "A": SymbolKind.PAY, "K": SymbolKind.PAY, "Q": SymbolKind.PAY,
+            "J": SymbolKind.PAY, "MASK": SymbolKind.PAY, "RAVEN": SymbolKind.PAY,
+            "WILD": SymbolKind.WILD, "SCATTER": SymbolKind.SCATTER,
+        }
+        actual = {symbol.id: symbol.kind for symbol in self.symbols}
+        if actual != expected:
+            raise ValueError("V1 must contain exactly six paying symbols, WILD and SCATTER")
         for symbol_id, tiers in self.paytable:
-            if symbol_id not in ids or not tiers:
-                raise ValueError("Invalid paytable symbol or empty tiers")
+            if symbol_id not in ids or actual[symbol_id] is not SymbolKind.PAY or not tiers:
+                raise ValueError("Paytable may contain only paying symbols with nonempty tiers")
             if tuple(sorted(tiers)) != tiers:
                 raise ValueError("Paytable tiers must be ascending")
             if any(size < self.minimum_cluster or amount < 0 for size, amount in tiers):
                 raise ValueError("Invalid paytable tier")
 
 
-# V1 defaults below unblock implementation. They are NOT calibrated.
 DEFAULT_RULES = Rules(
-    version="v1-provisional-0.1",
-    rows=7, columns=7, minimum_cluster=5, cascade_limit=20,
+    version="v1-owner-approved-2026-12-10",
+    rows=7, columns=7, minimum_cluster=5, cascade_limit=None,
     max_win_x=50_000, target_rtp=0.965,
-    bonus_entry_multiplier=2, bonus_buy_cost_x=100, bonus_spins=10,
+    bonus_entry_multiplier=1, bonus_buy_cost_x=50,
+    super_free_spins_cost_x=100, bonus_chaser_cost_x=4,
+    bonus_spins=10, bonus_multiplier_cap=512,
+    # Legacy Super Spin parameters retained only until their product status is
+    # reconciled separately; they are not aliases for Super Free Spins.
     super_spin_1_multiplier=32, super_spin_2_multiplier=128,
     super_spin_1_cost_x=250, super_spin_2_cost_x=1000,
     super_spin_multiplier_cap=512,
@@ -81,7 +93,6 @@ DEFAULT_RULES = Rules(
         Symbol("Q", SymbolKind.PAY, 14), Symbol("J", SymbolKind.PAY, 16),
         Symbol("MASK", SymbolKind.PAY, 18), Symbol("RAVEN", SymbolKind.PAY, 20),
         Symbol("WILD", SymbolKind.WILD, 3), Symbol("SCATTER", SymbolKind.SCATTER, 2),
-        Symbol("CHASER", SymbolKind.CHASER, 2),
     ),
     paytable=(
         ("A", ((5,.20),(6,.30),(7,.45),(8,.65),(9,.90),(10,1.20),(12,1.80),(15,2.80),(20,5),(25,8),(30,12),(35,18),(40,28),(49,50))),
