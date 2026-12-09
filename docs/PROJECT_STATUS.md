@@ -19,7 +19,7 @@ The owner-approved gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_A
 - Bonus Chaser: 4× purchase, no symbol, fresh 7×7 board, first connection activation-only, second pays 2×, doubles to 512×, persists until player disables or 10,000× Chaser payout cap. Settle pending cascade before disable. Natural Bonus interrupts Chaser.
 - Overall max win: 50,000× base bet. RTP target: 96.5%, not certified.
 
-## Implementation status on `feat/approved-rules-v1`
+## Implementation status on `feat/approved-rules-reconciliation`
 
 | Area | Status |
 |---|---|
