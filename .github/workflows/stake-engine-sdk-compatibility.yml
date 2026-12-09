@@ -106,6 +106,7 @@ jobs:
           assert buy_state.final_win >= 0
           print("VIOLENT NIGHT actual Base and Bonus Buy round tests passed")
           PY
+          python -m unittest discover -s games/violent_night/tests -v
       - name: Verify required SDK entry points and reel assets
         run: |
           test -f .vendor/math-sdk/games/template/run.py
