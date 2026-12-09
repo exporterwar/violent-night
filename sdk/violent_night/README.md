@@ -17,7 +17,7 @@ The following SDK configuration values are provisional development assumptions, 
 - Paytable and placeholder reel strips.
 - Scatter trigger thresholds and awarded-spin mapping.
 - Forced distribution quotas and their conditions.
-- Bonus Chaser collection threshold/award and Scatter retrigger behavior.
+- Legacy in-bonus Chaser-symbol collection threshold/award (not the paid Bonus Chaser mode) and Scatter retrigger multi-group behavior.
 - Bonus multiplier growth behavior.
 
 These assumptions must not be used to claim a calibrated RTP, feature frequency, volatility profile or production-ready outcome distribution. Do not extend them into new modes without resolving the P0 decision register.
@@ -28,7 +28,7 @@ The SDK configuration currently declares only:
 - Base: 1×
 - Bonus Buy: 100×
 
-Super Spin 1 (250× cost, 32× starting multiplier) and Super Spin 2 (1,000× cost, 128× starting multiplier) are not yet declared in this SDK config. Their Python diagnostic simulation is not equivalent to SDK-native book generation.
+Bonus Chaser (4× cost, 10 Free Spins), Super Spin 1 (250× cost, 32× starting multiplier) and Super Spin 2 (1,000× cost, 128× starting multiplier) are not yet declared in this SDK config. Their Python diagnostic simulation is not equivalent to SDK-native book generation.
 
 ## Running and validation
 
