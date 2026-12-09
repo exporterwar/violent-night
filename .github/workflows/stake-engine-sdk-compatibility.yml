@@ -65,7 +65,26 @@ jobs:
           assert all(mode.get_rtp() == 0.965 for mode in config.bet_modes)
           state = GameState(config)
           assert state.config is config
-          print("VIOLENT NIGHT SDK config/state runtime smoke test passed")
+
+          class Distribution:
+              def get_win_criteria(self):
+                  return None
+
+          state.repeat = False
+          state.final_win = 0
+          state.get_current_betmode_distributions = lambda: Distribution()
+          state.get_current_distribution_conditions = lambda: {"force_freegame": False}
+          before = state.repeat_count
+          state.check_repeat()
+          assert state.repeat is True
+          assert state.repeat_count == before + 1
+
+          state.repeat = False
+          state.final_win = 1
+          state.check_repeat()
+          assert state.repeat is False
+          assert state.repeat_count == before + 2
+          print("VIOLENT NIGHT SDK config/state and repeat lifecycle tests passed")
           PY
       - name: Verify required SDK entry points and reel assets
         run: |
