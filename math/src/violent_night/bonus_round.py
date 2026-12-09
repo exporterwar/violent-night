@@ -1,4 +1,4 @@
-"""One completed bonus-spin orchestration and cumulative settlement."""
+"""One completed Free Spin, including cascade settlement and retrigger processing."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,10 +9,9 @@ from .bonus import (
 )
 from .bonus_features import (
     BonusFeatureConfig, BonusFeatureState, DEFAULT_BONUS_FEATURE_CONFIG,
-    count_chasers, process_bonus_spin,
+    reset_after_retrigger, settle_bonus_connections,
 )
 from .cascade import CascadeResult
-from .grid import Grid
 from .rules import DEFAULT_RULES, Rules
 from .settlement import PaidMode, Settlement, settle_win
 
@@ -38,38 +37,33 @@ def settle_bonus_spin(
     bonus_config: BonusConfig = DEFAULT_BONUS_CONFIG,
     feature_config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
 ) -> BonusRoundResult:
-    """Settle one completed bonus spin.
+    """Settle the full Free Spin before consuming it.
 
-    The multiplier at spin start applies uniformly to every cascade payout.
-    Winning cascades then grow the persistent multiplier for the NEXT spin.
-    Chasers and retrigger Scatters are counted once on the final post-cascade
-    board. Feature awards are applied before consuming the just-played spin,
-    so a retrigger on the final scheduled spin correctly keeps the bonus alive.
-    The max-win cap is cumulative across the entire paid round. Pass the
-    originating paid mode (BASE or BONUS_BUY) for correct mode attribution.
+    Scatter count is the unique count accumulated from the initial board and
+    every refill in this spin. Retrigger processing happens after all cascades.
+    The first/next connection multipliers are applied per winning cluster.
     """
     if not bonus.active or bonus.spins_remaining <= 0:
         raise ValueError("cannot settle a bonus spin when no spin is active")
+
     multiplier_used = features.multiplier
+    adjusted_win, updated_features = settle_bonus_connections(
+        cascades, features, feature_config
+    )
     settlement = settle_win(
         paid_mode,
-        cascades.total_payout_x,
+        adjusted_win,
         wager_x,
-        multiplier=multiplier_used,
         previous_round_win_x=previous_round_win_x,
         rules=rules,
     )
-    chasers = count_chasers(cascades.final_grid, feature_config)
-    scatters = sum(
-        cell == bonus_config.scatter_symbol
-        for row in cascades.final_grid.rows for cell in row
-    )
-    updated_bonus, updated_features = process_bonus_spin(
-        bonus, features, chasers, len(cascades.steps), feature_config
-    )
-    updated_bonus = apply_retrigger(updated_bonus, scatters, bonus_config)
+    scatters = cascades.unique_scatter_count
+    updated_bonus = apply_retrigger(bonus, scatters, bonus_config)
+    did_retrigger = updated_bonus.retriggers > bonus.retriggers
     updated_bonus = consume_bonus_spin(updated_bonus)
+    if did_retrigger:
+        updated_features = reset_after_retrigger(updated_bonus, updated_features)
+
     return BonusRoundResult(
-        updated_bonus, updated_features, settlement, scatters, chasers,
-        multiplier_used,
+        updated_bonus, updated_features, settlement, scatters, 0, multiplier_used
     )
