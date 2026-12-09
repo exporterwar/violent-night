@@ -134,14 +134,18 @@ class GameConfig(Config):
                 rtp=self.rtp,
                 max_win=self.wincap,
                 auto_close_disabled=False,
-                is_feature=True,
+                is_feature=False,
                 is_buybonus=True,
                 distributions=[
                     Distribution(
                         criteria="freegame",
                         quota=1.0,
                         conditions={
-                            "reel_weights": {self.freegame_type: {"FR0": 1}},
+                            "reel_weights": {
+                                self.basegame_type: {"BR0": 1},
+                                self.freegame_type: {"FR0": 1},
+                            },
+                            "scatter_triggers": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5},
                             "force_wincap": False,
                             "force_freegame": True,
                         },
