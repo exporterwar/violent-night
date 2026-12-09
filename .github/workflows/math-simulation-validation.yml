@@ -1,6 +1,10 @@
 name: Math Simulation Validation
 
 on:
+  push:
+    paths:
+      - "math/**"
+      - ".github/workflows/math-simulation-validation.yml"
   workflow_dispatch:
     inputs:
       base_rounds:
