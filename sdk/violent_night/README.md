@@ -16,7 +16,7 @@ The pinned SDK template structure includes `run.py`, `game_config.py`, `game_exe
 ## Current limitations
 
 - Paytable and reel strips remain provisional; weights are not RTP calibrated.
-- The SDK adapter does not yet implement unique Scatter accumulation across all cascades or the approved per-connection multiplier progression with full parity.
+- The SDK adapter now tracks unique Scatter objects across the initial board and cascade refills, preserves Scatter symbols through SDK tumbles, and applies the approved per-connection progression in its Free Spin calculation hook. These changes still require successful pinned-runtime CI and event/LUT parity validation.
 - Existing event names still require verification against the pinned Web SDK event types and handlers.
 - Chaser is not an SDK paid mode because its player-controlled stop semantics are unresolved for precomputed static books.
 - Legacy Super Spin 1/2 code is retained separately and must not be confused with the newly approved Super Free Spins mode.
