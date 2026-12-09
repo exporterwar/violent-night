@@ -43,6 +43,30 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual([w["win"] for w in wins], [16.0, 4.0])
         self.assertEqual(self.state.bonus_multiplier, 8)
 
+    def test_wild_is_assigned_once_in_configured_symbol_order(self):
+        class FakeSymbol:
+            def __init__(self, name, wild=False):
+                self.name = name
+                self.wild = wild
+                self.explode = False
+            def check_attribute(self, key):
+                return key == "wild" and self.wild
+
+        self.state.board = [[
+            FakeSymbol("A"),
+            FakeSymbol("W", wild=True),
+            FakeSymbol("K"),
+        ]]
+        clusters = self.state.get_clusters_with_ordered_single_use_wilds()
+        self.assertEqual(clusters["A"], [[(0, 0), (0, 1)]])
+        self.assertEqual(clusters["K"], [[(0, 2)]])
+        wild_uses = sum(
+            (0, 1) in cluster
+            for symbol_clusters in clusters.values()
+            for cluster in symbol_clusters
+        )
+        self.assertEqual(wild_uses, 1)
+
     def test_connection_multiplier_caps_at_512(self):
         self.state.bonus_multiplier = 512
         self.state.bonus_connection_count = 1
