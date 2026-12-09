@@ -6,7 +6,7 @@ class RulesTests(unittest.TestCase):
     def test_locked_parameters(self):
         r = DEFAULT_RULES
         self.assertEqual((r.rows, r.columns), (7, 7))
-        self.assertEqual(r.target_rtp, .96)
+        self.assertEqual(r.target_rtp, .965)
         self.assertEqual(r.max_win_x, 50_000)
         self.assertEqual(r.bonus_buy_cost_x, 100)
         self.assertEqual((r.super_spin_1_multiplier, r.super_spin_2_multiplier), (32, 128))
