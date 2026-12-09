@@ -42,7 +42,7 @@ Earlier 200x/500x Super Spin prices were temporary diagnostic inputs only. They 
 - These samples are diagnostics, not proof of the rare-event target.
 - In the final discrete package, compute exact weighted max-win probability as the sum of weights of max-win books divided by total mode weight.
 - Forced max-win books/quota are not evidence of natural max-win probability; their final selection weights must be calibrated.
-- Calibrate each paid mode independently. Current official Stake Engine FAQ requires each mode RTP between 96.0% and 96.7%; the project's 96.0% target is not achieved until verified from final weighted LUTs.
+- Calibrate each paid mode independently. Current official Stake Engine FAQ requires each mode RTP between 96.0% and 96.7%; the project's 96.5% target is not achieved until verified from final weighted LUTs.
 - Treat RTP, hit frequency, volatility and rare-event probability as separate acceptance metrics.
 
 ## Current status and next implementation
