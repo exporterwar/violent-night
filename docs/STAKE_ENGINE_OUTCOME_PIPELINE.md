@@ -36,11 +36,20 @@ Do not silently follow upstream main. Update pins only after source review and c
 | Mode | Paid cost | Starting multiplier | Current implementation status |
 |---|---:|---:|---|
 | Base | 1× | — | Python diagnostic exists; SDK scaffold provisional |
-| Bonus Buy | 100× | 2× bonus-entry value | SDK scaffold exists; award and feature rules unresolved |
+| Bonus Buy | 100× | 10 Free Spins | SDK scaffold exists; final entry/multiplier semantics unresolved |
+| Bonus Chaser | 4× | 10 Free Spins | Not yet declared as an SDK paid mode |
 | Super Spin 1 | 250× | 32× | Python board/cascade diagnostic exists; not in SDK bet modes |
 | Super Spin 2 | 1,000× | 128× | Python board/cascade diagnostic exists; not in SDK bet modes |
 
 Super Spin 1 and 2 apply the current multiplier across the full 7×7 grid, double after a winning connection, stop growing at 512×, continue at 512× while connections keep winning, and stop on a no-win spin or 50,000× cumulative awarded winnings. The Python diagnostic implements this rule against the current provisional board generator and cascade resolver. This is not a final SDK book implementation or an approved resolution of all cascade/display details.
+
+## Newly owner-confirmed Bonus rules
+
+- Natural trigger: 4 Scatters award 10 Free Spins.
+- Bonus Buy: 100× base bet awards 10 Free Spins.
+- Bonus Chaser: 4× base bet awards 10 Free Spins.
+- During Free Spins, every additional group/event of 3 Scatters awards 5 extra Free Spins.
+- The exact Scatter counting window (per board vs across cascades), repeated awards on one board, maximum Free Spins, bonus multiplier progression/scope, and Chaser purchase UX remain unresolved. These details must not be invented.
 
 ## Provisional implementation warning
 
