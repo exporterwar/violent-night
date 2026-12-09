@@ -85,6 +85,26 @@ jobs:
           assert state.repeat is False
           assert state.repeat_count == before + 2
           print("VIOLENT NIGHT SDK config/state and repeat lifecycle tests passed")
+
+          # Execute one genuine SDK Base round with the real reels and event
+          # pipeline. This is a lifecycle smoke test, not an RTP simulation.
+          base_state = GameState(config)
+          base_state.betmode = "base"
+          base_state.criteria = "basegame"
+          base_state.run_spin(0, 12345)
+          assert base_state.book is not None
+          assert base_state.final_win >= 0
+
+          # Execute a genuine SDK Bonus Buy round. The pinned SDK forces the
+          # configured scatter count, enters freegame, and runs bonus spins.
+          buy_state = GameState(config)
+          buy_state.betmode = "bonus_buy"
+          buy_state.criteria = "freegame"
+          buy_state.run_spin(1, 67890)
+          assert buy_state.triggered_freegame is True
+          assert buy_state.fs > 0
+          assert buy_state.final_win >= 0
+          print("VIOLENT NIGHT actual Base and Bonus Buy round tests passed")
           PY
       - name: Verify required SDK entry points and reel assets
         run: |
