@@ -30,7 +30,7 @@ The owner-approved gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_A
 | Wild single-use cluster assignment | Updated |
 | Per-connection bonus multiplier model | Updated |
 | Paid-mode and Chaser diagnostic state models | Updated |
-| Core Python tests | Rewritten; execution still required |
+| Core Python tests | Rewritten; GitHub Actions runs queued, no passing result recorded |
 | Stake Engine SDK adapter | Template-shaped files and mode declarations updated; gameplay parity incomplete |
 | Chaser static-book representation | Technical blocker: player-controlled stop semantics unverified |
 | Free Spin Scatter removal/tumble after retrigger | Not yet wired into cascade resolver; must be reconciled before parity sign-off |
