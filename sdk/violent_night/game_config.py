@@ -104,7 +104,6 @@ class GameConfig(Config):
                                 self.basegame_type: {"BR0": 1},
                                 self.freegame_type: {"FR0": 1},
                             },
-                            "scatter_triggers": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5},
                             "force_wincap": False,
                             "force_freegame": True,
                         },
