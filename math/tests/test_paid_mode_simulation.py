@@ -17,11 +17,13 @@ class PaidModeSimulationTests(unittest.TestCase):
         self.assertEqual(report.total_wager_x, 2000)
         self.assertEqual(report.bonus_rounds_triggered, 20)
 
-    def test_super_spin_prices_are_required_and_separate_from_multiplier(self):
-        one = simulate_paid_mode("super_spin_1", 10, 1)
-        two = simulate_paid_mode("super_spin_2", 10, 1)
-        self.assertEqual(one.wager_per_round_x, 250)
-        self.assertEqual(two.wager_per_round_x, 1000)
+    def test_super_spin_prices_and_multipliers_are_locked_at_entry_layer(self):
+        from violent_night.paid_modes import start_super_spin
+        from violent_night.settlement import PaidMode
+        one = start_super_spin(PaidMode.SUPER_SPIN_1)
+        two = start_super_spin(PaidMode.SUPER_SPIN_2)
+        self.assertEqual((one.wager_x, one.starting_multiplier), (250, 32))
+        self.assertEqual((two.wager_x, two.starting_multiplier), (1000, 128))
 
     def test_invalid_round_count(self):
         with self.assertRaises(ValueError):
