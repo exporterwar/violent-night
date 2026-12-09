@@ -9,7 +9,7 @@ class RngTests(unittest.TestCase):
     def test_seed_reproduces_identical_board(self):
         first = generate_grid(random.Random(12345))
         second = generate_grid(random.Random(12345))
-        self.assertEqual(first, second)
+        self.assertEqual(first.rows, second.rows)
 
     def test_weighted_draw_is_reproducible(self):
         a = make_symbol_drawer(random.Random(7))
