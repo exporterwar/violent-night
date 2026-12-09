@@ -15,8 +15,13 @@ if __name__ == "__main__":
     gamestate = GameState(config)
     rounds = {"base": 10_000_000, "bonus_buy": 1_000_000}
     create_books(
-        gamestate, config, rounds, batching_size=50_000,
-        num_threads=10, compression=True, profiling=False,
+        gamestate,
+        config,
+        rounds,
+        batch_size=50_000,
+        threads=10,
+        compress=True,
+        profiling=False,
     )
     generate_configs(gamestate)
     execute_all_tests(config)
