@@ -98,6 +98,19 @@ class FeatureMechanicsTests(unittest.TestCase):
             self.state, freegame_trigger=True, basegame_trigger=False
         )
 
+    def test_any_three_or_more_scatters_award_exactly_five_spins(self):
+        for scatter_count in (3, 6, 9, 20):
+            self.state.tot_fs = 10
+            self.state.bonus_spins_awarded = 10
+            self.state.count_special_symbols = lambda key, n=scatter_count: n
+            with patch("game_executables.fs_trigger_event") as event:
+                self.state.update_fs_retrigger_amt()
+            self.assertEqual(self.state.tot_fs, 15)
+            self.assertEqual(self.state.bonus_spins_awarded, 15)
+            event.assert_called_once_with(
+                self.state, freegame_trigger=True, basegame_trigger=False
+            )
+
     def test_scatter_retrigger_does_not_exceed_thirty_spin_cap(self):
         self.state.tot_fs = 28
         self.state.bonus_spins_awarded = 28
