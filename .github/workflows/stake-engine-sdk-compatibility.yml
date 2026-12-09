@@ -111,6 +111,8 @@ jobs:
         run: |
           test -f .vendor/math-sdk/games/template/run.py
           test -f .vendor/math-sdk/games/violent_night/run.py
+          test -f .vendor/math-sdk/games/violent_night/game_optimization.py
+          test -f .vendor/math-sdk/games/violent_night/readme.txt
           test -f .vendor/math-sdk/games/violent_night/reels/BR0.csv
           test -f .vendor/math-sdk/games/violent_night/reels/FR0.csv
           test -f .vendor/math-sdk/utils/rgs_verification.py
