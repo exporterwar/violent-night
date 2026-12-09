@@ -1,7 +1,9 @@
 """Scatter-triggered bonus state machine.
 
-Trigger thresholds and spin awards are provisional configuration, not approved
-commercial rules. This module models state only; it does not draw random boards.
+The owner-approved Free Spins retrigger awards exactly five extra spins once
+per completed Free Spin when the final board contains at least three Scatters,
+regardless of how many Scatters are present. Other entry thresholds remain
+provisional. This module models state only; it does not draw random boards.
 """
 from __future__ import annotations
 
@@ -84,7 +86,12 @@ def apply_retrigger(
     scatter_count: int,
     config: BonusConfig = DEFAULT_BONUS_CONFIG,
 ) -> BonusState:
-    """Add retrigger spins while enforcing the configured total-award ceiling."""
+    """Award one fixed retrigger increment per spin at the Scatter threshold.
+
+Scatter counts above the threshold do not multiply the award: 3, 6 or 9
+Scatters on one completed Free Spin all award the same configured increment.
+The caller must invoke this function only once per completed Free Spin.
+"""
     config.validate()
     if not state.active or scatter_count < config.retrigger_threshold:
         return state
