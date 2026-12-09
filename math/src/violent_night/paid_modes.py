@@ -1,6 +1,9 @@
-"""Distinct entry models for Bonus Buy and Super Spin paid modes.
+"""Entry models and progression rules for paid VIOLENT NIGHT modes.
 
-Super Spin prices and connection-driven multiplier progression are owner-approved; full gameplay simulation remains gated pending board and spin-flow integration.
+Super Spin entry prices, starting multipliers, multiplier progression and
+continuation rules are owner-approved. The simulation integrates these rules
+with the current provisional 7x7 board generator and cascade resolver; this is
+a diagnostic model, not final math certification.
 """
 from __future__ import annotations
 
