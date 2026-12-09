@@ -1,4 +1,4 @@
-name: Stake Engine SDK Source Compatibility
+name: Stake Engine SDK Runtime Compatibility
 
 on:
   pull_request:
@@ -18,8 +18,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  pinned-sdk-source:
+  pinned-sdk-runtime:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout VIOLENT NIGHT
         uses: actions/checkout@v4
@@ -33,19 +34,45 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install pinned SDK dependencies
+        working-directory: .vendor/math-sdk
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
       - name: Install VIOLENT NIGHT game into pinned SDK checkout
         run: cp -R sdk/violent_night .vendor/math-sdk/games/violent_night
-      - name: Verify pinned SDK and VIOLENT NIGHT source compile
+      - name: Compile SDK and game source
+        working-directory: .vendor/math-sdk
         run: |
-          python -m compileall -q .vendor/math-sdk/games/violent_night
-          python -m compileall -q .vendor/math-sdk/games/0_0_cluster
-      - name: Verify required SDK entry points exist
+          python -m compileall -q games/violent_night
+          python -m compileall -q games/0_0_cluster
+      - name: Instantiate real SDK configuration and game state
+        working-directory: .vendor/math-sdk
+        env:
+          PYTHONPATH: .:games/violent_night
+        run: |
+          python - <<'PY'
+          from game_config import GameConfig
+          from gamestate import GameState
+
+          config = GameConfig()
+          assert config.game_id == "violent_night"
+          assert config.num_reels == 7
+          assert config.num_rows == [7] * 7
+          assert len(config.bet_modes) == 2
+          assert [mode.get_name() for mode in config.bet_modes] == ["base", "bonus_buy"]
+          assert all(mode.get_rtp() == 0.965 for mode in config.bet_modes)
+          state = GameState(config)
+          assert state.config is config
+          print("VIOLENT NIGHT SDK config/state runtime smoke test passed")
+          PY
+      - name: Verify required SDK entry points and reel assets
         run: |
           test -f .vendor/math-sdk/games/template/run.py
           test -f .vendor/math-sdk/games/violent_night/run.py
           test -f .vendor/math-sdk/games/violent_night/reels/BR0.csv
           test -f .vendor/math-sdk/games/violent_night/reels/FR0.csv
-          test -f .vendor/math-sdk/games/0_0_cluster/run.py
           test -f .vendor/math-sdk/utils/rgs_verification.py
           test -f .vendor/math-sdk/src/state/run_sims.py
           test -f .vendor/math-sdk/src/write_data/write_configs.py
