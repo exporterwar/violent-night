@@ -38,6 +38,7 @@ class Rules:
     super_spin_2_multiplier: int
     super_spin_1_cost_x: int
     super_spin_2_cost_x: int
+    super_spin_multiplier_cap: int
     symbols: tuple[Symbol, ...]
     paytable: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
 
@@ -45,8 +46,9 @@ class Rules:
         locked = (self.rows, self.columns, self.max_win_x, self.target_rtp,
                   self.bonus_entry_multiplier, self.bonus_buy_cost_x,
                   self.super_spin_1_multiplier, self.super_spin_2_multiplier,
-                  self.super_spin_1_cost_x, self.super_spin_2_cost_x)
-        if locked != (7, 7, 50_000, 0.965, 2, 100, 32, 128, 250, 1000):
+                  self.super_spin_1_cost_x, self.super_spin_2_cost_x,
+                  self.super_spin_multiplier_cap)
+        if locked != (7, 7, 50_000, 0.965, 2, 100, 32, 128, 250, 1000, 512):
             raise ValueError("A locked VIOLENT NIGHT product parameter changed")
         if self.minimum_cluster < 2 or self.cascade_limit < 1:
             raise ValueError("Invalid cluster or cascade limit")
