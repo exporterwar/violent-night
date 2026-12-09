@@ -104,7 +104,15 @@ jobs:
           assert buy_state.triggered_freegame is True
           assert buy_state.fs > 0
           assert buy_state.final_win >= 0
-          print("VIOLENT NIGHT actual Base and Bonus Buy round tests passed; Super Free Spins mode config instantiated")
+
+          super_state = GameState(config)
+          super_state.betmode = "super_free_spins"
+          super_state.criteria = "freegame"
+          super_state.run_spin(2, 98765)
+          assert super_state.triggered_freegame is True
+          assert super_state.fs > 0
+          assert super_state.final_win >= 0
+          print("VIOLENT NIGHT actual Base, Bonus Buy and Super Free Spins round tests passed")
           PY
           python -m unittest discover -s games/violent_night/tests -v
       - name: Verify required SDK entry points and reel assets
