@@ -44,9 +44,8 @@ jobs:
           mkdir -p validation-results
           python -m violent_night.simulation --mode base --rounds "$BASE_ROUNDS" --seed 20261210 > validation-results/base.json
           python -m violent_night.simulation --mode bonus_buy --rounds "$FEATURE_ROUNDS" --seed 20261211 > validation-results/bonus_buy.json
-          echo "Super Spin simulations are gated until their board and multiplier rules are approved."
-          echo '{"status":"blocked_pending_mechanics","price_x":250,"starting_multiplier":32}' > validation-results/super_spin_1.json
-          echo '{"status":"blocked_pending_mechanics","price_x":1000,"starting_multiplier":128}' > validation-results/super_spin_2.json
+          python -m violent_night.simulation --mode super_spin_1 --rounds "$FEATURE_ROUNDS" --seed 20261212 > validation-results/super_spin_1.json
+          python -m violent_night.simulation --mode super_spin_2 --rounds "$FEATURE_ROUNDS" --seed 20261213 > validation-results/super_spin_2.json
       - name: Upload diagnostic reports
         uses: actions/upload-artifact@v4
         with:
