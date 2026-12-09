@@ -28,6 +28,14 @@ class BonusTests(unittest.TestCase):
         self.assertEqual((trigger.mode, trigger.spins_awarded),
                          ("super_bonus", 15))
 
+    def test_retrigger_awards_fixed_five_for_any_scatter_count(self):
+        state = enter_bonus(detect_bonus_trigger(self.board_with_scatters(4)))
+        for scatter_count in (3, 6, 9, 20):
+            updated = apply_retrigger(state, scatter_count)
+            self.assertEqual(updated.spins_remaining, 15)
+            self.assertEqual(updated.spins_awarded_total, 15)
+            self.assertEqual(updated.retriggers, 1)
+
     def test_retrigger_respects_total_award_cap(self):
         config = BonusConfig(maximum_spins_awarded=12)
         state = enter_bonus(detect_bonus_trigger(self.board_with_scatters(4)), config)
