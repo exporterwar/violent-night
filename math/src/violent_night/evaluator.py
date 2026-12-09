@@ -59,6 +59,9 @@ def evaluate_grid(
                             visited.add(neighbour)
                             queue.append(neighbour)
                 size = len(component)
+                # A Wild-only component is not a paying-symbol cluster.
+                if not any(grid[position] == symbol.id for position in component):
+                    continue
                 payout = payout_for(symbol.id, size, rules)
                 if payout > 0:
                     wins.append(
