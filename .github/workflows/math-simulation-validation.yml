@@ -1,0 +1,49 @@
+name: Math Simulation Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_rounds:
+        description: "Base-game diagnostic rounds"
+        required: true
+        default: "10000"
+        type: string
+      feature_rounds:
+        description: "Paid-feature diagnostic rounds per mode"
+        required: true
+        default: "1000"
+        type: string
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: math
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run reproducible diagnostic simulations
+        env:
+          BASE_ROUNDS: ${{ inputs.base_rounds }}
+          FEATURE_ROUNDS: ${{ inputs.feature_rounds }}
+        run: |
+          mkdir -p validation-results
+          python -m violent_night.simulation --mode base --rounds "$BASE_ROUNDS" --seed 20261210 > validation-results/base.json
+          python -m violent_night.simulation --mode bonus_buy --rounds "$FEATURE_ROUNDS" --seed 20261211 > validation-results/bonus_buy.json
+          python -m violent_night.simulation --mode super_spin_1 --rounds "$FEATURE_ROUNDS" --seed 20261212 --super-spin-1-cost 200 > validation-results/super_spin_1_provisional_cost_200x.json
+          python -m violent_night.simulation --mode super_spin_2 --rounds "$FEATURE_ROUNDS" --seed 20261213 --super-spin-2-cost 500 > validation-results/super_spin_2_provisional_cost_500x.json
+      - name: Upload diagnostic reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: violent-night-math-diagnostics
+          path: math/validation-results/*.json
+          if-no-files-found: error
