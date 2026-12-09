@@ -56,7 +56,7 @@ def settle_bonus_spin(
         previous_round_win_x=previous_round_win_x,
         rules=rules,
     )
-    scatters = cascades.unique_scatter_count
+    scatters = cascades.retrigger_scatter_count
     updated_bonus = apply_retrigger(bonus, scatters, bonus_config)
     did_retrigger = updated_bonus.retriggers > bonus.retriggers
     updated_bonus = consume_bonus_spin(updated_bonus)
