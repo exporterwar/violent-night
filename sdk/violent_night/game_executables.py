@@ -1,7 +1,8 @@
 """VIOLENT NIGHT SDK executable hooks.
 
-The pinned SDK evaluates and removes all board wins together. This adapter
-settles their payout progression by individual connection in a stable order.
+The pinned SDK evaluates/removes board wins simultaneously. This adapter
+settles per-connection bonus multipliers and tracks Scatter object identity
+across a complete spin's cascade chain.
 """
 from game_calculations import GameCalculations
 from src.events.events import fs_trigger_event
@@ -13,6 +14,28 @@ class GameExecutables(GameCalculations):
         self.bonus_connection_count = 0
         self.bonus_spins_awarded = 0
         self.bonus_retriggers = 0
+        self._seen_scatter_ids = set()
+        self._scatter_positions_seen = []
+
+    def reset_scatter_spin(self):
+        """Start a new spin's unique-Scatter observation window."""
+        self._seen_scatter_ids = set()
+        self._scatter_positions_seen = []
+
+    def observe_scatter_symbols(self):
+        """Count each Scatter object once, even when it survives a tumble."""
+        if not hasattr(self, "_seen_scatter_ids"):
+            self.reset_scatter_spin()
+        for reel, symbols in enumerate(self.board):
+            for row, symbol in enumerate(symbols):
+                if symbol.check_attribute("scatter"):
+                    identity = id(symbol)
+                    if identity not in self._seen_scatter_ids:
+                        self._seen_scatter_ids.add(identity)
+                        self._scatter_positions_seen.append({"reel": reel, "row": row})
+
+    def count_unique_scatter_symbols(self):
+        return len(self._seen_scatter_ids)
 
     def reset_book(self):
         super().reset_book()
@@ -20,8 +43,6 @@ class GameExecutables(GameCalculations):
 
     def reset_fs_spin(self):
         super().reset_fs_spin()
-        # Super Free Spins retain their multiplier across retriggers. Natural
-        # Bonus and Regular Bonus Buy reset to activation-only at each retrigger.
         if getattr(self, "betmode", "") != "super_free_spins":
             self.bonus_multiplier = 1
             self.bonus_connection_count = 0
@@ -44,7 +65,7 @@ class GameExecutables(GameCalculations):
                 * float(win.get("meta", {}).get("clusterMult", 1))
             )
             if self.bonus_connection_count == 0 and self.betmode != "super_free_spins":
-                applied_multiplier = 1  # activation-only first connection
+                applied_multiplier = 1
             else:
                 applied_multiplier = self.bonus_multiplier
             win["meta"]["globalMult"] = applied_multiplier
@@ -52,15 +73,34 @@ class GameExecutables(GameCalculations):
             self.bonus_connection_count += 1
             self.bonus_multiplier = min(max(2, applied_multiplier * 2), 512)
 
+    def check_fs_condition(self, scatter_key: str = "scatter") -> bool:
+        """Natural trigger threshold uses unique Scatters seen in this spin."""
+        return (
+            self.gametype == self.config.basegame_type
+            and self.count_unique_scatter_symbols() >= 4
+            and not self.repeat
+        )
+
+    def check_freespin_entry(self, scatter_key: str = "scatter") -> bool:
+        """Honor SDK forced-freegame distributions with cascade-wide Scatter count."""
+        return (
+            self.get_current_distribution_conditions()["force_freegame"]
+            and self.count_unique_scatter_symbols() >= 4
+        )
+
+    def update_freespin_amount(self, scatter_key: str = "scatter") -> None:
+        """Award exactly ten spins for a natural trigger or forced Bonus Buy."""
+        if self.count_unique_scatter_symbols() < 4:
+            raise RuntimeError("Natural Bonus requires four unique Scatters in the full cascade chain")
+        self.tot_fs = 10
+        fs_trigger_event(self, basegame_trigger=True, freegame_trigger=False)
+
     def update_fs_retrigger_amt(self, scatter_key: str = "scatter"):
-        """Interim final-board hook; cascade-wide unique Scatter logic is pending."""
-        scatter_count = self.count_special_symbols(scatter_key)
-        if scatter_count not in (3, 4) or self.bonus_retriggers >= 3:
+        """Retrigger award remains gated until Scatter removal/tumble is implemented."""
+        count = self.count_unique_scatter_symbols()
+        if count not in (3, 4) or self.bonus_retriggers >= 3:
             return
-        self.tot_fs += 5
-        self.bonus_spins_awarded += 5
-        self.bonus_retriggers += 1
-        if self.betmode != "super_free_spins":
-            self.bonus_multiplier = 1
-            self.bonus_connection_count = 0
-        fs_trigger_event(self, freegame_trigger=True, basegame_trigger=False)
+        raise NotImplementedError(
+            "VIOLENT NIGHT retrigger requires removing the triggering Scatter set, "
+            "tumbling/refilling, and resolving resulting wins before awarding +5 FS."
+        )
