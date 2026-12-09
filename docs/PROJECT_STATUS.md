@@ -11,7 +11,7 @@ This file deliberately separates user-confirmed parameters from design proposals
 | Game title | VIOLENT NIGHT |
 | Grid | 7 columns × 7 rows (49 cells) |
 | Pay mechanic | Cluster Pays |
-| Target RTP | 96% |
+| Target RTP | 96.5% (per-mode target pending math validation) |
 | Maximum win | 50,000× |
 | Bonus multiplier at entry | 2× |
 | Bonus Buy price | 100× base bet |
@@ -25,7 +25,7 @@ This file deliberately separates user-confirmed parameters from design proposals
 - Bonus Buy is a separate feature purchase priced at 100× base bet.
 - Super Spin 1 and Super Spin 2 are separate special-spin concepts.
 - 32× and 128× refer to their intended starting game multipliers, **not** to the price of the special bets.
-- Super Spin purchase prices are intentionally undecided. They should be priced only after the mechanics and math are designed and simulated.
+- Super Spin 1 price is owner-approved at 250× base bet; Super Spin 2 at 1,000× base bet.
 
 ## 2. Repository and source-audit status
 
@@ -50,7 +50,6 @@ The following are not locked:
 - Whether Bonus Buy triggers the regular Bonus, Super Bonus, or another defined feature.
 - Bonus Chaser trigger, collection, award and retrigger behavior.
 - Exact Super Spin 1 and Super Spin 2 board layouts and multiplier application/aggregation.
-- Super Spin purchase prices.
 - Per-mode RTP targets and mode identifiers.
 - Max-win handling, including whether the 50,000× cap is measured against the paid mode cost for every mode.
 - Volatility, hit frequency, feature frequency and max-win probability acceptance targets.
