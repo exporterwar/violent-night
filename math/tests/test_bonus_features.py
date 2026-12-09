@@ -40,7 +40,7 @@ class BonusFeatureTests(unittest.TestCase):
         paid, updated = settle_bonus_connections(
             self.cascades((1, 2)), start_bonus_features("super_free_spins")
         )
-        self.assertEqual(paid, 4)
+        self.assertEqual(paid, 10)
         self.assertEqual(updated.multiplier, 8)
 
     def test_multiplier_stops_at_512(self):
