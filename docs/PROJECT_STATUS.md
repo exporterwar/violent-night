@@ -25,7 +25,17 @@ This file deliberately separates user-confirmed parameters from design proposals
 - 32× and 128× refer to their intended starting game multipliers, **not** to the price of the special bets.
 - Super Spin purchase prices are intentionally undecided. They should be priced only after the mechanics and math are designed and simulated.
 
-## 2. Not yet approved / must be specified
+## 2. Repository and source-audit status
+
+- GitHub repository: `exporterwar/violent-night`, public, default branch `main`.
+- Initial project docs, agent instructions, setup guidance, release checklist and issue queue have been committed.
+- Math SDK source snapshot inspected: `141b4e89065ac4400769709a919259a923430c4d`.
+- Web SDK source snapshot inspected: `1843d60cedb94b390e641b563f32ad64353bec5e`.
+- Source-level findings and caveats are in `docs/SDK_SOURCE_AUDIT.md` and `docs/SDK_MAPPING.md`.
+- Neither SDK has been installed or executed in this environment. No project math, simulation, frontend build, RGS staging test or Studio upload has been performed.
+- Open GitHub work items are tracked in the repository issue queue.
+
+## 3. Not yet approved / must be specified
 
 The following are not locked:
 
@@ -43,7 +53,7 @@ The following are not locked:
 - Max-win handling, including whether the 50,000× cap is measured against the paid mode cost for every mode.
 - Volatility, hit frequency, feature frequency and max-win probability acceptance targets.
 
-## 3. Earlier design ideas — proposals only
+## 4. Earlier design ideas — proposals only
 
 These ideas were discussed but have **not** been approved as final rules:
 
@@ -56,7 +66,7 @@ These ideas were discussed but have **not** been approved as final rules:
 
 Do not implement these without confirmation and math review.
 
-## 4. Decisions required before math implementation
+## 5. Decisions required before math implementation
 
 1. Approve the complete symbol set and paytable.
 2. Define cluster evaluation, adjacency and tumble order.
@@ -67,6 +77,6 @@ Do not implement these without confirmation and math review.
 7. Define the paid cost and RTP target for each mode.
 8. Define the max-win accounting basis and acceptance criteria.
 
-## 5. Change control
+## 6. Change control
 
 When a decision is approved, update this document and record the change in the commit message. Do not silently convert a proposal into a confirmed rule.
