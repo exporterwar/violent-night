@@ -51,9 +51,10 @@ class GameConfig(Config):
         self.include_padding = True
         self.special_symbols = {"wild": ["W"], "scatter": ["S"]}
 
-        # SDK update_freespin_amount performs an exact dictionary lookup using
-        # the number of scatters visible on the full 7x7 board. Supply every
-        # reachable triggering count so dense reel stops cannot raise KeyError.
+        # Interim SDK trigger map: the stock hook reads a board-level Scatter
+        # count, not the approved unique count across the complete cascade.
+        # The custom cascade-wide counter/trigger override is still required
+        # before these mappings can be used for production book generation.
         self.freespin_triggers = {
             self.basegame_type: {count: 10 for count in range(4, 50)},
             self.freegame_type: {
