@@ -52,20 +52,21 @@ class FeatureMechanicsTests(unittest.TestCase):
             def check_attribute(self, key):
                 return key == "wild" and self.wild
 
-        self.state.board = [[
-            FakeSymbol("A"),
-            FakeSymbol("W", wild=True),
-            FakeSymbol("K"),
-        ]]
+        self.state.board = [
+            [FakeSymbol(f"X{r}-{c}") for c in range(7)]
+            for r in range(7)
+        ]
+        self.state.board[3][3] = FakeSymbol("W", wild=True)
+        for r, c in ((2, 3), (1, 3), (0, 3), (2, 2), (2, 4)):
+            self.state.board[r][c] = FakeSymbol("A")
+        for r, c in ((4, 3), (5, 3), (6, 3), (4, 2), (4, 4)):
+            self.state.board[r][c] = FakeSymbol("K")
+
         clusters = self.state.get_clusters_with_ordered_single_use_wilds()
-        self.assertEqual(clusters["A"], [[(0, 0), (0, 1)]])
-        self.assertEqual(clusters["K"], [[(0, 2)]])
-        wild_uses = sum(
-            (0, 1) in cluster
-            for symbol_clusters in clusters.values()
-            for cluster in symbol_clusters
-        )
-        self.assertEqual(wild_uses, 1)
+        self.assertEqual(len(clusters["A"][0]), 6)
+        self.assertEqual(len(clusters["K"][0]), 5)
+        self.assertIn((3, 3), clusters["A"][0])
+        self.assertNotIn((3, 3), clusters["K"][0])
 
     def test_connection_multiplier_caps_at_512(self):
         self.state.bonus_multiplier = 512
