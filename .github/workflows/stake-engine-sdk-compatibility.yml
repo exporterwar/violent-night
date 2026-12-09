@@ -1,0 +1,42 @@
+name: Stake Engine SDK Source Compatibility
+
+on:
+  pull_request:
+    paths:
+      - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
+      - "docs/SDK_IMPLEMENTATION_PLAN.md"
+      - "docs/SDK_MAPPING.md"
+      - ".github/workflows/stake-engine-sdk-compatibility.yml"
+  push:
+    paths:
+      - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
+      - "docs/SDK_IMPLEMENTATION_PLAN.md"
+      - "docs/SDK_MAPPING.md"
+      - ".github/workflows/stake-engine-sdk-compatibility.yml"
+  workflow_dispatch:
+
+jobs:
+  pinned-sdk-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VIOLENT NIGHT
+        uses: actions/checkout@v4
+      - name: Checkout pinned Stake Engine Math SDK
+        uses: actions/checkout@v4
+        with:
+          repository: engineio/math-sdk
+          ref: 141b4e89065ac4400769709a919259a923430c4d
+          path: .vendor/math-sdk
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify pinned SDK source compiles
+        run: python -m compileall -q .vendor/math-sdk
+      - name: Verify required SDK entry points exist
+        run: |
+          test -f .vendor/math-sdk/games/template/run.py
+          test -f .vendor/math-sdk/games/0_0_cluster/run.py
+          test -f .vendor/math-sdk/utils/rgs_verification.py
+          test -f .vendor/math-sdk/src/state/run_sims.py
+          test -f .vendor/math-sdk/src/write_data/write_configs.py
