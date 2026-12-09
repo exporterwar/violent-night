@@ -19,9 +19,11 @@ class EvaluatorTests(unittest.TestCase):
 
     def test_wild_position_is_not_reused_across_pay_symbols(self):
         rows = [["SCATTER"] * 7 for _ in range(7)]
-        rows[0][:3] = ["A", "A", "WILD"]
-        rows[1][:3] = ["K", "K", "WILD"]
-        rows[2][:3] = ["A", "A", "K"]
+        rows[0][:2] = ["A", "A"]
+        rows[1][:2] = ["A", "A"]
+        rows[0][2] = "WILD"
+        rows[0][3:5] = ["K", "K"]
+        rows[1][3:5] = ["K", "K"]
         wins = evaluate_grid(Grid(rows))
         uses = sum(sum(1 for p in win.positions if rows[p.row][p.column] == "WILD") for win in wins)
         self.assertLessEqual(uses, 1)
