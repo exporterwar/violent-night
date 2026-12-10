@@ -102,6 +102,11 @@ class FeatureMechanicsTests(unittest.TestCase):
             self.state.get_clusters_update_wins()
         self.assertEqual(self.state.win_data["totalWin"], 2.0)
         self.assertEqual(sum(w["win"] for w in self.state.win_data["wins"]), 2.0)
+        # The pinned Web SDK displays winWithoutMult * globalMult.
+        self.assertEqual(
+            sum(w["meta"]["winWithoutMult"] * w["meta"]["globalMult"] for w in self.state.win_data["wins"]),
+            2.0,
+        )
 
     def test_connection_multiplier_caps_at_512(self):
         self.state.bonus_multiplier = 512
