@@ -13,7 +13,7 @@ Stake Engine precomputes outcomes. The Math SDK produces ordered books, per-mode
 - Active working branch: feat/violent-night-clean-stake-package.
 - Python diagnostic engine implements the owner-approved rules; 82 math tests pass. Fixed-board Python/SDK cluster, Wild, paytable and multiplier progression parity tests pass.
 - Canonical SDK candidate: stake-upload/math-sdk/games/violent_night/.
-- Pinned SDK runtime CI #138 passed actual Base, Bonus Buy and Super Free Spins rounds plus 31 SDK adapter/optimization-config/cross-parity tests.
+- Pinned SDK runtime CI #138 passed actual Base, Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-config/cross-parity tests.
 - BR0/FR0 candidate strips preserve per-reel symbol counts, limit circular same-symbol runs to three and space Scatter stops by at least seven positions.
 - SDK mode declarations contain Base (1×), Regular Bonus Buy (50×) and Super Free Spins (100×). Chaser remains excluded pending player-stop/RGS proof.
 - Expanded raw diagnostics completed: Base 10,000 rounds; Bonus Buy and Super Free Spins 2,500 each. Raw RTP values are unweighted and not final published RTP.
