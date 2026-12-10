@@ -82,7 +82,7 @@ class GameExecutables(GameCalculations):
         """Natural trigger threshold uses unique Scatters seen in this spin."""
         unique_scatters = self.count_unique_scatter_symbols()
         if self.gametype == self.config.basegame_type:
-            return unique_scatters >= 4 and not self.repeat
+            return unique_scatters >= 4
         return unique_scatters in (3, 4) and self.bonus_retriggers < 3
 
     def check_freespin_entry(self, scatter_key: str = "scatter") -> bool:
