@@ -283,3 +283,10 @@ CI run #222 on commit `46493be0a199fcecca81e83ab66ec8f9ba725bd9` completed succe
 The deterministic Base corpus now stops only after a genuine naturally generated Base round enters Natural Bonus; each attempted Base outcome is replayed against Python. The two paid feature modes are also exercised through SDK-native `run_spin`. Pinned SDK Runtime Compatibility run #223 for commit `4fb2430bfaf4418d7f332f0962f3049fbc0cc199` passed: **49 tests passed** (including the Natural Bonus search/replay, Bonus Buy and Super Free Spins replay checks).
 
 This is stronger lifecycle smoke coverage, but it is still not RNG distribution parity, a full 10M-round comparison, or a release/certification gate. Keep `SDK_RULES_PARITY_VERIFIED=False` until broader corpus coverage and independent outcome-distribution verification are complete.
+
+
+### Expanded feature-mode replay corpus — CI run #224
+
+Expanded the generated-round replay corpus from one to five deterministic seeds in each paid feature mode (Regular Bonus Buy and Super Free Spins), while retaining the bounded Base seed search that must find and replay a genuine Natural Bonus. Pinned SDK Runtime Compatibility run #224 for commit `289ce24b4953d49b01d0f03f71da4354000f468b` passed: **49 tests passed**.
+
+The replay remains a targeted deterministic integration sample. It does not replace large-scale seeded outcome analysis, RNG distribution validation, complete generated-book parity, or independent RGS verification.
