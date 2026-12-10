@@ -163,6 +163,24 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.observe_scatter_symbols()
         self.assertEqual(self.state.count_unique_scatter_symbols(), 2)
 
+    def test_feature_event_padding_does_not_shift_stored_scatter_coordinates(self):
+        original = [{"reel": 2, "row": 3}, {"reel": 5, "row": 1}]
+        self.state.special_syms_on_board = {"scatter": original}
+        emitted = []
+
+        def fake_event(state, **kwargs):
+            copied = state.special_syms_on_board["scatter"]
+            for position in copied:
+                position["row"] += 1
+            emitted.append((copied, kwargs))
+
+        with patch("game_executables.fs_trigger_event", side_effect=fake_event):
+            self.state.emit_scatter_feature_event(basegame_trigger=False, freegame_trigger=True)
+
+        self.assertEqual(original, [{"reel": 2, "row": 3}, {"reel": 5, "row": 1}])
+        self.assertEqual([p["row"] for p in emitted[0][0]], [4, 2])
+        self.assertIs(self.state.special_syms_on_board["scatter"], original)
+
     def test_retrigger_does_not_mutate_or_remove_scatter_symbols(self):
         class FakeSymbol:
             def check_attribute(self, key):
