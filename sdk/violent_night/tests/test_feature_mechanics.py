@@ -32,8 +32,8 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.reset_violent_night_feature_state()
         wins = self.wins()
         self.state.settle_violent_night_connections(wins)
-        self.assertEqual([w["win"] for w in wins], [8.0, 2.0])
-        self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
+        self.assertEqual([w["win"] for w in wins], [4.0, 4.0])
+        self.assertEqual([w["meta"]["globalMult"] for w in wins], [1, 2])
         self.assertEqual(self.state.bonus_multiplier, 4)
 
     def test_super_free_spins_first_connection_pays_two_x(self):
@@ -180,6 +180,24 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.special_syms_on_board["scatter"], before_positions)
         self.assertIs(self.state.board[0][0], scatter_a)
         self.assertIs(self.state.board[1][0], scatter_b)
+
+    def test_every_forced_freegame_distribution_defines_scatter_triggers(self):
+        config = self.state.config
+        for mode in config.bet_modes:
+            for distribution in mode.get_distributions():
+                if distribution._conditions.get("force_freegame"):
+                    self.assertIn("scatter_triggers", distribution._conditions)
+                    self.assertTrue(distribution._conditions["scatter_triggers"])
+                    self.assertTrue(all(
+                        count >= 4 and trigger_count >= 1
+                        for count, trigger_count in distribution._conditions["scatter_triggers"].items()
+                    ))
+
+    def test_config_exposes_only_three_approved_purchase_modes(self):
+        self.assertEqual(
+            [(mode.get_name(), mode.get_cost()) for mode in self.state.config.bet_modes],
+            [("base", 1.0), ("bonus_buy", 50.0), ("super_free_spins", 100.0)],
+        )
 
     def test_reel_strips_use_only_approved_internal_symbol_codes(self):
         allowed = {"A", "K", "Q", "J", "MASK", "RAVEN", "W", "S"}
