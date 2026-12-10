@@ -17,7 +17,6 @@ class GameExecutables(GameCalculations):
         self._seen_scatter_ids = set()
         self._seen_scatter_objects = {}
         self._scatter_positions_seen = []
-        self._activation_only_cascade_required = False
 
     def reset_scatter_spin(self):
         """Start a new spin's unique-Scatter observation window."""
