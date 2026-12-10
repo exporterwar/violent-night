@@ -17,7 +17,7 @@ Checked: 2026-12-10. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; We
 | Super Free Spins | Cost 100×, 10 FS, starts at 2×; first connection pays 2×; doubles to 512× and carries across retriggers | Mode configured; adapter logic/tests cover 2× first connection and carry-forward |
 | Bonus Chaser | Cost 4×; first connection activation-only; second pays 2×; player-controlled stop; 10,000× payout cap | Python diagnostic state model exists; excluded from SDK paid modes pending static-book/RGS stop contract |
 | Overall cap | 50,000× base bet | Python settlement and SDK adapter cap logic implemented; final discrete-book cap verification pending |
-| Optimization setup | Per-mode conditions and target RTP inputs validated by pinned SDK verify_optimization_input | Implemented; Actions #171 validates Base split 0.001/0.814/0.150/0; the basegame average remains above minimum nonzero payout and Bonus Buy/Super Free Spins 0.965; optimizer execution not run |
+| Optimization setup | Per-mode conditions and target RTP inputs validated by pinned SDK verify_optimization_input | Implemented; Actions #181 validates Base split 0.001/0.814/0.150/0; the basegame average remains above minimum nonzero payout and Bonus Buy/Super Free Spins 0.965; non-publishing Rust optimizer diagnostic pending |
 | Event playback | Pinned Web SDK event types include freeSpinTrigger, freeSpinRetrigger, winInfo, tumbleBoard, updateFreeSpin, freeSpinEnd | Event names/source reviewed; standard updateGlobalMult used for connection progression; end-to-end generated-book playback pending |
 | RGS lifecycle | Authenticate, play, end-round, replay/reconnect and wallet settlement | No authorized staging test |
 
@@ -32,11 +32,11 @@ Official sources:
 
 ## Diagnostic and release status
 
-- Python math tests: 85 passed in Actions #157.
-- Pinned SDK runtime and 36 adapter/optimization config/cross-parity tests: passed in Actions #171, including 250 seeded-random-board Python/SDK cluster position comparisons.
-- Seeded raw diagnostics: Base 10,000 rounds; Bonus Buy and Super Free Spins 2,500 each in Actions #130.
+- Python math tests: 86 passed in Actions #160.
+- Pinned SDK runtime and 39 adapter/optimization config/cross-parity tests: passed in Actions #181, including 250 seeded-random-board Python/SDK cluster position comparisons, natural bonus reel routing, multi-batch force-key persistence and RGS 0.10× payout increments.
+- Seeded raw diagnostics: Base 10,000 rounds; Bonus Buy and Super Free Spins 2,500 each in Actions #133. Raw observed RTPs remain unweighted diagnostics.
 - Raw Monte Carlo RTP is not final weighted-book RTP. The 96.5% target has not been proven by integer LUT weights.
-- No books, LUTs or index.json have been generated; run.py remains gated by SDK_RULES_PARITY_VERIFIED = False.
+- No production books, LUTs or index.json have been committed or uploaded. The separate non-publishing optimizer diagnostic is pending; run.py remains gated by SDK_RULES_PARITY_VERIFIED = False.
 
 ## Remaining blockers
 
