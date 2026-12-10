@@ -35,6 +35,14 @@ class GameState(GameStateOverride):
         """Continue tumbling while the current board evaluation paid a win."""
         return self.win_data["totalWin"] > 0 and not self.wincap_triggered
 
+    def should_start_freespins(self):
+        """A round that has reached the max-win cap cannot enter a new feature."""
+        return (
+            not self.wincap_triggered
+            and self.check_fs_condition()
+            and self.check_freespin_entry()
+        )
+
     def run_spin(self, sim, simulation_seed=None):
         self.reset_seed(sim, simulation_seed)
         self.repeat = True
@@ -52,7 +60,7 @@ class GameState(GameStateOverride):
             self.set_end_tumble_event()
             self.win_manager.update_gametype_wins(self.gametype)
 
-            if self.check_fs_condition() and self.check_freespin_entry():
+            if self.should_start_freespins():
                 self.run_freespin_from_base()
 
             self.evaluate_finalwin()
