@@ -24,6 +24,7 @@
 - Corrected the Regular Bonus settlement test's payout assertion: the original input order is retained, while the smaller A connection receives 1× and the larger K connection receives 2×, yielding `[8.0, 2.0]` in the original `[K, A]` list order.
 - Corrected the gated run script's ruleset path to the actual isolated-package location: `stake-upload/spec/OWNER_APPROVED_RULESET.md`.
 - Removed a redundant `reset_fs_spin` override. The inherited executable hook is now the single owner of Free Spin multiplier/spin-award state initialization.
+- Pinned SDK lifecycle review confirmed `reset_book()` resets the displayed global multiplier, while Free Spin retriggers do not reset it automatically. Regular retriggers now reset both progression state and the frontend-visible global multiplier with the SDK-native `updateGlobalMult` event; Super Free Spins preserve both. Added a regression assertion. This is source-level verification only.
 - `run.py` remains deliberately gated; do not generate books from provisional strips/paytable.
 
 ## Next gates

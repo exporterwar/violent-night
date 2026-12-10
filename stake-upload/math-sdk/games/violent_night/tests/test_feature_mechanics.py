@@ -300,11 +300,16 @@ class FeatureMechanicsTests(unittest.TestCase):
     def test_regular_retrigger_resets_multiplier_progression(self):
         self.state.bonus_connection_count = 4
         self.state.bonus_multiplier = 16
+        self.state.global_multiplier = 16
         self.state._seen_scatter_ids = {1, 2, 3}
-        with patch("game_executables.fs_trigger_event"):
+        with patch("game_executables.fs_trigger_event"), patch(
+            "game_executables.update_global_mult_event"
+        ) as multiplier_event:
             self.state.update_fs_retrigger_amt()
         self.assertEqual(self.state.bonus_multiplier, 1)
         self.assertEqual(self.state.bonus_connection_count, 0)
+        self.assertEqual(self.state.global_multiplier, 1)
+        multiplier_event.assert_called_once_with(self.state)
 
     def test_super_retrigger_preserves_multiplier_progression(self):
         self.state.betmode = "super_free_spins"

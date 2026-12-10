@@ -125,4 +125,8 @@ class GameExecutables(GameCalculations):
         if self.betmode != "super_free_spins":
             self.bonus_multiplier = 1
             self.bonus_connection_count = 0
+            # Keep the frontend's displayed multiplier synchronized with the
+            # reset progression before the next Free Spin begins.
+            self.global_multiplier = 1
+            update_global_mult_event(self)
         self.emit_scatter_feature_event(basegame_trigger=False, freegame_trigger=True)
