@@ -45,10 +45,11 @@ class GameExecutables(GameCalculations):
         self.reset_violent_night_feature_state()
 
     def reset_fs_spin(self):
+        """Reset only per-spin Scatter tracking; preserve bonus-wide multiplier state."""
         super().reset_fs_spin()
-        if getattr(self, "betmode", "") != "super_free_spins":
-            self.bonus_multiplier = 1
-            self.bonus_connection_count = 0
+        # Multiplier progression spans the entire Bonus round for all modes.
+        # Natural/Regular Bonus resets only when update_fs_retrigger_amt awards
+        # a retrigger; Super Free Spins carries progression through retriggers too.
         self.bonus_spins_awarded = self.tot_fs
 
     def settle_violent_night_connections(self, wins):
