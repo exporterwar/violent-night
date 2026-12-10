@@ -706,24 +706,36 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                 list(range(len(fs_updates))),
                 "SDK updateFreeSpin events must preserve the pinned SDK pre-increment counter semantics",
             )
+        return observed_trigger_count
 
     def test_sdk_native_seeded_paid_rounds_replay_against_python_reference(self):
         config = GameConfig()
-        # The SDK uses Python's seeded RNG internally. These are real SDK
-        # run_spin outcomes, not synthetic boards or a replacement simulator.
-        scenarios = (
-            ("base", "basegame", (11, 29, 47, 83, 131)),
-            ("bonus_buy", "freegame", (17,)),
-            ("super_free_spins", "freegame", (23,)),
+        # Search a bounded deterministic seed corpus until a genuine Base
+        # outcome enters Natural Bonus; every attempted round is replayed.
+        natural_bonus_seen = False
+        for seed in range(1, 501):
+            with self.subTest(mode="base", seed=seed):
+                state = GameState(config)
+                state.betmode = "base"
+                state.criteria = "basegame"
+                state.run_spin(seed, seed)
+                if self._assert_sdk_book_matches_python(state, "base"):
+                    natural_bonus_seen = True
+                    break
+        self.assertTrue(
+            natural_bonus_seen,
+            "No naturally generated Base round entered Natural Bonus in the 500-seed corpus",
         )
-        for mode_name, criteria, seeds in scenarios:
-            for seed in seeds:
-                with self.subTest(mode=mode_name, seed=seed):
-                    state = GameState(config)
-                    state.betmode = mode_name
-                    state.criteria = criteria
-                    state.run_spin(seed, seed)
-                    self._assert_sdk_book_matches_python(state, mode_name)
+
+        # These are genuine SDK run_spin outcomes, not synthetic boards or a
+        # replacement simulator; paid feature modes use the SDK-native FS lifecycle.
+        for mode_name, seed in (("bonus_buy", 17), ("super_free_spins", 23)):
+            with self.subTest(mode=mode_name, seed=seed):
+                state = GameState(config)
+                state.betmode = mode_name
+                state.criteria = "freegame"
+                state.run_spin(seed, seed)
+                self._assert_sdk_book_matches_python(state, mode_name)
 
 
 if __name__ == "__main__":
