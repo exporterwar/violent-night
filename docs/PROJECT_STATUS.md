@@ -26,17 +26,18 @@ The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_AP
 |---|---|
 | Authoritative approved rules document | Complete |
 | Python diagnostic engine: grid, clusters, Wild allocation, cascades, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math unit tests | PASS: Actions #116 passed 70 tests; latest Actions #142 passed the current complete suite (82 tests) |
+| Python math unit tests | PASS: Actions #116 passed 70 tests; latest Actions #146 passed all 82 tests |
 | Python retrigger Scatter lifecycle defect | Fixed: retrigger Scatters remain on the final board; no extra tumble/refill is performed for retrigger processing |
 | Canonical Stake Math SDK adapter | Implemented as a candidate for Base, Regular Bonus Buy and Super Free Spins; Chaser excluded |
 | Pinned Stake SDK runtime compatibility | PASS in Actions #120 and #128; real Base, Bonus Buy and Super Free Spins rounds executed |
 | SDK adapter unit tests and source/asset checks | PASS in Actions #128 |
 | Natural/Regular 1× first connection and Super Free Spins 2× first connection | Implemented and covered by adapter tests |
 | Cascade-wide unique Scatter tracking and retrigger logic in SDK adapter | Implemented; full generated-book/event parity remains pending |
-| Base diagnostic simulation | PASS as a run; observed RTP 2,220.77% (10,000 rounds) |
-| Regular Bonus Buy diagnostic | PASS as a run; observed RTP 2,343.88% (2,500 rounds) |
-| Super Free Spins diagnostic | PASS as a run; observed RTP 2,839.78% (2,500 rounds) |
-| Per-mode RTP calibration | BLOCKED: all three modes are materially above the 96.5% target |
+| Expanded diagnostic simulations | PASS: Actions #119, all three modes; artifacts uploaded |
+| Base diagnostic | 2,220.77% observed RTP; 70.95% of sampled rounds at/below 0.965× target return |
+| Regular Bonus Buy diagnostic | 2,343.88% observed RTP; 10.00% of sampled rounds at/below 48.25× target return |
+| Super Free Spins diagnostic | 2,839.78% observed RTP; 7.92% of sampled rounds at/below 96.5× target return |
+| Per-mode weighted-LUT feasibility | Not proven; raw sample fractions do not prove exact integer LUT/optimizer feasibility |
 | Bonus Chaser static-book/player-stop representation | BLOCKED; player-controlled stop semantics are not verified against RGS |
 | Paytable, symbol weights and reel distributions | Provisional; not calibrated |
 | index.json, per-mode LUTs and JSONL/Zstandard outcome books | Not generated; run.py gate remains False |
@@ -46,17 +47,17 @@ The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_AP
 | Artwork, symbol mapping and final presentation | Pending |
 | Studio upload/acceptance | Not performed |
 
-## Initial diagnostic findings
+## Expanded diagnostic findings
 
-The complete seeded simulation workflow (Actions #115, attempt 2) passed and uploaded all three reports:
+The latest seeded simulation workflow (Actions #119) passed all three modes. The report includes payout quantiles and target-threshold fractions:
 
-| Mode | Rounds | Observed RTP | 95% confidence interval | Hit frequency |
-|---|---:|---:|---:|---:|
-| Base | 10,000 | 2,220.77% | 1,784.52%–2,657.02% | 58.93% |
-| Regular Bonus Buy | 2,500 | 2,343.88% | 2,246.15%–2,441.62% | 100% |
-| Super Free Spins | 2,500 | 2,839.78% | 2,743.52%–2,936.04% | 100% |
+| Mode | Rounds | Observed RTP | P05 | P50 | P95 | Fraction at/below target |
+|---|---:|---:|---:|---:|---:|---:|
+| Base | 10,000 | 2,220.77% | 0× | 0.45× | 3× | 70.95% |
+| Regular Bonus Buy | 2,500 | 2,343.88% | 21.095× | 737.625× | 3,578.5125× | 10.00% |
+| Super Free Spins | 2,500 | 2,839.78% | 54.7725× | 2,276.525× | 7,662.955× | 7.92% |
 
-All three results are far above the 96.5% target. They use provisional paytable/reel inputs and are diagnostic Monte Carlo results, not certified RTP or final discrete-book results. The multiplier progression is owner-approved and must not be silently changed to suppress the output. Audit simulator/SDK payout parity and then calibrate provisional paytable, reel strips and weights by paid mode.
+All three raw means are far above the 96.5% target, but sampled low-payout outcomes exist. That makes weighted-book feasibility a necessary next investigation. The target-threshold fraction alone does not prove that the pinned SDK can construct a valid integer LUT distribution. Preserve approved multiplier rules; verify optimizer feasibility before changing provisional paytable/reels/weights.
 
 ## Important math caveats
 
@@ -68,9 +69,9 @@ All three results are far above the 96.5% target. They use provisional paytable/
 ## Next execution order
 
 1. Audit simulator-to-SDK parity for entry-board payouts, per-connection multiplier progression, cross-spin carry, retrigger reset/carry and cumulative cap accounting.
-2. Diagnose the large RTP overage without changing owner-approved gameplay rules.
-3. Calibrate provisional reel strips, paytable, symbol weights and SDK distribution quotas independently per paid mode.
-4. Rerun seeded diagnostics with larger samples and inspect RTP, confidence intervals, volatility, hit/feature frequency and max-win behavior.
+2. Inspect the pinned Math SDK weighted-book optimizer, quotas and integer LUT constraints against the sampled outcome distributions.
+3. Determine whether each paid mode can meet 96.5% through valid weighting without changing approved mechanics.
+4. If necessary, calibrate provisional paytable, reels and symbol weights, then rerun larger seeded diagnostics.
 5. Complete SDK parity and Web SDK event playback using pinned source revisions.
 6. Resolve the Chaser player-stop contract with provider/RGS.
 7. Generate and verify books/LUTs only after the parity/calibration gate is satisfied.
