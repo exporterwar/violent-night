@@ -369,14 +369,26 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         state.betmode = "base"
         state.gametype = config.basegame_type
         state.global_multiplier = 1
+        python_to_sdk_symbol = {"SCATTER": "S", "WILD": "W"}
+        sdk_to_python_symbol = {"S": "SCATTER", "W": "WILD"}
         state.board = [
-            [state.create_symbol(python_grid.rows[row][reel]) for row in range(7)]
+            [
+                state.create_symbol(
+                    python_to_sdk_symbol.get(python_grid.rows[row][reel], python_grid.rows[row][reel])
+                )
+                for row in range(7)
+            ]
             for reel in range(7)
         ]
         state.reelstrip = [["Q", "J"] for _ in range(7)]
         state.reel_positions = [0] * 7
         state.top_symbols = [
-            state.create_symbol(refill_by_column[reel][0] if reel < 5 else "K")
+            state.create_symbol(
+                python_to_sdk_symbol.get(
+                    refill_by_column[reel][0] if reel < 5 else "K",
+                    refill_by_column[reel][0] if reel < 5 else "K",
+                )
+            )
             for reel in range(7)
         ]
         state.bottom_symbols = [state.create_symbol("Q") for _ in range(7)]
@@ -392,7 +404,13 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         state.tumble_game_board()
 
         sdk_grid_after = Grid([
-            [state.board[reel][row].name for reel in range(7)]
+            [
+                sdk_to_python_symbol.get(
+                    state.board[reel][row].name,
+                    state.board[reel][row].name,
+                )
+                for reel in range(7)
+            ]
             for row in range(7)
         ])
         self.assertEqual(sdk_grid_after.rows, python_result.final_grid.rows)
