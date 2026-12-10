@@ -56,10 +56,11 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         sdk_order = list(dict.fromkeys(symbol for _, symbol in config.paytable))
         self.assertEqual(sdk_order, python_order)
 
-        python_by_symbol = {
+        python_by_symbol = {win.symbol_id: win for win in python_wins}
+        python_positions_by_symbol = {
             win.symbol_id: {
                 (position.column, position.row) for position in win.positions
-            }: win
+            }
             for win in python_wins
         }
         sdk_by_symbol = {
@@ -74,16 +75,16 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(set(python_by_symbol), set(sdk_by_symbol))
         for symbol, python_win in python_by_symbol.items():
             self.assertEqual(len(sdk_by_symbol[symbol]), 1)
-            self.assertEqual(sdk_by_symbol[symbol][0], python_by_symbol[symbol])
+            self.assertEqual(sdk_by_symbol[symbol][0], python_positions_by_symbol[symbol])
             sdk_payout = config.paytable[(python_win.cluster_size, symbol)]
             self.assertAlmostEqual(sdk_payout, python_win.payout_x)
 
         self.assertIn("A", python_by_symbol)
         self.assertIn("K", python_by_symbol)
-        self.assertEqual(len(python_by_symbol["A"]), 6)
-        self.assertEqual(len(python_by_symbol["K"]), 5)
-        self.assertIn((3, 3), python_by_symbol["A"])
-        self.assertNotIn((3, 3), python_by_symbol["K"])
+        self.assertEqual(python_by_symbol["A"].cluster_size, 6)
+        self.assertEqual(python_by_symbol["K"].cluster_size, 5)
+        self.assertIn((3, 3), python_positions_by_symbol["A"])
+        self.assertNotIn((3, 3), python_positions_by_symbol["K"])
 
 
 if __name__ == "__main__":
