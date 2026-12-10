@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status:** Owner-approved gameplay rules are consolidated in `docs/OWNER_APPROVED_RULESET.md`. Python diagnostic rules have been updated on `feat/approved-rules-v1`; tests and SDK runtime validation are pending. The Stake Engine adapter is still incomplete, no final books/LUTs have been generated, RGS staging has not been tested, and no Studio upload has been performed.
+> **Current status:** Owner-approved gameplay rules are consolidated in `docs/OWNER_APPROVED_RULESET.md`. The Natural/Regular Bonus first connection pays 1× in both the Python diagnostic engine and canonical Stake upload adapter. Automated unit tests and pinned SDK runtime validation are pending. The adapter remains incomplete; no final books/LUTs have been generated, RGS staging has not been tested, and no Studio upload has been performed.
 
 ## Approved gameplay parameters
 
@@ -51,7 +51,7 @@ Stake Engine publishes finite precomputed outcomes selected by RGS lookup-table 
 
 ## Current branch
 
-`feat/approved-rules-v1`
+`feat/violent-night-clean-stake-package`
 
 All changes are confined to this repository. `exporterwar/exporters-war-room` is out of scope.
 
