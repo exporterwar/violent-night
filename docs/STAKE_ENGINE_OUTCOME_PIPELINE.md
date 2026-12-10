@@ -40,7 +40,7 @@ game_optimization.py now declares per-mode target conditions and passes the pinn
 
 The pipeline is prepared but not executed. SDK_RULES_PARITY_VERIFIED remains False. No books, LUTs or index.json were generated.
 
-Expanded raw diagnostics (Actions #129) are complete: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Their unweighted Monte Carlo RTP is materially above 96.5%; sampled low outcomes exist below each target threshold. This is not final RTP. The optimizer must prove valid integer LUT weights, target RTP and distribution quotas before publishing.
+Expanded raw diagnostics (Actions #130) are complete: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Their unweighted Monte Carlo RTP is materially above 96.5%; sampled low outcomes exist below each target threshold. This is not final RTP. The optimizer must prove valid integer LUT weights, target RTP and distribution quotas before publishing.
 
 ## Chaser compatibility blocker
 
