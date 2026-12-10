@@ -27,6 +27,12 @@
 - Pinned SDK lifecycle review confirmed `reset_book()` resets the displayed global multiplier, while Free Spin retriggers do not reset it automatically. Regular retriggers now reset both progression state and the frontend-visible global multiplier with the SDK-native `updateGlobalMult` event; Super Free Spins preserve both. Added a regression assertion. This is source-level verification only.
 - `run.py` remains deliberately gated; do not generate books from provisional strips/paytable.
 
+- Completed a deeper source/API audit against pinned Math SDK `141b4e89065ac4400769709a919259a923430c4d`: the custom adapter follows the SDK's `run_spin` / `run_freespin` lifecycle ordering; the SDK increments and emits each Free Spin before reveal, resets per-spin win state, and emits feature-end after the loop. The VIOLENT NIGHT override adds the cascade-wide Scatter observation window and performs retrigger checks only after the full tumble chain. This is a static comparison, not an executed simulation.
+- Audited pinned `Cluster.evaluate_clusters`, `Cluster.record_cluster_wins`, `win_info_event`, `update_global_mult_event`, and `WinManager.update_spinwin`: winning positions are marked for simultaneous tumble removal; payout is added to both spin and round totals only after our cap-clipping pass; win metadata is cloned before SDK event padding. The frontend amount normalization remains necessary because the pinned SDK event serializes `winWithoutMult` and `globalMult`, but does not multiply `clusterMult` in that event payload.
+- Confirmed the SDK's standard `check_freespin_entry` / `update_freespin_amount` assumes a single-board Scatter count. VIOLENT NIGHT intentionally overrides both to use unique Scatter identities accumulated across initial reveal and cascades; forced-Bonus distributions still provide the SDK's `scatter_triggers` conditions. Runtime behavior of the forced-board path remains untested.
+- No code defect was confirmed by this additional static pass. In particular, no speculative changes were made to payout, Scatter tracking, or event order without executable test evidence.
+- Latest commit `1b64547e523790dfec57c0437afe0d562acce569` has no associated `push` workflow runs returned by GitHub. Therefore no CI test result exists for that commit.
+
 ## Next gates
 1. Resolve CI queue / obtain runnable pinned SDK environment.
 2. Run adapter tests and repair actual runtime errors.
