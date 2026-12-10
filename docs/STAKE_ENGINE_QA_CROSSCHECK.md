@@ -76,9 +76,9 @@ Official references:
 | 23 | 3+ unique Scatters, including 5–7, trigger +5 FS; max 3 retriggers. | Implemented in Python config/state/cascade, SDK adapter and force-trigger map; tests cover 3, 4, 5, 6, 7 and 49 unique Scatters, plus below-threshold and max-retrigger cases. Math tests #164 and SDK runtime #194 pass. |
 | 24 | No award after the third retrigger. | Current code blocks awards after 3; verify no fourth event is emitted. |
 | 25 | Multiplier continues from preserved value after retrigger. | Implemented with Q15 in Python and SDK adapter; multiplier and connection progression remain unchanged across all bonus-mode retriggers. |
-| 26 | Simultaneous connections settle lowest to highest base payout. | Implemented in principle; tie-break and cap allocation ordering require deterministic parity tests. |
+| 26 | Simultaneous connections settle lowest to highest base payout. | SDK settlement and cap clipping now share one canonical base-payout ordering key; deterministic row-major tie-break regression coverage added. Full generated-book/event parity remains pending. |
 | 27 | Equal base-payout tie: Symbol ID ascending. | Current code uses symbol strings/IDs; verify exact identifier ordering in fixtures. |
-| 28 | Tie-break by smallest grid index, then lexicographical position list. | Not fully verified. Python positions use row/column; SDK positions use reel/row. Define one canonical grid-index formula and identical sorted position keys. |
+| 28 | Tie-break by smallest grid index, then lexicographical position list. | Canonical 0-based row-major index is now defined as row × 7 + column. Python and SDK sort each connection's positions in this order; SDK regression coverage added. Full generated-book/event parity remains pending. |
 | 29 | 7×7 cascade, simultaneous removal, gravity/refill, repeat until no win or cap. | Implemented in Python/SDK lifecycle; generated-book parity pending. |
 | 30 | Separate weighted outcome distributions for each paid mode. | Supported by separate mode books/LUTs. Final mode-specific weights remain unverified. |
 | 31 | Automatic RTP optimization. | Supported by Math SDK optimizer, which adjusts LUT outcome weights after book generation. |
@@ -119,7 +119,7 @@ Official references:
 
 1. Q15/Q23: implemented in Python, canonical SDK adapter, force-trigger mapping, frontend retrigger guidance and both owner ruleset copies. Regression tests and latest CI pass; full generated-book/event parity is still pending.
 2. Q5: 10M paid rounds per mode are now configured in run.py, but not executed because the SDK parity gate remains closed.
-3. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
+3. Q26/Q28: SDK cap clipping now uses the same connection-order helper as multiplier settlement. Both Python and SDK use sorted row-major positions (`row × 7 + column`) for deterministic ties; full generated-book/event parity is still required.
 5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
 6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
 7. Symbol weights: BR0/FR0 each have 97 stops per reel with counts A10, K12, Q14, J16, MASK18, RAVEN22, WILD3, SCATTER2. Owner ruleset says RAVEN20 and total 95. Resolve.
@@ -148,6 +148,7 @@ Project status files report:
 - Math Simulation Validation: Actions #139, Base/Bonus Buy/Super FS diagnostic jobs all PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
 - Diagnostic samples: Base 10,000, Bonus Buy 2,500, Super FS 2,500. Raw RTP: 5,081.112%, 5,410.101%, 2,982.004%; raw mean/median ratios: 101.62, 1.30, 1.22. These are not final weighted RTP or final volatility.
 - Weighted-LUT RTP verification: pending.
+- Latest implementation validation: Math Engine Tests #167 PASS; Stake Engine SDK Runtime Compatibility #204 PASS. Math Simulation Validation #140 was still running at the time of this update (Base diagnostic passed; Bonus Buy and Super Free Spins diagnostics were in progress).
 - Generated-book/event parity: pending.
 - Full Web SDK app and RGS staging: pending.
 - Studio upload/acceptance: not done.
