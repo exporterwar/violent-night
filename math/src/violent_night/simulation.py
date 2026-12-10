@@ -13,6 +13,7 @@ import math
 import random
 from dataclasses import asdict, dataclass
 from enum import Enum
+from collections.abc import Mapping, Sequence
 
 from .bonus import detect_bonus_trigger, enter_bonus
 from .bonus_features import BonusConnectionTracker, start_bonus_features
@@ -86,8 +87,17 @@ class ModeSimulationReport:
     average_cascades_per_round: float
 
 
-def _new_spin(rng: random.Random, reel_set: str, rules: Rules):
-    sampler = ReelStripSampler.from_repository(rng, reel_set, rules)
+def _new_spin(
+    rng: random.Random,
+    reel_set: str,
+    rules: Rules,
+    reel_strips: Mapping[str, Sequence[Sequence[str]]] | None = None,
+):
+    sampler = (
+        ReelStripSampler.from_repository(rng, reel_set, rules)
+        if reel_strips is None
+        else ReelStripSampler(rng, reel_strips[reel_set], rules)
+    )
     return sampler, sampler.draw_grid()
 
 
@@ -108,10 +118,15 @@ def _run_feature_entry_board(
     wager_x: float,
     mode: PaidMode,
     rules: Rules,
+    reel_strips: Mapping[str, Sequence[Sequence[str]]] | None = None,
 ) -> tuple[float, int, int]:
     """Run the SDK's forced-Scatter BR0 entry board and settle its cluster wins."""
     requested_scatters = _weighted_value(rng, scatter_weights)
-    sampler = ReelStripSampler.from_repository(rng, "BR0", rules)
+    sampler = (
+        ReelStripSampler.from_repository(rng, "BR0", rules)
+        if reel_strips is None
+        else ReelStripSampler(rng, reel_strips["BR0"], rules)
+    )
     board = sampler.draw_forced_scatter_grid(requested_scatters)
     result = resolve_cascades(
         board,
@@ -125,12 +140,14 @@ def _run_feature_entry_board(
     return settlement.awarded_win_x, len(result.steps), requested_scatters
 
 
-def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
+def _run_bonus(
+    state, feature, rng, wager_x, previous_win, mode, rules, reel_strips=None
+):
     total_win = previous_win
     spins_played = 0
     cascades_played = 0
     while state.active:
-        sampler, board = _new_spin(rng, "FR0", rules)
+        sampler, board = _new_spin(rng, "FR0", rules, reel_strips)
         tracker = BonusConnectionTracker(
             feature,
             payout_cap_x=max(0.0, rules.max_win_x - total_win),
@@ -157,7 +174,7 @@ def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
     return total_win - previous_win, spins_played, cascades_played
 
 
-def _run_super_spin(entry, mode, wager_x, rng, rules):
+def _run_super_spin(entry, mode, wager_x, rng, rules, reel_strips=None):
     """Run the retained historical Super Spin diagnostic on BR0 strips."""
     multiplier = entry.starting_multiplier
     cumulative_win = 0.0
@@ -165,7 +182,7 @@ def _run_super_spin(entry, mode, wager_x, rng, rules):
     cascades_played = 0
 
     while cumulative_win < rules.max_win_x:
-        sampler, board = _new_spin(rng, "BR0", rules)
+        sampler, board = _new_spin(rng, "BR0", rules, reel_strips)
         result = resolve_cascades(
             board,
             rules=rules,
@@ -209,6 +226,7 @@ def simulate_paid_mode(
     rules: Rules = DEFAULT_RULES,
     super_spin_1_cost_x: float | None = None,
     super_spin_2_cost_x: float | None = None,
+    reel_strips: Mapping[str, Sequence[Sequence[str]]] | None = None,
 ) -> ModeSimulationReport:
     """Simulate independent paid rounds using the pinned SDK reel mechanics."""
     mode = SimulationMode(mode)
@@ -231,7 +249,7 @@ def simulate_paid_mode(
             entry = start_bonus_buy(rules)
             state, feature = entry.bonus, entry.features
             entry_win, entry_cascades, _ = _run_feature_entry_board(
-                rng, BONUS_BUY_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules
+                rng, BONUS_BUY_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules, reel_strips
             )
             round_win = entry_win
             base_game_return += entry_win
@@ -240,7 +258,7 @@ def simulate_paid_mode(
             bonus_triggers += 1
             if round_win < rules.max_win_x:
                 earned, played, cascades = _run_bonus(
-                    state, feature, rng, wager, round_win, paid_mode, rules
+                    state, feature, rng, wager, round_win, paid_mode, rules, reel_strips
                 )
                 round_win += earned
                 free_spin_return += earned
@@ -251,7 +269,7 @@ def simulate_paid_mode(
             entry = start_super_free_spins(rules)
             state, feature = entry.bonus, entry.features
             entry_win, entry_cascades, _ = _run_feature_entry_board(
-                rng, SUPER_FREE_SPINS_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules
+                rng, SUPER_FREE_SPINS_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules, reel_strips
             )
             round_win = entry_win
             base_game_return += entry_win
@@ -272,14 +290,14 @@ def simulate_paid_mode(
                 paid_mode, super_spin_1_cost_x, super_spin_2_cost_x, rules
             )
             round_win, played, cascades = _run_super_spin(
-                entry, paid_mode, wager, rng, rules
+                entry, paid_mode, wager, rng, rules, reel_strips
             )
             base_game_return += round_win
             super_spin_spins += played
             cascade_total += cascades
 
         else:
-            sampler, board = _new_spin(rng, "BR0", rules)
+            sampler, board = _new_spin(rng, "BR0", rules, reel_strips)
             result = resolve_cascades(
                 board,
                 rules=rules,
