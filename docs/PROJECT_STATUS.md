@@ -26,15 +26,15 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 |---|---|
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math tests | PASS: Actions #157, 85 tests |
+| Python math tests | PASS: Actions #160, 86 tests |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |\n| Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
-| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #171 |
+| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #181 |
 | SDK adapter and optimization-config tests | PASS: 39 tests in Actions #181, including fixed-board and 250 seeded-random-board Python/SDK cluster, Wild, full-paytable, zero-fence Free Spin routing, multi-batch force-key persistence, RGS payout increment and multiplier progression parity |
 | Per-mode optimization configuration | Implemented and structurally validated in Actions #181; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
 | Raw diagnostic simulations | PASS: Actions #133; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; raw unweighted RTPs 2308.73%, 2438.59%, 2951.35% |
-| Weighted-book RTP / integer LUT verification | NOT RUN; optimizer configuration is not yet proven by an actual optimization run |
+| Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
 | Generated-book event parity | Pending |
 | Bonus Chaser player-stop/RGS compatibility | Blocked; excluded from SDK modes |
 | Full Web SDK app and event playback | Pending |
@@ -43,15 +43,15 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 ## Raw diagnostic results — not final RTP
 
-The report's raw Monte Carlo RTP is unweighted and must not be confused with the final LUT-weighted RTP.
+The report's raw Monte Carlo RTP is unweighted and must not be confused with the final LUT-weighted RTP. The current provisional paytable was aligned to the pinned SDK/RGS 0.10× payout increment; it remains uncalibrated.
 
 | Mode | Raw observed RTP | 95% CI | Sample |
 |---|---:|---:|---:|
-| Base | 2,220.77% | 1,784.52%–2,657.02% | 10,000 |
-| Regular Bonus Buy | 2,343.88% | 2,246.15%–2,441.62% | 2,500 |
-| Super Free Spins | 2,839.78% | 2,743.52%–2,936.04% | 2,500 |
+| Base | 2,308.73% | 1,855.42%–2,762.05% | 10,000 |
+| Regular Bonus Buy | 2,438.59% | 2,337.18%–2,539.99% | 2,500 |
+| Super Free Spins | 2,951.35% | 2,851.65%–3,051.05% | 2,500 |
 
-The outcome distributions contain sampled payouts below each mode's 96.5% target return threshold: Base 70.95%, Regular Bonus Buy 10.00%, Super Free Spins 7.92%. This makes weighted-book feasibility worth testing, but does not prove valid integer LUT weights can meet the target and quotas.
+The outcome distributions contain sampled payouts below each mode's 96.5% target return threshold: Base 68.58%, Regular Bonus Buy 9.76%, Super Free Spins 7.84%. This makes weighted-book feasibility worth testing, but does not prove valid integer LUT weights can meet the target and quotas.
 
 The old block-ordered strip pilot was pathological (very long same-symbol runs and repeated cap hits). The randomized candidate strips reduced average Base cascades to 1.0745 per paid round and produced zero 50,000× cap hits in the expanded raw diagnostic sample.
 
@@ -62,7 +62,7 @@ stake-upload/math-sdk/games/violent_night/game_optimization.py now declares:
 - Regular Bonus Buy: 0.965 freegame target.
 - Super Free Spins: 0.965 freegame target.
 
-The pinned SDK's verify_optimization_input accepts these configurations in CI. A regression test proves the Base remainder-fence average is not below the minimum nonzero cluster payout. This is structural validation only; the optimizer has not been executed and no final books/LUTs have been generated.
+The pinned SDK's verify_optimization_input accepts these configurations in CI. Regression tests prove the Base remainder-fence average is not below the minimum nonzero cluster payout, and the provisional Python/SDK paytables use the pinned RGS 0.10× payout increment. A non-publishing Rust optimizer workflow has been added; its corrected run is queued. No completed weighted-book RTP proof exists and no production books/LUTs have been committed or uploaded.
 
 ## Critical release gates
 
