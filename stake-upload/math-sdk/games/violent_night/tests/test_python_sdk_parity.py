@@ -290,7 +290,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         state.bonus_connection_count = 0
         state.win_manager.running_bet_win = 0.0
         state.win_manager.tumble_win = 0.0
-        config.paytable = {(5, "A"): 0.20, (5, "K"): 0.30}
+        config.paytable = {(5, "A"): 0.20, (5, "K"): 0.20}
 
         class Symbol:
             def __init__(self, name):
@@ -305,12 +305,14 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             for _ in range(7)
         ]
         for reel in range(5):
-            state.board[reel][0] = Symbol("A")
-            state.board[reel][6] = Symbol("K")
+            # K is placed on the earlier row-major row; A has the later row.
+            # Equal payouts make the approved position tie-break decisive.
+            state.board[reel][0] = Symbol("K")
+            state.board[reel][6] = Symbol("A")
 
         python_wins = (
-            Win("A", tuple(Position(0, col) for col in range(5)), 5, 0.20),
-            Win("K", tuple(Position(6, col) for col in range(5)), 5, 0.30),
+            Win("K", tuple(Position(0, col) for col in range(5)), 5, 0.20),
+            Win("A", tuple(Position(6, col) for col in range(5)), 5, 0.20),
         )
         tracker = BonusConnectionTracker(
             start_bonus_features("bonus_buy"),
@@ -325,7 +327,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             win["symbol"]: win["win"]
             for win in state.win_data["wins"]
         }
-        python_payouts = {"A": 0.20, "K": 0.05}
+        python_payouts = {"K": 0.20, "A": 0.05}
         self.assertEqual(set(sdk_payouts), set(python_payouts))
         for symbol, expected in python_payouts.items():
             self.assertAlmostEqual(sdk_payouts[symbol], expected)
