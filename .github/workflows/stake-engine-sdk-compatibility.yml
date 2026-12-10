@@ -1,5 +1,9 @@
 name: Stake Engine SDK Runtime Compatibility
 
+concurrency:
+  group: stake-engine-sdk-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     paths:
