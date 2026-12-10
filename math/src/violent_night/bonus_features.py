@@ -61,8 +61,21 @@ class BonusConnectionTracker:
         """
         self.config.validate()
         step_total = 0.0
-        for win in sorted(wins, key=lambda item: (item.payout_x, item.symbol_id)):
-            step_total += win.payout_x * self.feature.multiplier
+        ordered = sorted(
+            wins,
+            key=lambda item: (
+                item.payout_x,
+                item.symbol_id,
+                tuple((position.row, position.column) for position in item.positions),
+            ),
+        )
+        for win in ordered:
+            raw_adjusted = win.payout_x * self.feature.multiplier
+            remaining = max(0.0, self.payout_cap_x - self.total_adjusted_payout_x - step_total)
+            # Match the SDK: settle every simultaneous connection in order,
+            # clip the final connection to the remaining round allowance,
+            # then stop before another cascade/refill.
+            step_total += min(raw_adjusted, remaining)
             self.feature = BonusFeatureState(
                 multiplier=min(self.feature.multiplier * 2, self.config.multiplier_cap),
                 connection_count=self.feature.connection_count + 1,
