@@ -14,6 +14,7 @@ Scope: gameplay specification only. This document is authoritative over older pr
 - Continue cascades until the board has no winning cluster. No arbitrary cascade-count cap.
 - Calculate payouts from the board before removal.
 - Multiple clusters in one evaluation are separate connection events for multiplier progression; process their connection payouts from lowest base payout to highest, while removing all winning positions simultaneously.
+- Deterministic connection tie-break uses the canonical row-major grid index (0-based: row × 7 + column); sort each connection's positions by this index before lexicographical comparison.
 - Free Spins use the same cascade mechanics.
 
 ## 2. Symbol inventory
