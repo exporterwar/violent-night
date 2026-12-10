@@ -2,7 +2,7 @@
 
 See [OWNER_APPROVED_RULESET.md](../../docs/OWNER_APPROVED_RULESET.md) for full rules.
 
-Natural Bonus and Regular Bonus Buy start at 1× (blank): first winning connection activates only, second pays 2×, and later connections double to 512×. Multiplier resets to 1× after a retrigger.
+Natural Bonus and Regular Bonus Buy start at 1× (blank): the first winning connection pays 1×, the second pays 2×, and later connections double to 512×. Multiplier resets to 1× after a retrigger.
 
 Super Free Spins costs 100×, awards 10 Free Spins, starts at 2×, pays the first winning connection at 2×, doubles subsequent connections to 512×, and carries the multiplier through retriggers.
 
