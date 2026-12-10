@@ -1,5 +1,7 @@
 """Run the pinned Stake Math SDK optimizer in a non-publishing diagnostic workspace.
 
+The provisional paytable uses the pinned SDK/RGS 0.10x payout increment.
+
 This entry point is deliberately separate from run.py. It creates temporary
 books/configs in the ephemeral GitHub runner, executes the Rust optimizer for
 all approved SDK modes, runs the SDK's RGS-format verification, and never
@@ -127,6 +129,7 @@ def main() -> None:
         "rounds_per_mode": ROUNDS_PER_MODE,
         "modes": list(MODES),
         "target_rtp": 0.965,
+        "rgs_payout_increment": "0.10x",
         "rgs_format_verification": "passed",
         "submission_issues": submission_issues,
         "weighted_rtp_by_mode": {
