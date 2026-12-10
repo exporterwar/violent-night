@@ -17,7 +17,7 @@ if __name__ == "__main__":
         raise SystemExit(
             "VIOLENT NIGHT SDK book generation is blocked: SDK gameplay parity, "
             "reel-strip cleanup, mode calibration and event mapping are not verified. "
-            "See docs/STAKE_ENGINE_OUTCOME_PIPELINE.md."
+            "See stake-upload/spec/OWNER_APPROVED_RULESET.md."
         )
 
     # Enable only after the parity gate is reviewed and changed with evidence.
