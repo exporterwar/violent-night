@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from violent_night.rng import ReelStripSampler, load_repository_reel_strips
+from collections import Counter\n\nfrom violent_night.rng import ReelStripSampler, load_repository_reel_strips\nfrom violent_night.rules import DEFAULT_RULES
 
 
 class ReelStripSamplerTests(unittest.TestCase):
@@ -15,14 +15,33 @@ class ReelStripSamplerTests(unittest.TestCase):
             self.assertTrue(any("WILD" in strip for strip in strips))
             self.assertTrue(any("SCATTER" in strip for strip in strips))
 
-    def test_br0_scatter_stops_are_not_stacked_within_a_visible_board(self):
-        strips = load_repository_reel_strips("BR0")
-        for reel_number, strip in enumerate(strips, start=1):
-            positions = [index for index, symbol in enumerate(strip) if symbol == "SCATTER"]
-            self.assertEqual(len(positions), 2)
-            distance = (positions[1] - positions[0]) % len(strip)
-            circular_distance = min(distance, len(strip) - distance)
-            self.assertGreaterEqual(circular_distance, 7, f"BR0 reel {reel_number} has stacked Scatters")
+    def test_reel_counts_match_the_shared_provisional_symbol_weights(self):
+        expected = {symbol.id: symbol.weight for symbol in DEFAULT_RULES.symbols}
+        for reel_set in ("BR0", "FR0"):
+            for reel_number, strip in enumerate(load_repository_reel_strips(reel_set), start=1):
+                self.assertEqual(dict(Counter(strip)), expected, f"{reel_set} reel {reel_number}")
+
+    def test_reels_have_distributed_symbols_and_unstacked_scatters(self):
+        for reel_set in ("BR0", "FR0"):
+            for reel_number, strip in enumerate(load_repository_reel_strips(reel_set), start=1):
+                max_run = 1
+                run = 1
+                for index in range(1, 2 * len(strip)):
+                    if strip[index % len(strip)] == strip[(index - 1) % len(strip)]:
+                        run += 1
+                        max_run = max(max_run, run)
+                    else:
+                        run = 1
+                self.assertLessEqual(max_run, 3, f"{reel_set} reel {reel_number} has a long symbol run")
+
+                positions = [index for index, symbol in enumerate(strip) if symbol == "SCATTER"]
+                self.assertEqual(len(positions), 2)
+                distance = (positions[1] - positions[0]) % len(strip)
+                circular_distance = min(distance, len(strip) - distance)
+                self.assertGreaterEqual(
+                    circular_distance, 7,
+                    f"{reel_set} reel {reel_number} has stacked Scatters",
+                )
 
     def test_draw_grid_uses_seven_consecutive_symbols_per_reel(self):
         strip = ("A", "K", "Q", "J", "MASK", "RAVEN", "WILD", "SCATTER", "A")
