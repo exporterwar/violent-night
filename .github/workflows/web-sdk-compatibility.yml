@@ -1,0 +1,48 @@
+name: Pinned Web SDK Compatibility
+
+on:
+  push:
+    paths:
+      - "client/scripts/apply-web-sdk-patches.mjs"
+      - ".github/workflows/web-sdk-compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cluster-app-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout VIOLENT NIGHT
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Stake Web SDK
+        uses: actions/checkout@v4
+        with:
+          repository: engineio/web-sdk
+          ref: 1843d60cedb94b390e641b563f32ad64353bec5e
+          path: .vendor/web-sdk
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.5.0
+          run_install: false
+
+      - name: Apply VIOLENT NIGHT event compatibility patch
+        run: node client/scripts/apply-web-sdk-patches.mjs .vendor/web-sdk/apps/cluster/src/game/bookEventHandlerMap.ts
+
+      - name: Install pinned Web SDK workspace
+        working-directory: .vendor/web-sdk
+        run: pnpm install --frozen-lockfile
+
+      - name: Build pinned Cluster app with VIOLENT NIGHT event patch
+        working-directory: .vendor/web-sdk
+        run: pnpm --filter cluster build
