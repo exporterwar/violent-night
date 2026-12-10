@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-10
 
-The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md). It takes precedence over all older provisional notes.
+The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes precedence over all older provisional notes.
 
 ## Approved product rules
 
@@ -10,69 +10,68 @@ The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_AP
 - Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, WILD, SCATTER. There is no Chaser symbol.
 - Wild substitutes for six paying symbols, never Scatter; each Wild can be used in at most one winning cluster per board evaluation.
 - Evaluate all winning clusters on a board, remove winning positions simultaneously, apply gravity/refill, and cascade until no wins remain. No arbitrary cascade cap.
-- Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins. Check after the complete cascade chain; reset Scatter count each new Base Game spin.
+- Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins.
 - Regular Bonus Buy: 50× base bet → 10 Free Spins.
 - Super Free Spins Bonus Buy: 100× base bet → 10 Free Spins.
-- Free Spins retrigger: exactly 3 or exactly 4 unique Scatters across one Free Spin and its cascades → +5 Free Spins, maximum 3 retriggers per Bonus round.
-- Scatter positions remain on the board through cascades and retrigger processing; they are not removed by the retrigger.
-- Natural and Regular Bonus Buy: first winning connection pays 1×; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
-- Super Free Spins: starts at 2×; first winning connection pays 2×; subsequent connections double to 512×; multiplier carries across retriggers.
-- Bonus Chaser: 4× purchase, no symbol, fresh 7×7 board, first winning connection is activation-only; second pays 2×; subsequent connections double to 512×. It persists until player disable or its 10,000× Chaser payout cap. Settle the pending cascade before disable. Natural Bonus interrupts Chaser.
+- Free Spins retrigger: exactly 3 or exactly 4 unique Scatters across one Free Spin and its cascades → +5 spins, maximum 3 retriggers.
+- Scatter positions remain on the board through cascades and retrigger processing; the retrigger does not clear or tumble them.
+- Natural/Regular Bonus: first winning connection pays 1×; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
+- Super Free Spins: starts at 2×; first connection pays 2×; subsequent connections double to 512×; multiplier carries across retriggers.
+- Bonus Chaser: 4× purchase, no symbol, first winning connection activation-only; second pays 2×; player-controlled stop; 10,000× Chaser payout cap. Chaser remains excluded from SDK modes pending RGS stop-control proof.
 - Overall max win: 50,000× base bet. RTP target: 96.5%, not certified.
 
-## Implementation and validation status
+## Implementation and validation
 
 | Area | Status |
 |---|---|
-| Authoritative approved rules document | Complete |
-| Python diagnostic engine: grid, clusters, Wild allocation, cascades, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math unit tests | PASS: Actions #116 passed 70 tests; latest Actions #146 passed all 82 tests |
-| Python retrigger Scatter lifecycle defect | Fixed: retrigger Scatters remain on the final board; no extra tumble/refill is performed for retrigger processing |
-| Canonical Stake Math SDK adapter | Implemented as a candidate for Base, Regular Bonus Buy and Super Free Spins; Chaser excluded |
-| Pinned Stake SDK runtime compatibility | PASS in Actions #120 and #128; real Base, Bonus Buy and Super Free Spins rounds executed |
-| SDK adapter unit tests and source/asset checks | PASS in Actions #128 |
-| Natural/Regular 1× first connection and Super Free Spins 2× first connection | Implemented and covered by adapter tests |
-| Cascade-wide unique Scatter tracking and retrigger logic in SDK adapter | Implemented; full generated-book/event parity remains pending |
-| Expanded diagnostic simulations | PASS: Actions #119, all three modes; artifacts uploaded |
-| Base diagnostic | 2,220.77% observed RTP; 70.95% of sampled rounds at/below 0.965× target return |
-| Regular Bonus Buy diagnostic | 2,343.88% observed RTP; 10.00% of sampled rounds at/below 48.25× target return |
-| Super Free Spins diagnostic | 2,839.78% observed RTP; 7.92% of sampled rounds at/below 96.5× target return |
-| Per-mode weighted-LUT feasibility | Not proven; raw sample fractions do not prove exact integer LUT/optimizer feasibility |
-| Bonus Chaser static-book/player-stop representation | BLOCKED; player-controlled stop semantics are not verified against RGS |
-| Paytable, symbol weights and reel distributions | Provisional; not calibrated |
-| index.json, per-mode LUTs and JSONL/Zstandard outcome books | Not generated; run.py gate remains False |
-| Full Web SDK app fork/build and generated-book event playback | Pending |
-| Provider/Studio bet-mode key confirmation | Pending |
-| RGS staging, reconnect/replay and interrupted-round recovery | Not performed |
-| Artwork, symbol mapping and final presentation | Pending |
-| Studio upload/acceptance | Not performed |
+| Authoritative owner-approved rules | Complete |
+| Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
+| Python math tests | PASS: Actions #146, 82 tests |
+| Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
+| BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
+| Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
+| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #138 |
+| SDK adapter and optimization-config tests | PASS: 26 tests in Actions #138 |
+| Per-mode optimization configuration | Implemented and structurally validated; target splits sum to 96.5% |
+| Raw diagnostic simulations | PASS: Actions #119; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500 |
+| Weighted-book RTP / integer LUT verification | NOT RUN; optimizer configuration is not yet proven by an actual optimization run |
+| Generated-book event parity | Pending |
+| Bonus Chaser player-stop/RGS compatibility | Blocked; excluded from SDK modes |
+| Full Web SDK app and event playback | Pending |
+| Provider/Studio bet-mode key and RGS staging | Pending |
+| Studio upload/acceptance | Not done |
 
-## Expanded diagnostic findings
+## Raw diagnostic results — not final RTP
 
-The latest seeded simulation workflow (Actions #119) passed all three modes. The report includes payout quantiles and target-threshold fractions:
+The report's raw Monte Carlo RTP is unweighted and must not be confused with the final LUT-weighted RTP.
 
-| Mode | Rounds | Observed RTP | P05 | P50 | P95 | Fraction at/below target |
-|---|---:|---:|---:|---:|---:|---:|
-| Base | 10,000 | 2,220.77% | 0× | 0.45× | 3× | 70.95% |
-| Regular Bonus Buy | 2,500 | 2,343.88% | 21.095× | 737.625× | 3,578.5125× | 10.00% |
-| Super Free Spins | 2,500 | 2,839.78% | 54.7725× | 2,276.525× | 7,662.955× | 7.92% |
+| Mode | Raw observed RTP | 95% CI | Sample |
+|---|---:|---:|---:|
+| Base | 2,220.77% | 1,784.52%–2,657.02% | 10,000 |
+| Regular Bonus Buy | 2,343.88% | 2,246.15%–2,441.62% | 2,500 |
+| Super Free Spins | 2,839.78% | 2,743.52%–2,936.04% | 2,500 |
 
-All three raw means are far above the 96.5% target, but sampled low-payout outcomes exist. That makes weighted-book feasibility a necessary next investigation. The target-threshold fraction alone does not prove that the pinned SDK can construct a valid integer LUT distribution. Preserve approved multiplier rules; verify optimizer feasibility before changing provisional paytable/reels/weights.
+The outcome distributions contain sampled payouts below each mode's 96.5% target return threshold: Base 70.95%, Regular Bonus Buy 10.00%, Super Free Spins 7.92%. This makes weighted-book feasibility worth testing, but does not prove valid integer LUT weights can meet the target and quotas.
 
-## Important math caveats
+The old block-ordered strip pilot was pathological (very long same-symbol runs and repeated cap hits). The randomized candidate strips reduced average Base cascades to 1.0745 per paid round and produced zero 50,000× cap hits in the expanded raw diagnostic sample.
 
-- Existing paytable values, symbol weights, reel strips and SDK distribution quotas are provisional calibration inputs only.
-- Python Monte Carlo does not prove final discrete-book RTP or rare-event probability.
-- The SDK runtime smoke test does not prove complete event playback, final book/LUT correctness, RTP, RGS compatibility or Studio acceptance.
-- Do not generate production books/LUTs while `SDK_RULES_PARITY_VERIFIED = False`.
+## Optimization configuration
 
-## Next execution order
+stake-upload/math-sdk/games/violent_night/game_optimization.py now declares:
+- Base: 0.001 RTP contribution for wincap, 0.933 for freegame, 0.031 for basegame, 0 for zero.
+- Regular Bonus Buy: 0.965 freegame target.
+- Super Free Spins: 0.965 freegame target.
 
-1. Audit simulator-to-SDK parity for entry-board payouts, per-connection multiplier progression, cross-spin carry, retrigger reset/carry and cumulative cap accounting.
-2. Inspect the pinned Math SDK weighted-book optimizer, quotas and integer LUT constraints against the sampled outcome distributions.
-3. Determine whether each paid mode can meet 96.5% through valid weighting without changing approved mechanics.
-4. If necessary, calibrate provisional paytable, reels and symbol weights, then rerun larger seeded diagnostics.
-5. Complete SDK parity and Web SDK event playback using pinned source revisions.
-6. Resolve the Chaser player-stop contract with provider/RGS.
-7. Generate and verify books/LUTs only after the parity/calibration gate is satisfied.
-8. Run authorized RGS staging, reconnect/recovery and Studio validation.
+The pinned SDK's verify_optimization_input accepts these configurations in CI. This is structural validation only; the optimizer has not been executed and no final books/LUTs have been generated.
+
+## Critical release gates
+
+1. Complete deterministic Python-to-SDK parity for entry boards, payout ordering, multiplier progression, retrigger lifecycle and cumulative cap behavior.
+2. Run the pinned SDK optimizer in a controlled non-publishing validation after parity is proven; verify integer LUT weights, target RTP and distribution quotas for every mode.
+3. Generate books/LUT/index only after parity and optimization succeed; compare every LUT payout multiplier to its book row.
+4. Build the complete pinned Web SDK app and replay all generated event sequences.
+5. Resolve Bonus Chaser's player-controlled stop with the provider/RGS or keep it out of V1.
+6. Confirm provider/Studio bet-mode key; test wallet settlement, interrupted-round recovery and reconnect in authorized staging.
+7. Complete Studio validation and owner sign-off.
+
+Do not merge to main or claim production readiness, RTP certification or Studio acceptance without reproducible evidence.
