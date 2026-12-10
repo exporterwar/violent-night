@@ -378,5 +378,16 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(mode.get_force_keys(), ["scatter", "wild"])
 
 
+    def test_sdk_paytable_uses_rgs_tenth_unit_payout_increments(self):
+        for (cluster_size, symbol), payout in self.state.config.paytable.items():
+            payout_hundredths = payout * 100
+            self.assertAlmostEqual(payout_hundredths, round(payout_hundredths), places=8)
+            self.assertEqual(
+                round(payout_hundredths) % 10,
+                0,
+                msg=f"{symbol} cluster {cluster_size} must pay in 0.10x units",
+            )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
