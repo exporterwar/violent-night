@@ -276,3 +276,10 @@ CI run #222 on commit `46493be0a199fcecca81e83ab66ec8f9ba725bd9` completed succe
 - The Python replay consumes the SDK-emitted boards and refill events. It validates evaluation, settlement and lifecycle parity for those outcomes; it does not independently prove RNG stream equivalence or the distribution of SDK-generated outcomes.
 - Expand the deterministic seed corpus, explicitly ensure a Natural Bonus Base round is covered, and retain per-seed traces before changing `SDK_RULES_PARITY_VERIFIED`.
 - Production books/LUTs/index and Studio upload remain blocked.
+
+
+### Natural Bonus generated-round coverage — CI run #223
+
+The deterministic Base corpus now stops only after a genuine naturally generated Base round enters Natural Bonus; each attempted Base outcome is replayed against Python. The two paid feature modes are also exercised through SDK-native `run_spin`. Pinned SDK Runtime Compatibility run #223 for commit `4fb2430bfaf4418d7f332f0962f3049fbc0cc199` passed: **49 tests passed** (including the Natural Bonus search/replay, Bonus Buy and Super Free Spins replay checks).
+
+This is stronger lifecycle smoke coverage, but it is still not RNG distribution parity, a full 10M-round comparison, or a release/certification gate. Keep `SDK_RULES_PARITY_VERIFIED=False` until broader corpus coverage and independent outcome-distribution verification are complete.
