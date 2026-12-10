@@ -19,6 +19,15 @@ npm run build
 
 The Client Build workflow validates compilation only. The workflow intentionally does not configure npm caching because this directory does not yet contain a committed package-lock.json. A successful build must not be interpreted as gameplay integration or RGS readiness.
 
+## Pinned Web SDK compatibility patch
+
+`scripts/apply-web-sdk-patches.mjs` patches the pinned Cluster app to:
+- Start the `super_free_spins` mode's visible global multiplier at 2×.
+- Correct the existing `freeSpinRetrigger` handler's event type.
+- Preserve the current global multiplier during retriggers. Regular modes receive their reset-to-1 event from the Math SDK; Super Free Spins deliberately does not.
+
+The compatibility workflow checks the patch against the pinned Web SDK source and builds its Cluster workspace. This is not yet the production VIOLENT NIGHT client; game-specific symbols, art, provider identity, bet-mode mapping, RGS connection and full event replay remain separate work.
+
 ## Integration blockers
 
 1. Pin and integrate the approved Stake Web SDK revision.
