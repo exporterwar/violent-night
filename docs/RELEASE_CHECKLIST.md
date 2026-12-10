@@ -7,7 +7,7 @@ This is a gate checklist, not evidence that any item has passed.
 - [x] Symbol inventory, cluster minimum, adjacency and Wild substitution rules recorded.
 - [x] Cascade/refill/evaluation order recorded.
 - [x] Natural Bonus, Regular Bonus Buy, Super Free Spins and retrigger rules recorded.
-- [x] Bonus Chaser rules recorded as a separate player-controlled feature.
+- [x] Bonus Chaser explicitly deferred to V2 and excluded from V1.
 - [ ] Complete paytable approved and calibrated.
 - [ ] Symbol weights and reel distributions calibrated.
 - [x] Regular Bonus Buy award/cost (50× → 10 FS) recorded.

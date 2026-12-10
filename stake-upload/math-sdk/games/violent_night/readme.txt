@@ -12,14 +12,12 @@ continue until no winning cluster remains.
 A Base Game spin awards 10 Free Spins after the complete cascade chain if
 four or more unique Scatters have appeared on its initial board and cascades.
 Regular Bonus Buy costs 50x and awards 10 Free Spins. Super Free Spins costs
-100x and awards 10 Free Spins. Free Spins retrigger on exactly 3 or exactly
-4 unique Scatters in one Free Spin and its cascades, awarding 5 additional
-Free Spins, up to three retriggers per Bonus round.
+100x and awards 10 Free Spins. Free Spins retrigger on 3 or more unique Scatters in one Free Spin and its cascades, awarding 5 additional
+Free Spins, up to three retriggers per Bonus round. All bonus modes preserve their current multiplier and connection progression across retriggers.
 
-Bonus Chaser costs 4x and is a player-controlled feature with a 10,000x
-feature payout cap. It is not a symbol. It is excluded from the SDK paid-mode
-configuration until a supported player-stop contract is verified for the
-precomputed outcome/RGS architecture.
+Bonus Chaser is deferred to V2 and is not part of V1 paid modes, math,
+frontend, books, LUTs or publishing. Its previously explored 4x purchase and
+player-controlled stop are not V1 rules.
 
 The 96.5% RTP is a target only. Paytable, reels and symbol weights are
 provisional and not calibrated. Do not publish until SDK parity, mode

@@ -21,13 +21,13 @@ Official source: https://stake-engine.com/docs/math/math-file-format
 | Base | 1× | Natural Bonus eligibility checked after the full spin cascade; 4+ unique Scatters awards 10 FS |
 | Bonus Buy | 50× | Direct 10 FS; starts at 1×; first connection pays 1×, second pays 2×, then doubles to 512× |
 | Super Free Spins | 100× | Direct 10 FS; starts at 2×; first connection pays 2×, then doubles to 512× |
-| Bonus Chaser | 4× | First connection activation-only; second pays 2×; player-controlled stop; not declared in SDK config until a supported static-book/RGS representation is verified |
 
-Free Spins retrigger on exactly 3 or exactly 4 unique Scatters across the spin's initial board and cascades; award +5 FS, maximum three retriggers per Bonus round. Natural and Regular Bonus Buy multiplier resets to 1× on retrigger; Super Free Spins multiplier carries forward.
+
+Free Spins retrigger on 3 or more unique Scatters across the spin's initial board and cascades; award +5 FS, maximum three retriggers per Bonus round. Natural, Regular Bonus Buy and Super Free Spins multiplier/connection progression all carry forward through retriggers; no reset occurs.
 
 ## Implementation status
 
-The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #138 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 35 adapter/optimization configuration/cross-parity tests and required SDK assets.
+The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #194 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 41 adapter/optimization configuration/cross-parity tests and required SDK assets. Math Engine Tests #164 passed 88 tests; Math Simulation Validation #136 passed all three mode diagnostic jobs.
 
 BR0/FR0 are deterministic randomized candidate strips preserving per-reel symbol counts, limiting circular same-symbol runs to three and spacing Scatter stops by at least seven positions. These strips and the paytable remain provisional.
 
@@ -40,11 +40,11 @@ game_optimization.py now declares per-mode target conditions and passes the pinn
 
 The pipeline is prepared but not executed. SDK_RULES_PARITY_VERIFIED remains False. No books, LUTs or index.json were generated.
 
-Expanded raw diagnostics (Actions #130) are complete: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Their unweighted Monte Carlo RTP is materially above 96.5%; sampled low outcomes exist below each target threshold. This is not final RTP. The optimizer must prove valid integer LUT weights, target RTP and distribution quotas before publishing.
+Math Simulation Validation #136 completed after Q15/Q23 updates: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Diagnostic artifacts were generated; their raw metrics have not yet been reviewed. Unweighted Monte Carlo is not final RTP. The optimizer must prove valid integer LUT weights, exact weighted target RTP and distribution quotas before publishing.
 
-## Chaser compatibility blocker
+## Bonus Chaser — V2 deferred
 
-The approved Chaser remains active until a player disables it, including through no-win boards. Its outcome length and payout can therefore depend on player action. The Stake Engine publication model selects a precomputed finite book outcome. Until the pinned SDK/RGS documentation demonstrates a supported player choice/continuation contract, do not claim Chaser is representable as an ordinary fixed precomputed mode. Do not invent an API or settle Chaser client-side.
+Bonus Chaser is not part of V1. Its player-controlled continuation/stop does not fit the current single, precomputed, stateless RGS round contract without a separately approved V2 design. Do not include a Chaser purchase, paid mode, payout or UI control in V1. Do not invent an API or settle Chaser client-side.
 
 ## Release gates
 
@@ -53,7 +53,7 @@ The approved Chaser remains active until a player disables it, including through
 3. Generate per-mode books and LUTs only after parity and optimizer validation; run official format checks and exact payout/hash comparison.
 4. Build the complete Web SDK app and replay all generated event sequences; test reconnect and Super Free Spins multiplier display.
 5. Confirm provider/Studio bet-mode key and run authorized RGS wallet settlement, interrupted-round recovery and reconnect tests.
-6. Resolve Bonus Chaser stop compatibility or keep it out of V1.
+6. Keep Bonus Chaser deferred to V2; exclude it from all V1 code, modes, books and frontend.
 7. Complete Studio review/upload.
 
 No production-ready, RTP-certified, RGS-tested or Studio-uploaded claim is valid until evidence for each gate is recorded.

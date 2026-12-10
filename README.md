@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status: NOT PUBLISHABLE.** Owner-approved gameplay rules are consolidated in docs/OWNER_APPROVED_RULESET.md. The Python math suite passes 86 tests. The canonical Stake Math SDK candidate passed pinned-runtime CI #187, including real Base, Bonus Buy and Super Free Spins rounds plus 39 SDK adapter/optimization-configuration/cross-parity tests, including max-win feature-entry protection, zero-fence Free Spin routing, multi-batch force-key persistence, RGS payout increment checks and 250 seeded-random-board cluster comparisons. Deterministic 10,000-round Base and 2,500-round-per-feature diagnostics are complete. Fixed-board and seeded-random Python/SDK tests verify cluster positions, Wild assignment, all paytable tiers and bonus multiplier progression. The visual Svelte/Vite client now builds successfully in Client Build #8, but remains a demo, not a live SDK/RGS integration. The raw reel-simulation RTP is not the final weighted-book RTP; the 96.5% target has not yet been verified by integer LUT weights. The provisional paytable now follows the pinned SDK/RGS 0.10× payout increment. A non-publishing Rust optimizer diagnostic is running; weighted-LUT verification is pending; no production books/LUTs/index have been committed or uploaded, the full Web SDK app is not built, and RGS/Studio validation remains pending.
+> **Current status: NOT PUBLISHABLE.** Owner-approved gameplay rules are consolidated in docs/OWNER_APPROVED_RULESET.md. The Python math suite passes 88 tests (Math Engine Tests #164). The pinned Stake Math SDK runtime passed #194 with 41 adapter/config/parity tests. Math Simulation Validation #136 passed all three diagnostic jobs. Q15 and Q23 are implemented: all bonus retriggers preserve multiplier progression, and 3+ unique Scatters award +5 FS (maximum three retriggers). The visual Svelte/Vite client remains a demo, not a live SDK/RGS integration. Raw reel-simulation RTP is not final weighted-book RTP; the 96.5% target has not been verified by integer LUT weights. No production books/LUTs/index have been generated or uploaded. Full Web SDK/RGS staging and Studio validation remain pending.
 
 ## Approved gameplay parameters
 
@@ -16,10 +16,10 @@ A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 | Natural Bonus | 4+ unique Scatters across one Base spin and all cascades → 10 Free Spins |
 | Regular Bonus Buy | 50× base bet → 10 Free Spins |
 | Super Free Spins | 100× base bet → 10 Free Spins; starts at 2× |
-| Free Spins retrigger | Exactly 3 or 4 unique Scatters across a Free Spin and cascades → +5 FS; max 3 retriggers |
-| Natural / Regular Bonus Buy multiplier | First connection pays 1×; second pays 2×; then doubles to 512×; reset on retrigger |
+| Free Spins retrigger | 3+ unique Scatters across a Free Spin and cascades → +5 FS; max 3 retriggers |
+| Natural / Regular Bonus Buy multiplier | First connection pays 1×; second pays 2×; then doubles to 512×; carries through retriggers |
 | Super Free Spins multiplier | Starts at 2×; first connection pays 2×; doubles to 512×; carries across retriggers |
-| Bonus Chaser | 4× purchase; no symbol; first connection activation-only; second pays 2×; player-controlled stop; 10,000× Chaser payout cap |
+| Bonus Chaser | Deferred to V2; excluded from V1 paid modes, math and frontend |
 | Overall max win | 50,000× base bet |
 | Target RTP | 96.5%; target only, not certified |
 
@@ -38,7 +38,7 @@ These figures are not final game RTP. The pinned SDK optimization configuration 
 
 - Full Python-to-SDK and generated-book/event parity still needs deterministic verification.
 - run.py remains deliberately gated by SDK_RULES_PARITY_VERIFIED = False.
-- Bonus Chaser's player-controlled stop is not yet proven compatible with static precomputed books/RGS; it remains excluded from SDK paid modes.
+- Bonus Chaser is deferred to V2 and remains excluded from V1 SDK paid modes. Q28's canonical grid-index tie-break and full generated-book/event parity remain open.
 - Full Web SDK app/event playback, provider bet-mode key, RGS staging/reconnect and Studio acceptance remain pending.
 
 ## Repository map

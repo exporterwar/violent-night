@@ -13,11 +13,11 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 - Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins.
 - Regular Bonus Buy: 50× base bet → 10 Free Spins.
 - Super Free Spins Bonus Buy: 100× base bet → 10 Free Spins.
-- Free Spins retrigger: exactly 3 or exactly 4 unique Scatters across one Free Spin and its cascades → +5 spins, maximum 3 retriggers.
+- Free Spins retrigger: 3 or more unique Scatters across one Free Spin and its cascades → +5 spins, maximum 3 retriggers.
 - Scatter positions remain on the board through cascades and retrigger processing; the retrigger does not clear or tumble them.
-- Natural/Regular Bonus: first winning connection pays 1×; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
+- Natural/Regular Bonus: first winning connection pays 1×; second pays 2×; subsequent connections double to 512×; multiplier and connection progression carry through retriggers.
 - Super Free Spins: starts at 2×; first connection pays 2×; subsequent connections double to 512×; multiplier carries across retriggers.
-- Bonus Chaser: 4× purchase, no symbol, first winning connection activation-only; second pays 2×; player-controlled stop; 10,000× Chaser payout cap. Chaser remains excluded from SDK modes pending RGS stop-control proof.
+- Bonus Chaser: deferred to V2; excluded from V1 paid modes, math, frontend and publishing.
 - Overall max win: 50,000× base bet. RTP target: 96.5%, not certified.
 
 ## Implementation and validation
@@ -26,25 +26,25 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 |---|---|
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math tests | PASS: Actions #160, 86 tests |
+| Python math tests | PASS: Actions #164, 88 tests, including 3+ Scatter and multiplier-preserving retrigger regressions |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
-| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #187 |
-| SDK adapter and optimization-config tests | PASS: 39 tests in Actions #187, including fixed-board and 250 seeded-random-board Python/SDK cluster, Wild, full-paytable, zero-fence Free Spin routing, multi-batch force-key persistence, RGS payout increment and multiplier progression parity |
+| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #194, 41 adapter/config/parity tests |
+| SDK adapter and optimization-config tests | PASS: 41 tests in Actions #194, including 3+ Scatter retriggers and Natural/Regular/Super multiplier preservation, plus fixed-board and seeded-random-board cluster, Wild, paytable, routing and payout-increment checks |
 | Per-mode optimization configuration | Implemented and structurally validated in Actions #187; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
-| Raw diagnostic simulations | PASS: Actions #133; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; raw unweighted RTPs 2308.73%, 2438.59%, 2951.35% |
+| Raw diagnostic simulations | PASS: Actions #136; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; artifacts generated after Q15/Q23 updates; raw unweighted results require review and are not final RTP |
 | Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
 | Generated-book event parity | Pending |
-| Bonus Chaser player-stop/RGS compatibility | Blocked; excluded from SDK modes |
+| Bonus Chaser | Deferred to V2; excluded from all V1 implementation and publishing |
 | Full Web SDK app and event playback | Pending |
 | Provider/Studio bet-mode key and RGS staging | Pending |
 | Studio upload/acceptance | Not done |
 
 ## Raw diagnostic results — not final RTP
 
-The report's raw Monte Carlo RTP is unweighted and must not be confused with the final LUT-weighted RTP. The current provisional paytable was aligned to the pinned SDK/RGS 0.10× payout increment; it remains uncalibrated.
+The raw Monte Carlo RTP is unweighted and must not be confused with final LUT-weighted RTP. The #133 report predates the Q15/Q23 rule changes and is historical only. #136 regenerated all three mode diagnostics after the changes; review its artifacts before quoting updated raw metrics. The provisional paytable remains uncalibrated.
 
 | Mode | Raw observed RTP | 95% CI | Sample |
 |---|---:|---:|---:|

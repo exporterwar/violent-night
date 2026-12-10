@@ -7,7 +7,7 @@ Canonical SDK candidate: stake-upload/math-sdk/games/violent_night/
 Pinned Math SDK: 141b4e89065ac4400769709a919259a923430c4d
 Pinned Web SDK: 1843d60cedb94b390e641b563f32ad64353bec5e
 
-This is an audit record, not release approval. It does not change gameplay code or authorize book/LUT generation. Keep the existing SDK parity gate closed until the required validations pass.
+This audit has now driven the first gated integration step. Q15/Q23 code and tests are updated on the active branch; final book/LUT generation remains blocked until full parity and weighted-LUT verification pass.
 
 ## 1. Official architecture and RTP
 
@@ -65,7 +65,7 @@ Official references:
 | 12 | Maximum 3 retriggers, +5 FS each. | Current code enforces max 3. |
 | 13 | 50,000× base-bet cap, exact clipping and stop. | Supported as game logic; verify every book payout and ensure no later cascade/FS events occur after cap. |
 | 14 | Settle each connection in ascending base payout order; remove all winning positions simultaneously. | Game-specific. Current SDK adapter orders connections and SDK evaluation removes simultaneously; cap/tie edge cases need parity tests. |
-| 15 | Natural/Regular retriggers preserve current multiplier. | Latest answer supersedes older reset rule. Current Python reset_after_retrigger, SDK update_fs_retrigger_amt, README and owner ruleset still reset Natural/Regular to 1×. Must update all layers. |
+| 15 | Natural/Regular retriggers preserve current multiplier. | Implemented in Python math, SDK adapter and Web SDK retrigger-handler guidance. Multiplier and connection count remain unchanged through retrigger; Math tests #164 and SDK runtime #194 pass. Full event playback still pending. |
 | 16 | Multiplier caps at 512×. | Implemented in Python/SDK adapter; retain tests. |
 | 17 | Super FS starts at 2× and carries multiplier through retriggers. | Implemented in SDK adapter; event/frontend parity remains required. |
 | 18 | Wild substitutes six paying symbols, never Scatter. | Implemented in Python/SDK adapter; fixed-board and seeded-board parity tests exist. |
@@ -73,9 +73,9 @@ Official references:
 | 20 | Scatter identity persists across full cascade chain. | SDK tracks object identity and retains references; Python counts new Scatter refills. Generated-book lifecycle parity remains pending. |
 | 21 | 4+ unique Scatters over Base spin/cascades trigger 10 FS. | Implemented in SDK adapter; verify full-book events. |
 | 22 | Retrigger Scatters count across full FS cascade chain. | Implemented as cascade-wide unique-Scatter tracking; generated-book parity pending. |
-| 23 | 3+ unique Scatters, including 5–7, trigger +5 FS; max 3 retriggers. | Latest answer supersedes exactly-3-or-4. Python config/state, cascade, SDK adapter, game_config force map and docs still use exactly 3 or 4. Must update every path. |
+| 23 | 3+ unique Scatters, including 5–7, trigger +5 FS; max 3 retriggers. | Implemented in Python config/state/cascade, SDK adapter and force-trigger map; tests cover 3, 4, 5, 6, 7 and 49 unique Scatters, plus below-threshold and max-retrigger cases. Math tests #164 and SDK runtime #194 pass. |
 | 24 | No award after the third retrigger. | Current code blocks awards after 3; verify no fourth event is emitted. |
-| 25 | Multiplier continues from preserved value after retrigger. | Follows latest Q15; current Natural/Regular implementation resets, so not yet implemented. |
+| 25 | Multiplier continues from preserved value after retrigger. | Implemented with Q15 in Python and SDK adapter; multiplier and connection progression remain unchanged across all bonus-mode retriggers. |
 | 26 | Simultaneous connections settle lowest to highest base payout. | Implemented in principle; tie-break and cap allocation ordering require deterministic parity tests. |
 | 27 | Equal base-payout tie: Symbol ID ascending. | Current code uses symbol strings/IDs; verify exact identifier ordering in fixtures. |
 | 28 | Tie-break by smallest grid index, then lexicographical position list. | Not fully verified. Python positions use row/column; SDK positions use reel/row. Define one canonical grid-index formula and identical sorted position keys. |
@@ -117,9 +117,8 @@ Official references:
 
 ## 3. Repository discrepancies
 
-1. Q15: Python reset_after_retrigger(), SDK update_fs_retrigger_amt(), README and owner ruleset still reset Natural/Regular multiplier. Latest Q15 says preserve.
-2. Q23: Python BonusConfig, cascade logic, SDK check_fs_condition/update_fs_retrigger_amt, game_config force mapping and docs still accept exactly 3 or 4. Latest Q23 says 3+.
-3. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
+1. Q15/Q23: implemented in Python, canonical SDK adapter, force-trigger mapping, frontend retrigger guidance and both owner ruleset copies. Regression tests and latest CI pass; full generated-book/event parity is still pending.
+2. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
 4. Q5: run.py currently sets Base 10M, Bonus Buy 1M, Super FS 1M; owner decision is 10M each.
 5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
 6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
@@ -144,22 +143,22 @@ The documented optimizer supports per-mode RTP/hit-rate/average-win conditions, 
 ## 5. Validation snapshot
 
 Project status files report:
-- Python math tests: 86 passing.
-- Pinned SDK runtime compatibility: Actions #187; a later runtime run #192 is also recorded in project conversation context.
-- SDK adapter/optimization tests: 39 in the documented #187 run.
-- Diagnostic workflow: Base 10,000, Bonus Buy 2,500, Super FS 2,500; raw results are not final RTP.
+- Python Math Engine Tests: Actions #164, 88 tests, PASS (commit ff70a52679dace3c67d08a68a680bce8c5e2f12f).
+- Pinned SDK Runtime: Actions #194, 41 tests, PASS (commit 9ffbdf8c90f53bc88901b0846e1912c58997fa18).
+- Math Simulation Validation: Actions #136, Base/Bonus Buy/Super FS diagnostic jobs all PASS (commit ff70a52679dace3c67d08a68a680bce8c5e2f12f).
+- Diagnostic sample counts: Base 10,000, Bonus Buy 2,500, Super FS 2,500; post-Q15/Q23 raw artifacts exist but have not yet been reviewed and are not final RTP.
 - Weighted-LUT RTP verification: pending.
 - Generated-book/event parity: pending.
 - Full Web SDK app and RGS staging: pending.
 - Studio upload/acceptance: not done.
 
-Latest cap-allocation tests recorded in project context passed Math Engine Tests #162 and Math Simulation Validation #135. These do not close weighted-LUT or full event-parity gates.
+The first Q15/Q23 integration was committed, an intermediate missing-colon syntax error and stale SDK expectations were fixed, and the later Math, Simulation and SDK Runtime workflows passed. These checks do not close weighted-LUT or full event-parity gates.
 
 ## 6. Integration order
 
-1. Freeze official docs/SDK pin and reconcile owner rules with latest Q15/Q23.
-2. Update Python and SDK together; add deterministic tests for retrigger preservation, 3+ Scatter, cap and tie-break ordering.
-3. Prove full Python↔SDK lifecycle parity on fixed and seeded boards, including Free Spin chains and event metadata.
+1. Official docs/SDK pins are frozen; owner rules, Python/SDK logic and retrigger handler guidance are updated for Q15/Q23.
+2. Q15/Q23 regression tests pass in Python and SDK CI.
+3. Next: prove full Python↔SDK lifecycle parity on fixed and seeded boards, including Free Spin chains, tie-break ordering, cap and event metadata.
 4. Separate reel-symbol calibration from native LUT optimization. Approve starting paytable and symbol distribution first.
 5. Define numeric per-mode volatility constraints for Low/Medium/Very High while satisfying all SDK/Studio risk checks.
 6. Set all three simulation counts to 10M per mode after parity; run non-publishing diagnostics.
@@ -168,4 +167,4 @@ Latest cap-allocation tests recorded in project context passed Math Engine Tests
 9. Validate staging wallet settlement, mode costs, >2× bet confirmation, replay and reconnect.
 10. Only after every gate passes, generate final publish package, record immutable hashes/version metadata and request Studio review.
 
-No implementation change is authorized by this audit document alone.
+Implementation is proceeding in gated commits. Do not generate final books/LUTs or publish until full parity, optimizer feasibility and exact weighted-RTP verification pass.
