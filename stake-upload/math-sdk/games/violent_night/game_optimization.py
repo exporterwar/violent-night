@@ -15,12 +15,12 @@ from optimization_program.optimization_config import (
 
 
 def _validate_hit_rate_fences(mode_name: str, conditions: dict) -> None:
-    """Validate SDK hit-rate inputs as probabilities, not reciprocal odds.
+    """Validate SDK hit-rate inputs as reciprocal odds ("1 in X").
 
-    Stake's optimizer expects hit rates in [0, 1] and all criteria to sum to
-    one. Exactly one criterion may use "x" for the remaining probability.
-    For a fence specified by RTP and average win, derive its hit rate as
-    RTP / average_win.
+    The pinned Rust SDK adds 1 / hr to total probability. Exactly one
+    criterion may use "x"; the SDK assigns it the remaining probability,
+    encoded as hr = 1 / remaining_probability. A fence specified by RTP and
+    average win derives hr = average_win / (RTP * mode_cost).
     """
     remainder_count = 0
     known_probability = 0.0
@@ -32,17 +32,17 @@ def _validate_hit_rate_fences(mode_name: str, conditions: dict) -> None:
         if hit_rate is None:
             average_win = item.get("av_win")
             rtp = item.get("rtp")
-            if average_win is None or rtp is None or average_win <= 0:
+            if average_win is None or rtp is None or average_win <= 0 or rtp <= 0:
                 raise ValueError(
-                    f"{mode_name}/{criterion}: provide hr or both positive av_win and rtp"
+                    f"{mode_name}/{criterion}: provide hr or positive av_win and rtp"
                 )
-            hit_rate = float(rtp) / float(average_win)
-        if not isinstance(hit_rate, (int, float)) or not 0.0 <= hit_rate <= 1.0:
+            hit_rate = float(average_win) / (float(rtp) * float(self.game_config.bet_modes[0].get_cost()))
+        if not isinstance(hit_rate, (int, float)) or hit_rate <= 0:
             raise ValueError(
-                f"{mode_name}/{criterion}: hit rate must be a probability in [0, 1], "
+                f"{mode_name}/{criterion}: SDK hr must be positive reciprocal odds (1 in X), "
                 f"got {hit_rate!r}"
             )
-        known_probability += float(hit_rate)
+        known_probability += 1.0 / float(hit_rate)
 
     if remainder_count != 1:
         raise ValueError(
@@ -90,20 +90,20 @@ class OptimizationSetup:
                         av_win=game_config.wincap,
                         search_conditions=game_config.wincap,
                     ).return_dict(),
+                    # SDK hr is reciprocal odds (1 in X), not probability.
                     # The latest 10k Base diagnostic (seed 20261210) triggered
-                    # 209 Natural Bonuses: observed feature-entry frequency 2.09%.
-                    # This is a provisional frequency estimate, not a final target.
+                    # 209 Natural Bonuses: frequency 2.09%, or 1 in 47.8469.
                     "freegame": ConstructConditions(
                         rtp=0.814,
-                        hr=0.0209,
+                        hr=1.0 / 0.0209,
                         search_conditions={"symbol": "scatter"},
                     ).return_dict(),
                     # The same diagnostic hit 59.27%; hence 40.73% zero-return
-                    # rounds. Encode the probability, never its reciprocal odds.
+                    # rounds, encoded as reciprocal odds (1 in 2.4554).
                     "0": ConstructConditions(
                         rtp=0.0,
                         av_win=0.0,
-                        hr=0.4073,
+                        hr=1.0 / 0.4073,
                         search_conditions=0,
                     ).return_dict(),
                     # Exactly one "x" fence is permitted: it fills the remaining
