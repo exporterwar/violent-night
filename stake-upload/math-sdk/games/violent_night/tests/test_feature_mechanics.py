@@ -37,6 +37,21 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual([w["win"] for w in wins], [8.0, 0.0])
         self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
         self.assertEqual(self.state.bonus_multiplier, 4)
+        self.assertTrue(self.state._activation_only_cascade_required)
+
+    def test_single_activation_only_connection_still_requires_cascade(self):
+        self.state.betmode = "base"
+        self.state.reset_violent_night_feature_state()
+        wins = [{"symbol": "A", "win": 2.0, "positions": [{"reel": 0, "row": 0}],
+                 "meta": {"winWithoutMult": 2.0, "clusterMult": 1, "globalMult": 1}}]
+        self.state.settle_violent_night_connections(wins)
+        self.assertEqual(wins[0]["win"], 0.0)
+        self.assertTrue(self.state._activation_only_cascade_required)
+        self.state.win_data = {"totalWin": 0.0, "wins": wins}
+        self.state.wincap_triggered = False
+        self.assertTrue(self.state.should_continue_cascades())
+        self.state._activation_only_cascade_required = False
+        self.assertFalse(self.state.should_continue_cascades())
 
     def test_super_free_spins_first_connection_pays_two_x(self):
         self.state.betmode = "super_free_spins"

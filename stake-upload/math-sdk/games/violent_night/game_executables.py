@@ -17,6 +17,7 @@ class GameExecutables(GameCalculations):
         self._seen_scatter_ids = set()
         self._seen_scatter_objects = {}
         self._scatter_positions_seen = []
+        self._activation_only_cascade_required = False
 
     def reset_scatter_spin(self):
         """Start a new spin's unique-Scatter observation window."""
@@ -78,6 +79,8 @@ class GameExecutables(GameCalculations):
             )
             applied_multiplier = 1 if activation_only else self.bonus_multiplier
             win["meta"]["globalMult"] = applied_multiplier
+            if activation_only:
+                self._activation_only_cascade_required = True
             # Approved Natural/Regular Bonus rule: the first connection
             # activates progression but contributes no payout.
             win["win"] = 0.0 if activation_only else base_win * applied_multiplier

@@ -69,6 +69,9 @@ class GameCalculations(Executables):
         return clusters
 
     def get_clusters_update_wins(self):
+        # Reset per board evaluation; settlement sets this only when a
+        # zero-payout activation connection still requires a tumble.
+        self._activation_only_cascade_required = False
         clusters = self.get_clusters_with_ordered_single_use_wilds()
         return_data = {"totalWin": 0, "wins": []}
         in_freegame = self.gametype == self.config.freegame_type
