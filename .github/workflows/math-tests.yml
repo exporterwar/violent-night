@@ -10,6 +10,10 @@ on:
       - "math/**"
       - ".github/workflows/math-tests.yml"
 
+concurrency:
+  group: violent-night-math-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
