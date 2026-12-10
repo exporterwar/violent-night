@@ -28,15 +28,17 @@ class FeatureMechanicsTests(unittest.TestCase):
         ]
 
     def test_natural_and_regular_bonus_first_connection_pays_one_x(self):
-        self.state.betmode = "base"
-        self.state.reset_violent_night_feature_state()
-        wins = self.wins()
-        self.state.settle_violent_night_connections(wins)
-        # Input order is K then A; settlement sorts A first at 1x,
-        # then K pays at 2x. The caller's wins-list order is preserved.
-        self.assertEqual([w["win"] for w in wins], [8.0, 2.0])
-        self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
-        self.assertEqual(self.state.bonus_multiplier, 4)
+        for mode in ("base", "bonus_buy"):
+            with self.subTest(mode=mode):
+                self.state.betmode = mode
+                self.state.reset_violent_night_feature_state()
+                wins = self.wins()
+                self.state.settle_violent_night_connections(wins)
+                # Input order is K then A; settlement sorts A first at 1x,
+                # then K pays at 2x. The caller's wins-list order is preserved.
+                self.assertEqual([w["win"] for w in wins], [8.0, 2.0])
+                self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
+                self.assertEqual(self.state.bonus_multiplier, 4)
 
     def test_single_first_connection_pays_one_x_and_continues_cascade(self):
         self.state.betmode = "base"
