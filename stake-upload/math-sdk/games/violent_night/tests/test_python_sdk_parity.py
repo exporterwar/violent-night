@@ -246,8 +246,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                         step_wins,
                         key=lambda win: (
                             win.payout_x,
-                            win.symbol_id,
-                            tuple(sorted((p.row, p.column) for p in win.positions)),
+                            tuple(sorted(p.row * 7 + p.column for p in win.positions)),
                         ),
                     )
                     for win in ordered:
@@ -528,6 +527,33 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(state.tot_fs, 25)
         self.assertEqual(emit.call_count, 3)
 
+    def test_equal_payout_connections_use_row_major_positions_not_symbol_id(self):
+        state = GameState(GameConfig())
+        state.betmode = "bonus_buy"
+        state.reset_violent_night_feature_state()
+        # K is intentionally supplied first and has a lexically later symbol ID.
+        # Its row-major positions are earlier, so it must receive the first 1x.
+        wins = [
+            {
+                "symbol": "A",
+                "win": 0.20,
+                "positions": [{"reel": index, "row": 1} for index in range(5)],
+                "meta": {"winWithoutMult": 0.20, "clusterMult": 1},
+            },
+            {
+                "symbol": "K",
+                "win": 0.20,
+                "positions": [{"reel": index, "row": 0} for index in range(5)],
+                "meta": {"winWithoutMult": 0.20, "clusterMult": 1},
+            },
+        ]
+        with patch("game_executables.update_global_mult_event"):
+            state.settle_violent_night_connections(wins)
+        by_symbol = {win["symbol"]: win for win in wins}
+        self.assertEqual(by_symbol["K"]["meta"]["globalMult"], 1)
+        self.assertEqual(by_symbol["A"]["meta"]["globalMult"], 2)
+        self.assertEqual(state.bonus_multiplier, 4)
+
     def test_sdk_cluster_settlement_clips_last_connection_at_50000x_round_cap(self):
         state = GameState(GameConfig())
         state.betmode = "super_free_spins"
@@ -678,8 +704,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                     python_wins,
                     key=lambda win: (
                         win.payout_x,
-                        win.symbol_id,
-                        tuple(sorted((p.row, p.column) for p in win.positions)),
+                        tuple(sorted(p.row * 7 + p.column for p in win.positions)),
                     ),
                 )
                 expected = {}
