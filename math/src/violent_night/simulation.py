@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 
 from .bonus import detect_bonus_trigger, enter_bonus
-from .bonus_features import start_bonus_features
+from .bonus_features import BonusConnectionTracker, start_bonus_features
 from .bonus_round import settle_bonus_spin
 from .cascade import resolve_cascades
 from .paid_modes import (
@@ -117,6 +117,7 @@ def _run_feature_entry_board(
         board,
         rules=rules,
         draw_symbols_for_column=sampler.refill_symbols_for_column,
+        payout_cap_x=rules.max_win_x,
     )
     if result.unique_scatter_count < 4:
         raise RuntimeError("forced Bonus Buy entry board failed the 4-Scatter trigger")
@@ -130,16 +131,22 @@ def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
     cascades_played = 0
     while state.active:
         sampler, board = _new_spin(rng, "FR0", rules)
+        tracker = BonusConnectionTracker(
+            feature,
+            payout_cap_x=max(0.0, rules.max_win_x - total_win),
+        )
         result = resolve_cascades(
             board,
             rules=rules,
             free_spin=True,
             draw_symbols_for_column=sampler.refill_symbols_for_column,
+            settle_wins=tracker.settle_step,
         )
         settled = settle_bonus_spin(
             state, feature, result, wager_x,
             previous_round_win_x=total_win,
             paid_mode=mode, rules=rules,
+            pre_settled=(tracker.total_adjusted_payout_x, tracker.feature),
         )
         total_win += settled.settlement.awarded_win_x
         cascades_played += len(result.steps)
@@ -163,6 +170,7 @@ def _run_super_spin(entry, mode, wager_x, rng, rules):
             board,
             rules=rules,
             draw_symbols_for_column=sampler.refill_symbols_for_column,
+            payout_cap_x=max(0.0, rules.max_win_x - cumulative_win) / multiplier,
         )
         won_connection = bool(result.steps)
         settled = settle_win(
@@ -276,6 +284,7 @@ def simulate_paid_mode(
                 board,
                 rules=rules,
                 draw_symbols_for_column=sampler.refill_symbols_for_column,
+                payout_cap_x=rules.max_win_x,
             )
             settled = settle_win(paid_mode, result.total_payout_x, wager, rules=rules)
             round_win = settled.awarded_win_x
