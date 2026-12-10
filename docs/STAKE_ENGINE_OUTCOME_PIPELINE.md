@@ -27,11 +27,11 @@ Free Spins retrigger on 3 or more unique Scatters across the spin's initial boar
 
 ## Implementation status
 
-The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #194 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 41 adapter/optimization configuration/cross-parity tests and required SDK assets. Math Engine Tests #164 passed 88 tests; Math Simulation Validation #136 passed all three mode diagnostic jobs.
+The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #196 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 42 adapter/optimization configuration/cross-parity tests and required SDK assets. Math Engine Tests #166 passed 89 tests; Math Simulation Validation #139 passed all three mode diagnostic jobs.
 
 BR0/FR0 are deterministic randomized candidate strips preserving per-reel symbol counts, limiting circular same-symbol runs to three and spacing Scatter stops by at least seven positions. These strips and the paytable remain provisional.
 
-game_optimization.py now declares per-mode target conditions and passes the pinned SDK verify_optimization_input validation. run.py now contains the complete gated pipeline:
+game_optimization.py now declares per-mode target conditions and passes the pinned SDK verify_optimization_input validation. run.py now configures 10,000,000 paid rounds independently for Base, Regular Bonus Buy and Super Free Spins, and contains the complete gated pipeline. SDK_RULES_PARITY_VERIFIED remains False, so no 10M run or book generation has started:
 1. Initialize GameConfig and OptimizationSetup.
 2. Generate per-mode outcome books with create_books.
 3. Generate initial configs.
@@ -40,7 +40,7 @@ game_optimization.py now declares per-mode target conditions and passes the pinn
 
 The pipeline is prepared but not executed. SDK_RULES_PARITY_VERIFIED remains False. No books, LUTs or index.json were generated.
 
-Math Simulation Validation #136 completed after Q15/Q23 updates: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Diagnostic artifacts were generated; their raw metrics have not yet been reviewed. Unweighted Monte Carlo is not final RTP. The optimizer must prove valid integer LUT weights, exact weighted target RTP and distribution quotas before publishing.
+Math Simulation Validation #139 completed after Q15/Q23 updates: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Raw observed RTPs were Base 5,081.112%, Regular Bonus Buy 5,410.101% and Super Free Spins 2,982.004%; raw mean/median ratios were 101.62, 1.30 and 1.22. These are unweighted diagnostics, not final RTP or final volatility. The optimizer must prove valid integer LUT weights, exact weighted target RTP, approved mode volatility and distribution quotas before publishing.
 
 ## Bonus Chaser — V2 deferred
 

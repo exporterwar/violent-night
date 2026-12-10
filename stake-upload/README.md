@@ -1,45 +1,39 @@
 # Stake Engine upload workspace
 
-**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate is stake-upload/math-sdk/games/violent_night/. Latest verified evidence: Python Math Engine Tests #164 passed 88 tests; Math Simulation Validation #136 passed Base, Bonus Buy and Super Free Spins diagnostic jobs; pinned SDK Runtime #194 passed with 41 adapter/config/parity tests. Q15 and Q23 are implemented and regression-tested: all bonus retriggers preserve multiplier progression, and 3+ unique Scatters award +5 Free Spins, up to three retriggers.
+**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate is stake-upload/math-sdk/games/violent_night/. Latest verified evidence: Python Math Engine Tests #166 passed 89 tests; Math Simulation Validation #139 passed all three diagnostic jobs; pinned SDK Runtime #196 passed with 42 adapter/config/parity tests. Q15/Q23 are implemented: all bonus retriggers preserve multiplier progression, and 3+ unique Scatters award +5 Free Spins, up to three retriggers.
 
-The exact 96.5% theoretical RTP has not been verified from final weighted LUTs. Raw simulation diagnostics are not final RTP. No production books, LUTs or index.json have been generated or uploaded. Full Web SDK/RGS staging and Studio validation remain pending.
+The gated run.py configuration now assigns 10 million paid rounds to each of Base, Regular Bonus Buy and Super Free Spins. SDK_RULES_PARITY_VERIFIED remains False, so the 10M simulations and book generation have not started.
 
-## Workspace layout
+## RTP
 
-- math-sdk/games/violent_night/ — canonical Stake Math SDK candidate.
-- spec/OWNER_APPROVED_RULESET.md — current owner-approved V1 rules.
-- web-sdk/ — pinned Web SDK event contract and targeted retrigger-handler guidance; not a complete app.
-- VALIDATION_STATUS.md — exact CI evidence and outstanding release gates.
+Exact theoretical mode RTP is the weighted mean payout from the final integer LUT divided by mode cost:
 
-## Optimization and RTP
+    RTP(mode) = (sum(weight_i * payout_i_in_base_bet_units) / sum(weight_i)) / mode_cost
 
-Stake Engine's exact theoretical mode RTP is the weighted mean payout from the final mode LUT divided by that mode's cost multiplier. For each outcome i, use its integer LUT weight w_i and payout multiplier p_i expressed in base-bet units:
+The RGS debit is base bet × mode cost. At 96.5% target, expected weighted payout is 0.965× for Base, 48.25× for a 50× Bonus Buy and 96.5× for a 100× Super Free Spins purchase. Do not multiply payout by mode cost again.
 
-    RTP(mode) = (sum(w_i * p_i) / sum(w_i)) / mode_cost
+## Latest raw diagnostics — not final RTP
 
-The RGS debit is base bet × mode cost. At 96.5% target, the expected weighted payout is 0.965× for Base, 48.25× for a 50× Bonus Buy, and 96.5× for a 100× Super Free Spins purchase. Do not multiply the payout by mode cost again.
+Math Simulation Validation #139 used Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500:
+- Base: 5,081.112% raw RTP; average payout 50.81112× base bet; median 0.5×; raw mean/median 101.62.
+- Regular Bonus Buy: 5,410.101% raw RTP; average payout 2,705.05028× base bet; median 2,088×; raw mean/median 1.30.
+- Super Free Spins: 2,982.004% raw RTP; average payout 2,982.00428× base bet; median 2,440.95×; raw mean/median 1.22.
 
-- game_optimization.py declares target conditions for Base, Regular Bonus Buy and Super Free Spins.
-- The pinned SDK verify_optimization_input validation passes.
-- The optimizer has not produced an accepted weighted LUT; 96.5% remains unverified.
-- run.py contains the gated create-books → optimize → regenerate-configs → RGS-verification pipeline.
-- SDK_RULES_PARITY_VERIFIED remains False. Do not bypass this gate.
+These are unweighted diagnostic samples, not final RTP or final volatility. The optimizer must reshape outcome weights and pass the pinned verifier.
 
 ## Publishing contract
 
-The Math SDK must generate library/publish_files/index.json, one LUT CSV per published mode, and corresponding JSONL/Zstandard-compressed JSONL book files. Do not hand-author or fabricate generated outcomes. LUT payouts must match each book's payoutMultiplier exactly.
-
-The frontend upload must be a complete production build with index.html at the root and relative assets. The current client demo is not an RGS frontend.
+The Math SDK generates index.json, per-mode LUT CSVs and JSONL/Zstandard-compressed book files. Do not hand-author outcomes. LUT payouts must match each book's payoutMultiplier exactly.
 
 ## Remaining blockers
 
 - Complete generated-book/event parity and Q28 canonical grid-index tie-break.
-- Set the approved 10M paid-round target for all three modes; current run.py has 10M Base but 1M per Bonus Buy mode.
-- Separate reel-symbol calibration from the native SDK LUT outcome-weight optimizer; reconcile RAVEN strip count 22 versus owner ruleset count 20.
-- Define numeric Low/Medium/Very High volatility constraints per mode and satisfy all pinned SDK/Studio risk checks.
-- Full Web SDK app build, typed event playback, RGS /bet/event recovery, wallet settlement and reconnect tests.
-- Confirm provider/Studio bet-mode key and mode costs.
-- Bonus Chaser is deferred to V2 and excluded from V1 paid modes, math, frontend and publishing.
-- No final weighted RTP, books/LUTs/index, RGS staging or Studio acceptance.
+- Reconcile RAVEN strip count 22 versus owner ruleset count 20 before symbol calibration.
+- Separate reel-symbol calibration from the native SDK LUT outcome-weight optimizer.
+- Define numeric Low/Medium/Very High volatility constraints per mode and pass all SDK/Studio risk checks.
+- Full Web SDK/RGS frontend, /bet/event recovery, wallet settlement and reconnect tests.
+- Implement 95% overall / 100% critical test coverage and reproducibility manifest.
+- Bonus Chaser is deferred to V2 and excluded from V1.
+- No final weighted RTP, books/LUT/index, RGS staging or Studio acceptance.
 
 Pinned dependencies: Math SDK 141b4e89065ac4400769709a919259a923430c4d; Web SDK 1843d60cedb94b390e641b563f32ad64353bec5e.

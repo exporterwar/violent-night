@@ -26,15 +26,15 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 |---|---|
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math tests | PASS: Actions #164, 88 tests, including 3+ Scatter and multiplier-preserving retrigger regressions |
+| Python math tests | PASS: Actions #166, 89 tests, including 3+ Scatter, Natural/Regular multiplier preservation and 10M-per-mode configuration regression |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
-| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #194, 41 adapter/config/parity tests |
-| SDK adapter and optimization-config tests | PASS: 41 tests in Actions #194, including 3+ Scatter retriggers and Natural/Regular/Super multiplier preservation, plus fixed-board and seeded-random-board cluster, Wild, paytable, routing and payout-increment checks |
-| Per-mode optimization configuration | Implemented and structurally validated in Actions #187; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
-| Raw diagnostic simulations | PASS: Actions #136; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; artifacts generated after Q15/Q23 updates; raw unweighted results require review and are not final RTP |
+| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #196, 42 adapter/config/parity tests |
+| SDK adapter and optimization-config tests | PASS: 42 tests in Actions #196, including 3+ Scatter retriggers, all-mode multiplier preservation and 10M-per-mode config, plus fixed-board and seeded-random-board cluster, Wild, paytable, routing and payout-increment checks |
+| Per-mode optimization configuration | Structurally validated in Actions #196; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
+| Raw diagnostic simulations | PASS: Actions #139; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; post-Q15/Q23 raw results reviewed below; unweighted and not final RTP |
 | Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
 | Generated-book event parity | Pending |
 | Bonus Chaser | Deferred to V2; excluded from all V1 implementation and publishing |
@@ -44,19 +44,21 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 ## Raw diagnostic results — not final RTP
 
-The raw Monte Carlo RTP is unweighted and must not be confused with final LUT-weighted RTP. The #133 report predates the Q15/Q23 rule changes and is historical only. #136 regenerated all three mode diagnostics after the changes; review its artifacts before quoting updated raw metrics. The provisional paytable remains uncalibrated.
+The raw Monte Carlo RTP is unweighted and must not be confused with final LUT-weighted RTP. #139 reflects the Q15/Q23 rules and is diagnostic only. The provisional paytable remains uncalibrated; no weighted LUT has been accepted.
 
 | Mode | Raw observed RTP | 95% CI | Sample |
 |---|---:|---:|---:|
-| Base | 2,308.73% | 1,855.42%–2,762.05% | 10,000 |
-| Regular Bonus Buy | 2,438.59% | 2,337.18%–2,539.99% | 2,500 |
-| Super Free Spins | 2,951.35% | 2,851.65%–3,051.05% | 2,500 |
+| Base | 5,081.112% | 4,131.054%–6,031.170% | 10,000 |
+| Regular Bonus Buy | 5,410.101% | 5,216.477%–5,603.724% | 2,500 |
+| Super Free Spins | 2,982.004% | 2,883.418%–3,080.590% | 2,500 |
 
-The outcome distributions contain sampled payouts below each mode's 96.5% target return threshold: Base 68.58%, Regular Bonus Buy 9.76%, Super Free Spins 7.84%. This makes weighted-book feasibility worth testing, but does not prove valid integer LUT weights can meet the target and quotas.
+The outcome distributions contain sampled payouts at or below each mode's 96.5% target return threshold: Base 68.57%, Regular Bonus Buy 6.60%, Super Free Spins 7.92%. Raw sample mean/median ratios are Base 101.62, Regular Bonus Buy 1.30 and Super Free Spins 1.22. This does not prove that valid integer LUT weights can meet RTP, volatility and distribution quotas.
 
-The old block-ordered strip pilot was pathological (very long same-symbol runs and repeated cap hits). The randomized candidate strips reduced average Base cascades to 1.0745 per paid round and produced zero 50,000× cap hits in the expanded raw diagnostic sample.
+The old block-ordered strip pilot was pathological (very long same-symbol runs and repeated cap hits). Current randomized candidate strips produced average cascades of 1.0777 Base, 13.1568 Regular Bonus Buy and 13.1412 Super Free Spins per paid round, with zero 50,000× cap hits in #139.
 
 ## Optimization configuration
+
+run.py now configures 10,000,000 paid rounds independently for Base, Regular Bonus Buy and Super Free Spins. The SDK_RULES_PARITY_VERIFIED gate remains False, so these 10M runs have not been started.
 
 stake-upload/math-sdk/games/violent_night/game_optimization.py now declares:
 - Base: 0.001 RTP contribution for wincap, 0.814 for freegame, 0.150 for basegame, 0 for zero. The basegame share now exceeds the minimum-payout feasibility bound.

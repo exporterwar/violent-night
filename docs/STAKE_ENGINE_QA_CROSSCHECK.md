@@ -55,7 +55,7 @@ Official references:
 | 2 | Bonus Buy price is the full wager; costs 50× and 100×. | Supported. RGS debit = base bet × mode cost. RTP denominator is mode cost; do not multiply payout by cost again. |
 | 3 | Count full lifecycle payout, including cascades, FS and retriggers once. | Supported by complete precomputed round payout; verify each book total includes every component exactly once. |
 | 4 | RTP tolerance ±0.1 percentage point. | Project-specific stricter gate, not Stake's published tolerance. Check exact weighted LUT. |
-| 5 | 10M paid rounds per mode. | Project-specific. Current run.py has Base 10M but Bonus Buy and Super FS 1M each. Stake quick start suggests 100k+ outcomes per mode for diversity, not a mandatory 10M. |
+| 5 | 10M paid rounds per mode. | run.py now configures 10M for Base, Regular Bonus Buy and Super Free Spins. This is the owner-selected simulation target, not a Stake minimum. The 10M runs remain blocked until full parity is proven. |
 | 6 | Exact Q6 wording/answer was not recovered from the available project record. | Do not infer it; recover original answer before final sign-off if it affects implementation. |
 | 7 | Separate Base, Bonus Buy and Super FS simulations. | Supported by separate modes, books and LUTs. |
 | 8 | Seeded Python RNG for reproducible math validation and SDK simulation; do not assume same seed means same outputs. | Supported. Pinned Math SDK uses Python random.seed(sim + 1) for offline simulation. Production RGS weighted selection is separate. |
@@ -118,7 +118,8 @@ Official references:
 ## 3. Repository discrepancies
 
 1. Q15/Q23: implemented in Python, canonical SDK adapter, force-trigger mapping, frontend retrigger guidance and both owner ruleset copies. Regression tests and latest CI pass; full generated-book/event parity is still pending.
-2. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
+2. Q5: 10M paid rounds per mode are now configured in run.py, but not executed because the SDK parity gate remains closed.
+3. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
 4. Q5: run.py currently sets Base 10M, Bonus Buy 1M, Super FS 1M; owner decision is 10M each.
 5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
 6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
@@ -143,22 +144,23 @@ The documented optimizer supports per-mode RTP/hit-rate/average-win conditions, 
 ## 5. Validation snapshot
 
 Project status files report:
-- Python Math Engine Tests: Actions #164, 88 tests, PASS (commit ff70a52679dace3c67d08a68a680bce8c5e2f12f).
-- Pinned SDK Runtime: Actions #194, 41 tests, PASS (commit 9ffbdf8c90f53bc88901b0846e1912c58997fa18).
-- Math Simulation Validation: Actions #136, Base/Bonus Buy/Super FS diagnostic jobs all PASS (commit ff70a52679dace3c67d08a68a680bce8c5e2f12f).
-- Diagnostic sample counts: Base 10,000, Bonus Buy 2,500, Super FS 2,500; post-Q15/Q23 raw artifacts exist but have not yet been reviewed and are not final RTP.
+- Python Math Engine Tests: Actions #166, 89 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
+- Pinned SDK Runtime: Actions #196, 42 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
+- Math Simulation Validation: Actions #139, Base/Bonus Buy/Super FS diagnostic jobs all PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
+- Diagnostic samples: Base 10,000, Bonus Buy 2,500, Super FS 2,500. Raw RTP: 5,081.112%, 5,410.101%, 2,982.004%; raw mean/median ratios: 101.62, 1.30, 1.22. These are not final weighted RTP or final volatility.
 - Weighted-LUT RTP verification: pending.
 - Generated-book/event parity: pending.
 - Full Web SDK app and RGS staging: pending.
 - Studio upload/acceptance: not done.
 
-The first Q15/Q23 integration was committed, an intermediate missing-colon syntax error and stale SDK expectations were fixed, and the later Math, Simulation and SDK Runtime workflows passed. These checks do not close weighted-LUT or full event-parity gates.
+The Q15/Q23 integration and 10M-per-mode configuration are committed; an intermediate missing-colon syntax error and stale SDK expectations were fixed. Latest Math, Simulation and SDK Runtime workflows passed. These checks do not close weighted-LUT or full event-parity gates.
 
 ## 6. Integration order
 
 1. Official docs/SDK pins are frozen; owner rules, Python/SDK logic and retrigger handler guidance are updated for Q15/Q23.
-2. Q15/Q23 regression tests pass in Python and SDK CI.
-3. Next: prove full Python↔SDK lifecycle parity on fixed and seeded boards, including Free Spin chains, tie-break ordering, cap and event metadata.
+2. Q5 10M paid-round counts are configured for all three modes, but the parity gate prevents execution.
+3. Q15/Q23 regression tests pass in Python and SDK CI.
+4. Next: prove full Python↔SDK lifecycle parity on fixed and seeded boards, including Free Spin chains, tie-break ordering, cap and event metadata.
 4. Separate reel-symbol calibration from native LUT optimization. Approve starting paytable and symbol distribution first.
 5. Define numeric per-mode volatility constraints for Low/Medium/Very High while satisfying all SDK/Studio risk checks.
 6. Set all three simulation counts to 10M per mode after parity; run non-publishing diagnostics.

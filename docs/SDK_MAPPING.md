@@ -32,9 +32,10 @@ Official sources:
 
 ## Diagnostic and release status
 
-- Python math tests: 88 passed in Actions #164.
-- Pinned SDK runtime and 41 adapter/optimization config/cross-parity tests: passed in Actions #194, including 3+ Scatter retriggers and multiplier-preserving retriggers, plus seeded-board Python/SDK cluster comparisons, natural bonus reel routing, multi-batch force-key persistence and RGS 0.10× payout increments.
-- Math Simulation Validation #136 passed Base, Bonus Buy and Super Free Spins diagnostic jobs after Q15/Q23 changes; artifacts generated, raw values not yet reviewed.
+- Python math tests: 89 passed in Actions #166.
+- Pinned SDK runtime and 42 adapter/optimization config/cross-parity tests: passed in Actions #196, including 3+ Scatter retriggers, multiplier preservation and 10M-per-mode configuration, plus seeded-board Python/SDK cluster comparisons, natural bonus reel routing, multi-batch force-key persistence and RGS 0.10× payout increments.
+- Math Simulation Validation #139 passed Base, Bonus Buy and Super Free Spins diagnostic jobs; raw metrics are recorded in docs/PROJECT_STATUS.md and are not final weighted RTP.
+- run.py configures 10M paid rounds for all three modes; execution remains blocked by SDK_RULES_PARITY_VERIFIED=False.
 - Seeded raw diagnostics: Base 10,000 rounds; Bonus Buy and Super Free Spins 2,500 each in Actions #133. Raw observed RTPs remain unweighted diagnostics.
 - Raw Monte Carlo RTP is not final weighted-book RTP. The 96.5% target has not been proven by integer LUT weights.
 - No production books, LUTs or index.json have been committed or uploaded. The separate non-publishing optimizer diagnostic is pending; run.py remains gated by SDK_RULES_PARITY_VERIFIED = False.
