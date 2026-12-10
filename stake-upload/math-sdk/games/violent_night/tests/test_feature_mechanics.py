@@ -32,7 +32,9 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.reset_violent_night_feature_state()
         wins = self.wins()
         self.state.settle_violent_night_connections(wins)
-        self.assertEqual([w["win"] for w in wins], [8.0, 2.0])
+        # Input order is K then A; settlement sorts A first. A activates
+        # the feature for zero payout, then K pays at 2x.
+        self.assertEqual([w["win"] for w in wins], [8.0, 0.0])
         self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
         self.assertEqual(self.state.bonus_multiplier, 4)
 
