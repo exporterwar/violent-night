@@ -45,4 +45,4 @@ jobs:
 
       - name: Build pinned Cluster app with VIOLENT NIGHT event patch
         working-directory: .vendor/web-sdk
-        run: pnpm --filter cluster build
+        run: pnpm turbo run build --filter=cluster...
