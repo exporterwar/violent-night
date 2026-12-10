@@ -359,3 +359,16 @@ Extended the SDK-native paid-round replay audit to validate the complete award/c
 The first run (#233) correctly failed because its new assertion incorrectly required the FS total to remain constant even after a retrigger. The SDK-native corpus exposed this on multiple feature seeds, including Super Free Spins seed 89. The assertion was corrected to require a monotonic nondecreasing total and the final awarded total. This was a test expectation defect, not a production game-code change.
 
 Pinned SDK Runtime Compatibility run #234 for commit `e4e6637a182c02bb502f6f4237f7d5cc2d5abbac` passed: **54 tests passed**.
+
+
+### Expanded SDK-native seed corpus — CI run #235
+
+Expanded generated paid-round replay coverage while retaining deterministic seeds:
+- Base mode now replays sequential seeds from 1 through at most 500 and requires at least five naturally triggered Natural Bonus rounds; all attempted Base rounds are replayed against the Python reference.
+- Bonus Buy now replays 25 fixed SDK seeds (17 through 113, step 4).
+- Super Free Spins now replays 25 fixed SDK seeds (23 through 119, step 4).
+- The same full event, cluster payout, multiplier, scatter threshold, retrigger, FS award/consumption, and final-book payout assertions apply.
+
+Pinned SDK Runtime Compatibility run #235 for commit `66168b89d70789aacd01ce69f369b5847f18f190` passed: **54 tests passed** (1.721s test runtime).
+
+This is a broader deterministic replay corpus, not RNG stream parity, a statistical distribution test, or the required 10M paid-round production simulation.
