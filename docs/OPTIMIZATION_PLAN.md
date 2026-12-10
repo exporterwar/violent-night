@@ -25,7 +25,7 @@ At the pinned Math SDK revision:
 
 ## Current candidate target splits
 
-All shares below sum to the 96.5% mode target. These are provisional optimizer inputs only.
+All shares below sum to the 96.5% mode target. The 0.933 / 0.031 Base split is a provisional engineering allocation, not a statistically derived result or owner-approved mechanic. It must be validated against SDK-generated criterion-level books.
 
 | Mode | Criterion | RTP share |
 |---|---|---:|
@@ -82,7 +82,7 @@ The new tests assert this structure. Passing configuration tests do not prove th
 ## Non-negotiable safeguards
 
 - Never modify owner-approved multiplier or retrigger rules to make optimization easier.
-- Never copy the cluster sample's paytable, RTP split, hit rates, volatility bounds, quotas or search settings.
+- Never treat cluster-sample or template-derived paytable, RTP splits, hit rates, volatility bounds, quotas or search settings as validated VIOLENT NIGHT settings. Every retained placeholder must be justified against criterion-level diagnostics before optimizer execution.
 - Never treat Python Monte Carlo averages or target-threshold fractions as final published RTP.
 - Never open the production publishing gate merely because configuration tests or a diagnostic optimizer run complete.
 - Never claim a mode is calibrated until the weighted book/LUT, mode-cost denominator, max-win cap and official verification all agree.
