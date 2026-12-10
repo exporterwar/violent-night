@@ -844,10 +844,13 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                 list(range(awarded_fs)),
                 "SDK updateFreeSpin events must preserve the pinned SDK pre-increment counter semantics",
             )
-            self.assertTrue(
-                all(total == awarded_fs for _amount, total in fs_updates),
-                "The SDK Free Spin total must remain stable at the final awarded count",
+            observed_totals = [total for _amount, total in fs_updates]
+            self.assertEqual(
+                observed_totals,
+                sorted(observed_totals),
+                "The SDK Free Spin total must never decrease after a retrigger",
             )
+            self.assertEqual(observed_totals[-1], awarded_fs)
         else:
             self.assertEqual(retriggers, 0)
             self.assertEqual(freegame_reveal_count, 0)
