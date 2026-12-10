@@ -1,9 +1,11 @@
-"""Deterministic GA/local-search screening for six paying-symbol reel weights.
+"""Experimental, non-publishing reel-distribution sensitivity diagnostic.
 
-WILD=3 and SCATTER=2 remain fixed; paytable, cascades and bonus mechanics are
-never changed. Candidate reels exist only in memory. Results are diagnostics,
-not weighted-LUT RTP or certification.
+This is NOT Stake Engine RTP optimization. Stake's native optimizer reweights
+pre-generated outcome rows in the LUT. This experiment only measures how
+alternative reel compositions change the unweighted diagnostic distribution.
+WILD=3 and SCATTER=2 remain fixed; candidate reels exist only in memory.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -255,8 +257,8 @@ def run_search(
 
     ranked = sorted(best_by_tuple.values(), key=lambda item: item["score"])
     return {
-        "classification": "NON_PUBLISHING_SIX_SYMBOL_WEIGHT_SEARCH",
-        "algorithm": "broad genetic population search with multi-scale local integer-transfer refinement",
+        "classification": "NON_PUBLISHING_REEL_DISTRIBUTION_SENSITIVITY_EXPERIMENT",
+        "algorithm": "exploratory GA/local search over reel composition; not the Stake weighted-LUT optimizer",
         "seed": seed,
         "candidate_reel_seed": candidate_seed,
         "simulation_seeds": simulation_seeds,
@@ -277,16 +279,17 @@ def run_search(
         "local_refinement_candidate_count": len(local_refinement_candidates),
         "ranked_candidates": ranked,
         "note": (
-            "Screening search only. Candidate reel order is generated deterministically "
-            "in memory; promising candidates require independent larger-round validation "
-            "and eventual Stake SDK weighted-LUT optimization."
+            "Reel-sensitivity diagnostic only, not an RTP feasibility verdict. "
+            "Candidate reel order is generated deterministically in memory. "
+            "Official Stake RTP is calculated from weighted outcome rows after books "
+            "are generated and the pinned SDK optimizer adjusts LUT weights."
         ),
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run non-publishing six-paying-symbol weight search"
+        description="Run experimental reel-distribution sensitivity diagnostic; not Stake RTP optimization"
     )
     parser.add_argument("--population", type=int, default=16)
     parser.add_argument("--generations", type=int, default=3)
