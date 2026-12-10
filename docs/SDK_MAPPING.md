@@ -9,7 +9,7 @@ Checked: 2026-12-10. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; We
 | 7×7 board | GameConfig.num_reels=7, num_rows=[7]*7 | Configured; pinned SDK runtime smoke test passed |
 | Symbols | 6 pay + WILD + SCATTER; no Chaser symbol | Config and BR0/FR0 use approved internal codes; candidate strip counts match provisional symbol weights |
 | Cluster rules | SDK cluster calculation hooks | Python diagnostic uses 5+ orthogonal clusters; adapter uses pinned SDK cluster evaluation |
-| Single-use Wild | Each Wild belongs to at most one winning cluster per board evaluation | Python and SDK adapter logic implemented; adapter tests passed |
+| Single-use Wild | Each Wild belongs to at most one winning cluster per board evaluation | Python and SDK adapter logic implemented; fixed-board cluster, Wild, full-paytable and multiplier progression parity tests passed |
 | Cascade | Evaluate, simultaneous remove, gravity/refill, repeat without arbitrary limit | Python implemented; SDK runtime and adapter tests passed; generated-book parity pending |
 | Natural Bonus | 4+ unique Scatters across initial board and cascades; 10 FS after cascade completion | Cascade-wide identity tracking and post-cascade trigger implemented; adapter tests passed |
 | FS retrigger | Exactly 3 or 4 unique Scatters across full FS and cascades; +5, max 3 retriggers | Adapter logic and exact-count/reset tests implemented; Scatter positions preserved; generated-book/event parity pending |
@@ -17,7 +17,7 @@ Checked: 2026-12-10. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; We
 | Super Free Spins | Cost 100×, 10 FS, starts at 2×; first connection pays 2×; doubles to 512× and carries across retriggers | Mode configured; adapter logic/tests cover 2× first connection and carry-forward |
 | Bonus Chaser | Cost 4×; first connection activation-only; second pays 2×; player-controlled stop; 10,000× payout cap | Python diagnostic state model exists; excluded from SDK paid modes pending static-book/RGS stop contract |
 | Overall cap | 50,000× base bet | Python settlement and SDK adapter cap logic implemented; final discrete-book cap verification pending |
-| Optimization setup | Per-mode conditions and target RTP inputs validated by pinned SDK verify_optimization_input | Implemented; Actions #138 validates Base split 0.001/0.933/0.031/0 and Bonus Buy/Super Free Spins 0.965; optimizer execution not run |
+| Optimization setup | Per-mode conditions and target RTP inputs validated by pinned SDK verify_optimization_input | Implemented; Actions #150 validates Base split 0.001/0.933/0.031/0 and Bonus Buy/Super Free Spins 0.965; optimizer execution not run |
 | Event playback | Pinned Web SDK event types include freeSpinTrigger, freeSpinRetrigger, winInfo, tumbleBoard, updateFreeSpin, freeSpinEnd | Event names/source reviewed; standard updateGlobalMult used for connection progression; end-to-end generated-book playback pending |
 | RGS lifecycle | Authenticate, play, end-round, replay/reconnect and wallet settlement | No authorized staging test |
 
@@ -33,8 +33,8 @@ Official sources:
 ## Diagnostic and release status
 
 - Python math tests: 82 passed in Actions #146.
-- Pinned SDK runtime and 26 adapter/optimization config tests: passed in Actions #138.
-- Seeded raw diagnostics: Base 10,000 rounds; Bonus Buy and Super Free Spins 2,500 each in Actions #119.
+- Pinned SDK runtime and 31 adapter/optimization config/cross-parity tests: passed in Actions #150.
+- Seeded raw diagnostics: Base 10,000 rounds; Bonus Buy and Super Free Spins 2,500 each in Actions #120.
 - Raw Monte Carlo RTP is not final weighted-book RTP. The 96.5% target has not been proven by integer LUT weights.
 - No books, LUTs or index.json have been generated; run.py remains gated by SDK_RULES_PARITY_VERIFIED = False.
 
