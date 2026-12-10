@@ -87,8 +87,7 @@ class GameConfig(Config):
         }
 
         # Base, Regular Bonus Buy (50x) and Super Free Spins (100x).
-        # Player-controlled Chaser is excluded pending proof that the pinned
-        # static-book/RGS contract supports player stop decisions.
+        # Bonus Chaser is deferred to V2 and excluded from all V1 paid modes.
         self.bet_modes = [
             MultiBatchSafeBetMode(
                 name="base",

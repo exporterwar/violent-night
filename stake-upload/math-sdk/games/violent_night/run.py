@@ -9,6 +9,13 @@ from game_config import GameConfig
 
 SDK_RULES_PARITY_VERIFIED = False
 
+# Owner-approved Q5: each paid mode receives 10 million complete paid rounds.
+ROUND_COUNTS = {
+    "base": 10_000_000,
+    "bonus_buy": 10_000_000,
+    "super_free_spins": 10_000_000,
+}
+
 
 def main() -> None:
     config = GameConfig()
@@ -30,11 +37,7 @@ def main() -> None:
     OptimizationSetup(config)
     gamestate = GameState(config)
 
-    rounds = {
-        "base": 10_000_000,
-        "bonus_buy": 1_000_000,
-        "super_free_spins": 1_000_000,
-    }
+    rounds = ROUND_COUNTS
     target_modes = list(rounds)
     num_threads = 10
     rust_threads = 20

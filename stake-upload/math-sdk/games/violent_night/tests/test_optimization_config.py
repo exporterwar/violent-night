@@ -3,6 +3,7 @@ import unittest
 
 from game_config import GameConfig
 from game_optimization import OptimizationSetup
+from run import ROUND_COUNTS
 from pathlib import Path
 import sys
 
@@ -75,6 +76,16 @@ class OptimizationConfigTests(unittest.TestCase):
             self.assertEqual(list(conditions), ["freegame"])
             self.assertEqual(conditions["freegame"]["hr"], "x")
             self.assertAlmostEqual(conditions["freegame"]["rtp"], self.config.rtp)
+
+    def test_all_paid_modes_use_owner_approved_10m_round_count(self):
+        self.assertEqual(
+            ROUND_COUNTS,
+            {
+                "base": 10_000_000,
+                "bonus_buy": 10_000_000,
+                "super_free_spins": 10_000_000,
+            },
+        )
 
     def test_run_entry_point_remains_safely_gated(self):
         from pathlib import Path

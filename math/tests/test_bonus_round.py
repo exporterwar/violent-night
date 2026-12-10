@@ -52,6 +52,14 @@ class BonusRoundTests(unittest.TestCase):
         self.assertEqual(out.bonus.retriggers, 0)
         self.assertEqual(out.features.multiplier, 8)
 
+    def test_regular_bonus_buy_multiplier_carries_on_retrigger(self):
+        bonus = BonusState(True, "bonus_buy", 1, 10, 0)
+        feature = BonusFeatureState(16, 4, "bonus_buy")
+        out = settle_bonus_spin(bonus, feature, self.result((), scatters=5), 1)
+        self.assertEqual(out.features.multiplier, 16)
+        self.assertEqual(out.features.connection_count, 4)
+        self.assertEqual(out.bonus.spins_remaining, 5)
+
     def test_super_free_spins_multiplier_carries_on_retrigger(self):
         bonus = BonusState(True, "super_free_spins", 1, 10, 0)
         feature = BonusFeatureState(8, 3, "super_free_spins")
