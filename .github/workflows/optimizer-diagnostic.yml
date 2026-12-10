@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: violent-night-optimizer-diagnostic
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   optimizer-diagnostic:
