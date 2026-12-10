@@ -397,11 +397,33 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(state.count_unique_scatter_symbols(), 4)
 
         # Let the pinned SDK discover and mark the actual winning cells, then
-        # execute its real tumble_board implementation and event serialization.
+        # compare its win/tumble event payloads and execute its real tumble code.
         state.get_clusters_update_wins()
         self.assertEqual(len(state.win_data["wins"]), 1)
         self.assertEqual(state.win_data["wins"][0]["symbol"], "A")
+        state.emit_tumble_win_events()
         state.tumble_game_board()
+
+        win_event, tumble_update_event, tumble_event = state.book.events[-3:]
+        self.assertEqual(win_event["type"], "winInfo")
+        self.assertEqual(win_event["totalWin"], 20)
+        self.assertEqual(win_event["wins"][0]["symbol"], "A")
+        self.assertEqual(win_event["wins"][0]["win"], 20)
+        self.assertEqual(
+            win_event["wins"][0]["positions"],
+            [{"reel": reel, "row": 1} for reel in range(5)],
+        )
+        self.assertEqual(tumble_update_event["type"], "updateTumbleWin")
+        self.assertEqual(tumble_update_event["amount"], 20)
+        self.assertEqual(tumble_event["type"], "tumbleBoard")
+        self.assertEqual(
+            tumble_event["explodingSymbols"],
+            [{"reel": reel, "row": 1} for reel in range(5)],
+        )
+        self.assertEqual(
+            tumble_event["newSymbols"],
+            [[{"name": "Q"}] for _ in range(5)] + [[], []],
+        )
 
         sdk_grid_after = Grid([
             [
