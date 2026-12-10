@@ -40,6 +40,8 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         for reel, row in ((4, 3), (5, 3), (6, 3), (4, 2), (4, 4)):
             sdk_board[reel][row] = self.FakeSymbol("K")
 
+        state.board = sdk_board
+
         # Convert SDK reel-major [reel][row] layout to Python row-major grid.
         python_grid = Grid([
             [sdk_board[reel][row].name for reel in range(7)]
