@@ -552,6 +552,9 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             places=8,
         )
         self.assertAlmostEqual(state.win_manager.running_bet_win, 50_000.0, places=8)
+        state.emit_tumble_win_events()
+        self.assertTrue(state.wincap_triggered)
+        self.assertEqual(state.book.events[-1]["type"], "wincap")
 
     @staticmethod
     def _symbol_name(name):
