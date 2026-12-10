@@ -861,26 +861,30 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         config = GameConfig()
         # Search a bounded deterministic seed corpus until a genuine Base
         # outcome enters Natural Bonus; every attempted round is replayed.
-        natural_bonus_seen = False
+        natural_bonus_rounds = 0
         for seed in range(1, 501):
             with self.subTest(mode="base", seed=seed):
                 state = GameState(config)
                 state.betmode = "base"
                 state.criteria = "basegame"
                 state.run_spin(seed, seed)
-                if self._assert_sdk_book_matches_python(state, "base"):
-                    natural_bonus_seen = True
-                    break
-        self.assertTrue(
-            natural_bonus_seen,
-            "No naturally generated Base round entered Natural Bonus in the 500-seed corpus",
+                natural_bonus_rounds += self._assert_sdk_book_matches_python(
+                    state, "base"
+                )
+            if natural_bonus_rounds >= 5:
+                break
+        self.assertGreaterEqual(
+            natural_bonus_rounds,
+            5,
+            "Fewer than five naturally generated Base rounds entered Natural Bonus in the 500-seed corpus",
         )
 
         # These are genuine SDK run_spin outcomes, not synthetic boards or a
         # replacement simulator; paid feature modes use the SDK-native FS lifecycle.
+        # Expand the fixed seed corpus to cover more retrigger/cascade combinations.
         feature_seed_corpus = (
-            ("bonus_buy", (17, 31, 43, 59, 71)),
-            ("super_free_spins", (23, 37, 53, 67, 89)),
+            ("bonus_buy", tuple(range(17, 117, 4))),
+            ("super_free_spins", tuple(range(23, 123, 4))),
         )
         for mode_name, seeds in feature_seed_corpus:
             for seed in seeds:
