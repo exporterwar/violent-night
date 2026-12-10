@@ -955,5 +955,25 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         finish_bonus.assert_called_once()
 
 
+    def test_sdk_check_repeat_does_not_reroll_after_max_win_cap(self):
+        state = GameState(GameConfig())
+        state.repeat = False
+        state.repeat_count = 0
+        state.wincap_triggered = True
+
+        with (
+            patch.object(state, "check_current_repeat_count") as repeat_guard,
+            patch.object(state, "get_current_betmode_distributions") as distributions,
+            patch.object(state, "get_current_distribution_conditions") as conditions,
+        ):
+            state.check_repeat()
+
+        self.assertFalse(state.repeat)
+        self.assertEqual(state.repeat_count, 1)
+        repeat_guard.assert_called_once_with()
+        distributions.assert_not_called()
+        conditions.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
