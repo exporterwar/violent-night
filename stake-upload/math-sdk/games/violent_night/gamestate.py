@@ -32,10 +32,8 @@ class GameState(GameStateOverride):
         super().update_freespin()
 
     def should_continue_cascades(self):
-        """Continue for paid wins or a zero-payout activation-only connection."""
-        has_paid_win = self.win_data["totalWin"] > 0
-        activation_requires_tumble = getattr(self, "_activation_only_cascade_required", False)
-        return (has_paid_win or activation_requires_tumble) and not self.wincap_triggered
+        """Continue tumbling while the current board evaluation paid a win."""
+        return self.win_data["totalWin"] > 0 and not self.wincap_triggered
 
     def run_spin(self, sim, simulation_seed=None):
         self.reset_seed(sim, simulation_seed)
