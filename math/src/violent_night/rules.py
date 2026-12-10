@@ -91,7 +91,7 @@ DEFAULT_RULES = Rules(
     symbols=(
         Symbol("A", SymbolKind.PAY, 10), Symbol("K", SymbolKind.PAY, 12),
         Symbol("Q", SymbolKind.PAY, 14), Symbol("J", SymbolKind.PAY, 16),
-        Symbol("MASK", SymbolKind.PAY, 18), Symbol("RAVEN", SymbolKind.PAY, 20),
+        Symbol("MASK", SymbolKind.PAY, 18), Symbol("RAVEN", SymbolKind.PAY, 22),
         Symbol("WILD", SymbolKind.WILD, 3), Symbol("SCATTER", SymbolKind.SCATTER, 2),
     ),
     paytable=(
