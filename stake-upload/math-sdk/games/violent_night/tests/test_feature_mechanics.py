@@ -40,6 +40,21 @@ class FeatureMechanicsTests(unittest.TestCase):
                 self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
                 self.assertEqual(self.state.bonus_multiplier, 4)
 
+    def test_equal_payout_tie_uses_canonical_row_major_position_order(self):
+        # SDK coordinates are reel/row. Row-major grid order is row then column.
+        later_cell = {
+            "symbol": "A", "win": 2.0, "positions": [{"reel": 0, "row": 1}],
+            "meta": {"winWithoutMult": 2.0, "clusterMult": 1, "globalMult": 1},
+        }
+        earlier_cell = {
+            "symbol": "A", "win": 2.0, "positions": [{"reel": 1, "row": 0}],
+            "meta": {"winWithoutMult": 2.0, "clusterMult": 1, "globalMult": 1},
+        }
+        wins = [later_cell, earlier_cell]
+        self.state.settle_violent_night_connections(wins)
+        self.assertEqual(earlier_cell["meta"]["globalMult"], 1)
+        self.assertEqual(later_cell["meta"]["globalMult"], 2)
+
     def test_single_first_connection_pays_one_x_and_continues_cascade(self):
         self.state.betmode = "base"
         self.state.reset_violent_night_feature_state()
