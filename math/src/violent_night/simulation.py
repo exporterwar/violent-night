@@ -1,8 +1,9 @@
-"""Seeded Monte Carlo diagnostics using the canonical Stake SDK reel strips.
+"""Seeded Monte Carlo diagnostics using canonical Stake SDK reels.
 
-The simulator mirrors independent per-reel stops and strip-backed tumble
-refills. It is still diagnostic math: provisional paytable/reels and the
-SDK's weighted book/LUT optimization mean this is not RTP certification.
+The simulator mirrors independent per-reel stops, forced-Scatter feature entry
+boards for Bonus Buys, and strip-backed tumble refills. It remains diagnostic:
+provisional paytable/reels and weighted book/LUT optimization mean this is not
+RTP certification.
 """
 from __future__ import annotations
 
@@ -37,6 +38,10 @@ class SimulationMode(str, Enum):
     SUPER_SPIN_2 = "super_spin_2"
 
 
+BONUS_BUY_ENTRY_SCATTER_WEIGHTS = {4: 1, 5: 2, 6: 3, 7: 4}
+SUPER_FREE_SPINS_ENTRY_SCATTER_WEIGHTS = {4: 1}
+
+
 @dataclass(frozen=True, slots=True)
 class ModeSimulationReport:
     mode: str
@@ -59,12 +64,48 @@ class ModeSimulationReport:
     bonus_rounds_triggered: int
     bonus_spins_played: int
     super_spin_spins_played: int
+    feature_entry_board_return_x: float
     average_cascades_per_round: float
 
 
 def _new_spin(rng: random.Random, reel_set: str, rules: Rules):
     sampler = ReelStripSampler.from_repository(rng, reel_set, rules)
     return sampler, sampler.draw_grid()
+
+
+def _weighted_value(rng: random.Random, weights: dict[int, int]) -> int:
+    total_weight = sum(weights.values())
+    roll = rng.uniform(0, total_weight)
+    cumulative = 0
+    for value, weight in weights.items():
+        cumulative += weight
+        if cumulative >= roll:
+            return value
+    return next(reversed(weights))
+
+
+def _run_feature_entry_board(
+    rng: random.Random,
+    scatter_weights: dict[int, int],
+    wager_x: float,
+    mode: PaidMode,
+    rules: Rules,
+) -> tuple[float, int, int]:
+    """Run the SDK's forced-Scatter BR0 entry board and settle its cluster wins."""
+    requested_scatters = _weighted_value(rng, scatter_weights)
+    sampler = ReelStripSampler.from_repository(rng, "BR0", rules)
+    board = sampler.draw_forced_scatter_grid(requested_scatters)
+    result = resolve_cascades(
+        board,
+        rules=rules,
+        draw_symbols_for_column=sampler.refill_symbols_for_column,
+    )
+    if result.unique_scatter_count < 4:
+        raise RuntimeError("forced Bonus Buy entry board failed the 4-Scatter trigger")
+    settlement = settle_win(
+        mode, result.total_payout_x, wager_x, rules=rules
+    )
+    return settlement.awarded_win_x, len(result.steps), requested_scatters
 
 
 def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
@@ -133,7 +174,7 @@ def simulate_paid_mode(
     super_spin_1_cost_x: float | None = None,
     super_spin_2_cost_x: float | None = None,
 ) -> ModeSimulationReport:
-    """Simulate independent paid rounds using BR0/FR0 reel-strip stops."""
+    """Simulate independent paid rounds using the pinned SDK reel mechanics."""
     mode = SimulationMode(mode)
     if rounds < 1:
         raise ValueError("rounds must be positive")
@@ -146,30 +187,45 @@ def simulate_paid_mode(
     rng = random.Random(seed)
     returns: list[float] = []
     bonus_triggers = bonus_spins = super_spin_spins = cascade_total = cap_hits = 0
+    feature_entry_board_return = 0.0
 
     for _ in range(rounds):
         round_win = 0.0
         if mode is SimulationMode.BONUS_BUY:
             entry = start_bonus_buy(rules)
             state, feature = entry.bonus, entry.features
-            earned, played, cascades = _run_bonus(
-                state, feature, rng, wager, round_win, paid_mode, rules
+            entry_win, entry_cascades, _ = _run_feature_entry_board(
+                rng, BONUS_BUY_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules
             )
-            round_win += earned
-            bonus_spins += played
-            cascade_total += cascades
+            round_win = entry_win
+            feature_entry_board_return += entry_win
+            cascade_total += entry_cascades
             bonus_triggers += 1
+            if round_win < rules.max_win_x:
+                earned, played, cascades = _run_bonus(
+                    state, feature, rng, wager, round_win, paid_mode, rules
+                )
+                round_win += earned
+                bonus_spins += played
+                cascade_total += cascades
 
         elif mode is SimulationMode.SUPER_FREE_SPINS:
             entry = start_super_free_spins(rules)
             state, feature = entry.bonus, entry.features
-            earned, played, cascades = _run_bonus(
-                state, feature, rng, wager, round_win, paid_mode, rules
+            entry_win, entry_cascades, _ = _run_feature_entry_board(
+                rng, SUPER_FREE_SPINS_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules
             )
-            round_win += earned
-            bonus_spins += played
-            cascade_total += cascades
+            round_win = entry_win
+            feature_entry_board_return += entry_win
+            cascade_total += entry_cascades
             bonus_triggers += 1
+            if round_win < rules.max_win_x:
+                earned, played, cascades = _run_bonus(
+                    state, feature, rng, wager, round_win, paid_mode, rules
+                )
+                round_win += earned
+                bonus_spins += played
+                cascade_total += cascades
 
         elif mode in (SimulationMode.SUPER_SPIN_1, SimulationMode.SUPER_SPIN_2):
             entry = start_super_spin(
@@ -218,14 +274,15 @@ def simulate_paid_mode(
     total_wager = wager * rounds
     rtp = mean / wager
     se_rtp = se_return / wager
-    reel_sets = "BR0+FR0" if mode is SimulationMode.BASE else (
-        "BR0" if mode in (SimulationMode.SUPER_SPIN_1, SimulationMode.SUPER_SPIN_2)
-        else "FR0"
-    )
+    reel_sets = "BR0+FR0" if mode in (
+        SimulationMode.BASE, SimulationMode.BONUS_BUY, SimulationMode.SUPER_FREE_SPINS
+    ) else "BR0"
     return ModeSimulationReport(
         mode=mode.value,
         reel_sets_used=reel_sets,
-        simulation_method="independent SDK reel stops + strip-backed tumble refill",
+        simulation_method=(
+            "SDK reel stops + forced-Scatter feature entry + strip-backed tumble refill"
+        ),
         seed=seed, rounds=rounds,
         wager_per_round_x=wager, total_wager_x=total_wager,
         total_return_x=sum(returns), observed_rtp=rtp,
@@ -240,6 +297,7 @@ def simulate_paid_mode(
         bonus_rounds_triggered=bonus_triggers,
         bonus_spins_played=bonus_spins,
         super_spin_spins_played=super_spin_spins,
+        feature_entry_board_return_x=feature_entry_board_return,
         average_cascades_per_round=cascade_total / rounds,
     )
 
