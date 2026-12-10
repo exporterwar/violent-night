@@ -337,3 +337,10 @@ Corrected both implementations:
 Pinned SDK Runtime Compatibility run #231 for commit `db2f1529578558035adcc2d1b110f97090638d90` passed: **54 tests passed**.
 
 This closes the identified tie-break implementation discrepancy for the tested Python and SDK paths. It does not by itself establish complete round parity, 10M-round statistical validation, or production readiness.
+
+
+### Equal-payout cap-allocation regression — CI run #232
+
+Strengthened the simultaneous-cluster cap test so both clusters have the same base payout. K is placed on earlier row-major cells than A, while K has the lexically later symbol ID. With a 0.25× remaining cap and Bonus Buy progression starting at 1×, the expected allocation is K = 0.20× at 1×, then A = 0.05× clipped from its 2× connection. This verifies the canonical tie-break controls both multiplier assignment and partial cap allocation, not just the standalone sort key.
+
+Pinned SDK Runtime Compatibility run #232 for commit `074c2effa7b9ea9c8c0045c39c16349e06502837` passed: **54 tests passed**.
