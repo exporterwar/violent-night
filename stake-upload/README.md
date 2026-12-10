@@ -1,6 +1,6 @@
 # Stake Engine upload workspace
 
-**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate at math-sdk/games/violent_night/ passed pinned SDK runtime CI #138. This included actual Base, Regular Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-config/cross-parity tests. The Python math suite passes 82 tests. Fixed-board Python/SDK tests also verify cluster, Wild, paytable and multiplier progression parity. Expanded seeded raw diagnostics are complete, but raw Monte Carlo RTP is not the final weighted-book RTP. The 96.5% target has not yet been verified by the pinned optimizer.
+**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate at math-sdk/games/violent_night/ passed pinned SDK runtime CI #163. This included actual Base, Regular Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-config/cross-parity tests. The Python math suite passes 85 tests. Fixed-board Python/SDK tests also verify cluster, Wild, paytable and multiplier progression parity. Expanded seeded raw diagnostics are complete, but raw Monte Carlo RTP is not the final weighted-book RTP. The 96.5% target has not yet been verified by the pinned optimizer.
 
 ## Workspace layout
 
@@ -13,7 +13,7 @@
 
 - game_optimization.py now declares target conditions for Base, Regular Bonus Buy and Super Free Spins.
 - The pinned SDK verify_optimization_input validation passes.
-- The Base target split is wincap 0.001 + freegame 0.933 + basegame 0.031 + zero 0.
+- The Base target split is wincap 0.001 + freegame 0.814 + basegame 0.150 + zero 0.
 - Bonus Buy and Super Free Spins each target 0.965 RTP in their freegame condition.
 - The optimizer has not been executed; these are target inputs, not verified weighted results.
 - run.py contains the complete gated pipeline: create books, optimize, regenerate configs and run RGS verification.
