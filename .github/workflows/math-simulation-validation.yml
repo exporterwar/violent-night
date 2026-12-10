@@ -18,6 +18,10 @@ on:
         default: "1000000"
         type: string
 
+concurrency:
+  group: violent-night-math-simulation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   simulate:
     runs-on: ubuntu-latest
