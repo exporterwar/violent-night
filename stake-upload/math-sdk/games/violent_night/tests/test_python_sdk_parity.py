@@ -12,7 +12,7 @@ if str(PYTHON_MATH_SOURCE) not in sys.path:
 
 from violent_night.bonus import BonusState, apply_retrigger
 from violent_night.bonus_features import (
-    BonusConnectionTracker, settle_bonus_connections, start_bonus_features,
+    BonusConnectionTracker, connection_order_key, settle_bonus_connections, start_bonus_features,
 )
 from violent_night.cascade import CascadeResult, CascadeStep, resolve_cascades
 from violent_night.evaluator import Win, evaluate_grid
@@ -553,6 +553,17 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(by_symbol["K"]["meta"]["globalMult"], 1)
         self.assertEqual(by_symbol["A"]["meta"]["globalMult"], 2)
         self.assertEqual(state.bonus_multiplier, 4)
+
+    def test_python_bonus_connection_key_uses_row_major_positions_not_symbol_id(self):
+        # Equal base payouts: K has the earlier row-major cells despite its
+        # lexically later symbol ID, so K must sort before A.
+        k_win = Win("K", tuple(Position(0, col) for col in range(5)), 5, 0.20)
+        a_win = Win("A", tuple(Position(1, col) for col in range(5)), 5, 0.20)
+        self.assertLess(connection_order_key(k_win), connection_order_key(a_win))
+        self.assertEqual(
+            connection_order_key(k_win),
+            (0.20, (0, 1, 2, 3, 4)),
+        )
 
     def test_sdk_cluster_settlement_clips_last_connection_at_50000x_round_cap(self):
         state = GameState(GameConfig())
