@@ -699,8 +699,13 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         )
         if mode_name in {"bonus_buy", "super_free_spins"}:
             self.assertEqual(observed_trigger_count, 1)
-            self.assertEqual(fs_updates[0][0], 1)
+            self.assertEqual(fs_updates[0][0], 0)
             self.assertGreaterEqual(len(fs_updates), 1)
+            self.assertEqual(
+                [amount for amount, _total in fs_updates],
+                list(range(len(fs_updates))),
+                "SDK updateFreeSpin events must preserve the pinned SDK pre-increment counter semantics",
+            )
 
     def test_sdk_native_seeded_paid_rounds_replay_against_python_reference(self):
         config = GameConfig()
