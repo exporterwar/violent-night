@@ -110,13 +110,10 @@ class GameCalculations(Executables):
             float(self.config.wincap) - float(self.win_manager.running_bet_win),
         )
         if total_win > remaining_cap:
+            # Use exactly the same base-payout/tie-break order as multiplier settlement.
             ordered_for_cap = sorted(
                 return_data["wins"],
-                key=lambda win: (
-                    float(win.get("win", 0)),
-                    win.get("symbol", ""),
-                    tuple((p["reel"], p["row"]) for p in win.get("positions", [])),
-                ),
+                key=self.connection_order_key,
             )
             paid = 0.0
             for win in ordered_for_cap:
