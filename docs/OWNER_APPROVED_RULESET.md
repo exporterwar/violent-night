@@ -48,10 +48,11 @@ Exactly eight symbol types:
 - Free Spins counter decrements when a Free Spin starts.
 - A Free Spin is settled only after its full cascade sequence and retrigger processing.
 - Retrigger condition: exactly 3 or exactly 4 unique Scatters in the completed Free Spin's initial board plus all its cascades.
-- Each qualifying Free Spin awards +5 Free Spins.
+- Each qualifying Free Spin awards +5 Free Spins after its full cascade chain has completed.
 - Maximum 3 retriggers per Bonus round (maximum 15 additional Free Spins).
 - Retrigger counter resets for each new Bonus round.
-- Scatters that trigger a retrigger are removed and tumble normally as part of the cascade mechanics.
+- Scatters persist on the board through cascades and retrigger processing. Only symbols in winning clusters are removed and refilled; Scatter positions remain unchanged unless the next spin starts.
+- Scatter symbols are counted once per unique symbol across the initial board and all cascade refills, even while they remain visible through multiple cascade evaluations.
 - 5 or more Scatters do not qualify for a Free Spins retrigger.
 - A bonus ends only after no Free Spins remain and the final spin's cascades/retrigger processing have completed.
 
