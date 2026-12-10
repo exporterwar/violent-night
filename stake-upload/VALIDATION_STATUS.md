@@ -26,23 +26,23 @@ These metrics describe sampled raw reel outcomes, not the final weighted LUT. Ta
 
 | Mode | Target return / round | P05 | P50 | P95 | Fraction at/below target | Fraction below cost |
 |---|---:|---:|---:|---:|---:|---:|
-| Base | 0.965× | 0× | 0.45× | 3× | 70.95% | 70.95% |
-| Regular Bonus Buy | 48.25× | 21.095× | 737.625× | 3,578.5125× | 10.00% | 10.20% |
-| Super Free Spins | 96.5× | 54.7725× | 2,276.525× | 7,662.955× | 7.92% | 7.96% |
+| Base | 0.965× | 0× | 0.5× | 3.1× | 68.58% | 68.58% |
+| Regular Bonus Buy | 48.25× | 21.995× | 774.1× | 3,719.06× | 9.76% | 10.00% |
+| Super Free Spins | 96.5× | 57.35× | 2,376.4× | 7,923.335× | 7.84% | 7.88% |
 
 Additional tail values:
-- Base: minimum 0×; P75 1.2×; P90 2.15×; P99 699.462×.
-- Regular Bonus Buy: minimum 0.5×; P01 6.149×; P10 48.34×; P90 2,866.295×; P99 5,596.112×.
-- Super Free Spins: minimum 1.15×; P01 12.585×; P10 146.13×; P90 6,449.49×; P99 9,847.3465×.
+- Base: minimum 0×; P01 0×; P10 0×; P90 2.2×; P99 730.646×.
+- Regular Bonus Buy: P01 6.399×; P05 21.995×; P10 50.14×; P90 2,991.7×; P99 5,803.951×.
+- Super Free Spins: P01 13.479×; P05 57.35×; P10 148.45×; P90 6,707.67×; P99 10,181.997×.
 
 Additional return breakdown:
-- Base total return: 222,076.95× over 10,000× wager; Base Game boards returned 7,287.40× and Free Spins returned 214,789.55×.
-- Regular Bonus Buy total return: 2,929,854.85× over 125,000× wager; feature-entry boards returned 1,416.10× and Free Spins returned 2,928,438.75×.
-- Super Free Spins total return: 7,099,452.85× over 250,000× wager; feature-entry boards returned 1,573.05× and Free Spins returned 7,097,879.80×.
+- Base total return: 230,873.2× over 10,000× wager; Base Game boards returned 7,552.7× and Free Spins returned 223,320.5×.
+- Regular Bonus Buy total return: 3,048,232.1× over 125,000× wager; feature-entry boards returned 1,465.5× and Free Spins returned 3,046,766.6×.
+- Super Free Spins total return: 7,378,363.5× over 250,000× wager; feature-entry boards returned 1,627.3× and Free Spins returned 7,376,736.2×.
 
 ## Diagnostic interpretation and safety
 
-- Raw observed RTP relative to the 96.5% target: Base 23.01×; Regular Bonus Buy 24.29×; Super Free Spins 29.43×. These are unweighted raw Monte Carlo ratios, not final book RTP.
+- Raw observed RTP relative to the 96.5% target: Base 23.92×; Regular Bonus Buy 25.27×; Super Free Spins 30.58×. These are unweighted raw Monte Carlo ratios, not final book RTP.
 - Sampled outcomes exist below each mode's target return threshold. This makes weighted-book feasibility worth testing, but the fraction-at-or-below-target metric alone does not prove the pinned optimizer can achieve exact RTP with valid integer LUT weights, quotas and book constraints.
 - The initial block-ordered reel pilot was pathological: it produced very long same-symbol runs, excessive cascades and repeated 50,000× cap hits. BR0/FR0 were replaced with deterministic randomized candidate strips preserving per-reel symbol counts, limiting circular same-symbol runs to three and spacing Scatter stops by at least seven positions.
 - The expanded randomized-strip diagnostic produced zero 50,000× cap hits in all three sampled modes. The current strips/paytable remain provisional and are not approved production math.
