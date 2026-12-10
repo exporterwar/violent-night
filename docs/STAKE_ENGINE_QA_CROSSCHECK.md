@@ -227,3 +227,32 @@ Source inspected at `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d`
 - If this SDK revision is used, candidate selection is the weighted simulated-player success score described above. The team must explicitly approve whether that objective is appropriate before any official optimizer run.
 - Do not change `pmb_rtp`, test horizons or their weights without a measured rationale and approval.
 - No optimizer was run and no production math was generated during this source audit.
+
+
+## 9. Current parity-suite coverage audit — 2026-12-11
+
+Reviewed `stake-upload/math-sdk/games/violent_night/tests/test_python_sdk_parity.py` at branch head. The file currently contains eight test methods:
+1. Full SDK paytable tiers against Python rules.
+2. Bonus connection order and multiplier progression.
+3. Wild assignment and cluster payouts.
+4. 250 seeded random 7×7 boards for cluster positions and payouts (seed 20261210).
+5. Connection multiplier event trace.
+6. Simultaneous connection cap allocation.
+7. One deterministic real-SDK tumble/refill board and Scatter trace.
+8. Retrigger event and free-spin state.
+
+This is useful fixture and component parity coverage, but it is **not full generated-round parity**:
+- The 250 seeded random boards validate cluster evaluation, not the SDK's full random spin lifecycle.
+- The real SDK tumble test uses a controlled initial board and prescribed refill symbols.
+- The retrigger test calls the SDK state handler with a constructed state; it does not enter and complete a full naturally generated bonus round.
+- The suite does not yet compare a large set of seeded SDK-native complete outcomes against Python outcomes, including RNG-selected initial boards, all cascades, feature entry, FS/retrigger lifecycle, complete event payloads, and final payout/cap.
+
+### Required next parity work
+
+1. Build a deterministic SDK-native outcome harness using the pinned SDK RNG/outcome entry points, with fixed seeds or injected deterministic symbol draws.
+2. For each test outcome, capture initial board, every cascade board, winning clusters, payout ordering, multiplier events, Scatter identity/count, feature entry, FS/retrigger transitions, final payout and cap.
+3. Replay the same symbol draws through the Python reference engine and compare normalized state/event traces.
+4. Include edge fixtures for simultaneous clusters, Wild single-use assignment, Scatter persistence/refill identity, 3+ FS retrigger and 4+ Base entry, max-three retriggers, multiplier 512× cap, and 50,000× round cap.
+5. Run the complete parity suite in CI and retain deterministic failing seeds/traces as artifacts.
+
+Until these checks pass, `SDK_RULES_PARITY_VERIFIED=False` must remain unchanged. No production books/LUTs/index or Studio upload.
