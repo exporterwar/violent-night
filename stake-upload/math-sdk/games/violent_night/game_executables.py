@@ -53,6 +53,27 @@ class GameExecutables(GameCalculations):
         self.reset_scatter_spin()
         self.bonus_spins_awarded = self.tot_fs
 
+    @staticmethod
+    def connection_order_key(win):
+        """Canonical Q26-Q28 order: base payout, symbol ID, sorted row-major cells.
+
+        SDK coordinates are reel/row; convert them to the Python/UI row/column
+        convention before lexicographical comparison. Grid index is row * 7 + column.
+        """
+        meta = win.get("meta", {})
+        applied_multiplier = float(meta.get("globalMult", 1))
+        final_payout = float(win.get("win", 0))
+        base_payout = (
+            final_payout / applied_multiplier
+            if applied_multiplier > 0
+            else float(meta.get("winWithoutMult", 0)) * float(meta.get("clusterMult", 1))
+        )
+        positions = tuple(sorted(
+            (int(position["row"]), int(position["reel"]))
+            for position in win.get("positions", [])
+        ))
+        return (base_payout, win.get("symbol", ""), positions)
+
     def settle_violent_night_connections(self, wins):
         """Apply progression in low-to-high base payout order.
 
@@ -60,15 +81,7 @@ class GameExecutables(GameCalculations):
         the pinned Web SDK. The frontend must override its default retrigger
         reset for Super Free Spins, whose progression persists by approved rule.
         """
-        ordered = sorted(
-            wins,
-            key=lambda win: (
-                float(win.get("meta", {}).get("winWithoutMult", 0))
-                * float(win.get("meta", {}).get("clusterMult", 1)),
-                win.get("symbol", ""),
-                tuple((p["reel"], p["row"]) for p in win.get("positions", [])),
-            ),
-        )
+        ordered = sorted(wins, key=self.connection_order_key)
         for win in ordered:
             base_win = (
                 float(win.get("meta", {}).get("winWithoutMult", 0))
