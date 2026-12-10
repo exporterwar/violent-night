@@ -8,7 +8,7 @@ This plan covers only the pinned Stake Math SDK optimizer at `141b4e89065ac44007
 
 - `stake-upload/math-sdk/games/violent_night/game_optimization.py` now contains an initial per-mode target configuration.
 - `stake-upload/math-sdk/games/violent_night/tests/test_optimization_config.py` validates mode coverage, RTP-share sums, probability-remainder fence ordering and mean-to-median bounds.
-- SDK runtime compatibility run #158 passed after the latest optimizer-config and cap-lifecycle corrections; its 35-test package suite includes the optimizer-config and fixed-board parity tests.
+- SDK runtime compatibility run #181 passed after the zero-fence reel-routing, multi-batch force-key and RGS payout-increment corrections; its 39-test package suite includes fixed-board and 250 seeded-random-board Python/SDK parity tests.
 - `run.py` remains gated by `SDK_RULES_PARITY_VERIFIED = False`.
 - No Math SDK outcome books, optimized LUTs or publish `index.json` have been generated. No Rust optimizer run has been performed.
 
@@ -55,7 +55,7 @@ The expanded Python diagnostics give these whole-mode aggregate target/median ra
 | Regular Bonus Buy | 48.25× | 737.625× | 0.0654 |
 | Super Free Spins | 96.5× | 2,276.525× | 0.0424 |
 
-The candidate optimizer range is currently `min_mean_to_median=0.01`, `max_mean_to_median=50.0` for all three modes. This deliberately broad pilot range does not exclude the observed aggregate ratios. It is not a final volatility target. The corrected configuration passed the pinned SDK compatibility workflow #158, including the regression test that rejects a Base RTP split below the minimum nonzero payout. The Rust optimizer itself has not been executed. Final bounds must be selected from SDK-generated, criterion-level outcome distributions.
+The candidate optimizer range is currently `min_mean_to_median=0.01`, `max_mean_to_median=50.0` for all three modes. This deliberately broad pilot range does not exclude the observed aggregate ratios. It is not a final volatility target. The corrected configuration passed pinned SDK compatibility workflow #181, including the Base minimum-payout feasibility test. The pinned Rust optimizer diagnostic workflow has been added and is pending a completed non-publishing run; it does not authorize production generation. Final bounds must be selected from SDK-generated, criterion-level outcome distributions.
 
 ## Important correction made
 
@@ -69,7 +69,7 @@ The new tests assert this structure. Passing configuration tests do not prove th
 
 ## Required next steps
 
-1. Keep Actions #158 as the current passing structural-validation baseline; do not interpret it as a successful Rust optimizer run.
+1. Keep Actions #181 as the current passing structural-validation baseline; do not interpret it as a successful Rust optimizer run.
 2. Complete Python-to-SDK parity for entry-board payout, connection ordering, per-connection progression, cross-spin carry, retrigger reset/carry, cap clipping and mode-cost denominator.
 3. Generate a clearly labelled diagnostic-only SDK book sample in a separate non-publishing workflow after parity checks. Do not write or upload production publish files.
 4. Report SDK-generated candidate outcomes separately for every criterion: count, min, quantiles, median, max, hit frequency and cap frequency.
