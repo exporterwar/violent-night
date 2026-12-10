@@ -33,7 +33,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
 | Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #187 |
 | SDK adapter and optimization-config tests | PASS: 39 tests in Actions #187, including fixed-board and 250 seeded-random-board Python/SDK cluster, Wild, full-paytable, zero-fence Free Spin routing, multi-batch force-key persistence, RGS payout increment and multiplier progression parity |
-| Per-mode optimization configuration | Implemented and structurally validated in Actions #181; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
+| Per-mode optimization configuration | Implemented and structurally validated in Actions #187; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
 | Raw diagnostic simulations | PASS: Actions #133; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; raw unweighted RTPs 2308.73%, 2438.59%, 2951.35% |
 | Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
 | Generated-book event parity | Pending |
