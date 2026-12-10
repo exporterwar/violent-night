@@ -2,7 +2,7 @@
 
 ## Authority and pins
 
-Gameplay authority: [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md). Pinned dependencies: Math SDK `141b4e89065ac4400769709a919259a923430c4d`; Web SDK `1843d60cedb94b390e641b563f32ad64353bec5e`. Do not silently follow upstream main.
+Gameplay authority: OWNER_APPROVED_RULESET.md. Pinned dependencies: Math SDK 141b4e89065ac4400769709a919259a923430c4d; Web SDK 1843d60cedb94b390e641b563f32ad64353bec5e. Do not silently follow upstream main.
 
 ## Production architecture
 
@@ -10,7 +10,7 @@ Stake Engine precomputes finite outcomes. The RGS selects a simulation using the
 
 ## Required publish files
 
-Official Math File Format requires `index.json`, a headerless LUT CSV per mode and a JSONL or Zstandard-compressed JSONL book per mode. Each LUT row is `simulation_id,weight,payout_multiplier`; all values are unsigned base-10 integers. The third column and the book's `payoutMultiplier` must match exactly. Payout multipliers are integer hundredths of base bet (`100` = 1.00×). Mode RTP is weighted expected payout divided by the mode `cost`; do not multiply payouts by cost again. The `index.json` mode entry contains `name`, `cost`, `events` and `weights`.
+Official Math File Format requires index.json, a headerless LUT CSV per mode and a JSONL or Zstandard-compressed JSONL book per mode. Each LUT row is simulation_id,weight,payout_multiplier; all values are unsigned base-10 integers. The third column and the book's payoutMultiplier must match exactly. Payout multipliers are integer hundredths of base bet (100 = 1.00×). Mode RTP is weighted expected payout divided by the mode cost; do not multiply payouts by cost again. The index.json mode entry contains name, cost, events and weights.
 
 Official source: https://stake-engine.com/docs/math/math-file-format
 
@@ -27,11 +27,20 @@ Free Spins retrigger on exactly 3 or exactly 4 unique Scatters across the spin's
 
 ## Implementation status
 
-The canonical SDK candidate is `stake-upload/math-sdk/games/violent_night/`. Pinned SDK runtime CI run #120 passed: the pinned Math SDK installed, source compiled, the real configuration and game state instantiated, representative Base/Bonus Buy/Super Free Spins rounds executed, adapter unit tests passed, and required entry points/reel assets were present.
+The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #138 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 26 adapter/optimization configuration tests and required SDK assets.
 
-The adapter tracks Scatter object identities across the initial board and cascade refills, counts unique Scatters for Natural Bonus and Free Spin retriggers, applies retrigger decisions after the cascade chain, and settles Free Spin connections in ascending raw payout order. Natural/Regular Bonus first connections pay 1×; Super Free Spins first connections pay 2×. These mechanics have adapter test coverage. Full generated-book parity, event playback and production math validation remain pending.
+BR0/FR0 are deterministic randomized candidate strips preserving per-reel symbol counts, limiting circular same-symbol runs to three and spacing Scatter stops by at least seven positions. These strips and the paytable remain provisional.
 
-The SDK scaffold remains deliberately non-publishable: reel strips, symbol weights, paytable and distribution quotas are provisional. `run.py` has `SDK_RULES_PARITY_VERIFIED = False` and refuses to generate publish files. Do not bypass this gate or treat a one-round smoke test as final math validation.
+game_optimization.py now declares per-mode target conditions and passes the pinned SDK verify_optimization_input validation. run.py now contains the complete gated pipeline:
+1. Initialize GameConfig and OptimizationSetup.
+2. Generate per-mode outcome books with create_books.
+3. Generate initial configs.
+4. Run OptimizationExecution for Base, Bonus Buy and Super Free Spins.
+5. Regenerate configs and execute official RGS format checks.
+
+The pipeline is prepared but not executed. SDK_RULES_PARITY_VERIFIED remains False. No books, LUTs or index.json were generated.
+
+Expanded raw diagnostics (Actions #119) are complete: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Their unweighted Monte Carlo RTP is materially above 96.5%; sampled low outcomes exist below each target threshold. This is not final RTP. The optimizer must prove valid integer LUT weights, target RTP and distribution quotas before publishing.
 
 ## Chaser compatibility blocker
 
@@ -39,12 +48,12 @@ The approved Chaser remains active until a player disables it, including through
 
 ## Release gates
 
-1. Complete reproducible diagnostic simulations and inspect per-mode RTP, volatility, hit frequency, feature frequency and max-win behavior.
-2. Calibrate each paid mode independently; retain 96.5% as a target until measured and validated.
-3. Verify generated-book parity for unique Scatter counting, post-cascade trigger timing, exact retriggers and connection-based multipliers.
-4. Map every emitted event to pinned Web SDK types and handlers; test complete playback and reconnect.
-5. Generate per-mode books and LUTs only after parity/calibration; run official format checks and exact payout/hash comparison.
-6. Calculate weighted per-mode RTP and max-win behavior from final book weights.
-7. Run authorized RGS staging tests and complete Studio review/upload.
+1. Complete reproducible Python-to-SDK parity for entry-board payout, unique Scatter lifecycle, per-connection multipliers, retriggers and cumulative cap behavior.
+2. Run the pinned optimizer in controlled non-publishing validation; verify weighted RTP, integer LUT weights and distribution quotas.
+3. Generate per-mode books and LUTs only after parity and optimizer validation; run official format checks and exact payout/hash comparison.
+4. Build the complete Web SDK app and replay all generated event sequences; test reconnect and Super Free Spins multiplier display.
+5. Confirm provider/Studio bet-mode key and run authorized RGS wallet settlement, interrupted-round recovery and reconnect tests.
+6. Resolve Bonus Chaser stop compatibility or keep it out of V1.
+7. Complete Studio review/upload.
 
 No production-ready, RTP-certified, RGS-tested or Studio-uploaded claim is valid until evidence for each gate is recorded.
