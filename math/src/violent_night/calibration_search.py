@@ -56,7 +56,7 @@ def _normalize_positive(values: list[float]) -> tuple[int, ...]:
 def _mutate(
     parent: tuple[int, ...],
     rng: random.Random,
-    transfers: int = 3,
+    transfers: int = 4,
 ) -> tuple[int, ...]:
     values = list(parent)
     for _ in range(transfers):
@@ -64,7 +64,7 @@ def _mutate(
         donor = rng.choice(donors)
         receivers = [index for index in range(len(values)) if index != donor]
         receiver = rng.choice(receivers)
-        amount = rng.randint(1, min(8, values[donor] - 1))
+        amount = rng.randint(1, min(20, values[donor] - 1))
         values[donor] -= amount
         values[receiver] += amount
     return tuple(values)
@@ -142,8 +142,8 @@ def _evaluate(
 
 
 def run_search(
-    population_size: int = 8,
-    generations: int = 2,
+    population_size: int = 16,
+    generations: int = 3,
     base_rounds: int = 500,
     feature_rounds: int = 200,
     seed: int = 20261230,
@@ -161,6 +161,8 @@ def run_search(
         "super_free_spins": seed + 103,
     }
 
+    # Include broad and highly skewed compositions so the first generation
+    # explores more than near-uniform distributions.
     initial = [
         (10, 12, 14, 16, 18, 20),
         (15, 15, 15, 15, 15, 15),
@@ -169,6 +171,13 @@ def run_search(
         (40, 20, 12, 8, 6, 4),
         (50, 15, 10, 7, 5, 3),
         (3, 5, 10, 15, 25, 32),
+        (80, 2, 2, 2, 2, 2),
+        (70, 4, 4, 4, 4, 4),
+        (60, 6, 6, 6, 6, 6),
+        (45, 9, 9, 9, 9, 9),
+        (2, 2, 2, 2, 2, 80),
+        (4, 4, 4, 4, 4, 70),
+        (9, 9, 9, 9, 9, 45),
     ]
     population = list(dict.fromkeys(initial))
     while len(population) < population_size:
@@ -213,7 +222,7 @@ def run_search(
             first = rng.choice(elite)
             second = rng.choice(elite)
             child = _crossover(first, second, rng)
-            child = _mutate(child, rng, transfers=rng.randint(1, 4))
+            child = _mutate(child, rng, transfers=rng.randint(2, 6))
             if child not in next_population:
                 next_population.append(child)
         population = next_population
@@ -227,12 +236,15 @@ def run_search(
     local_refinement_candidates = []
     for donor in range(1, len(PAYING_SYMBOLS)):
         for receiver in (0, 1):
-            if donor == receiver or ga_best_tuple[donor] <= 1:
+            if donor == receiver:
                 continue
-            neighbor = list(ga_best_tuple)
-            neighbor[donor] -= 1
-            neighbor[receiver] += 1
-            local_refinement_candidates.append(tuple(neighbor))
+            for transfer in (1, 4, 12, 24):
+                if ga_best_tuple[donor] <= transfer:
+                    continue
+                neighbor = list(ga_best_tuple)
+                neighbor[donor] -= transfer
+                neighbor[receiver] += transfer
+                local_refinement_candidates.append(tuple(neighbor))
 
     for weights in local_refinement_candidates:
         if weights not in best_by_tuple:
@@ -244,7 +256,7 @@ def run_search(
     ranked = sorted(best_by_tuple.values(), key=lambda item: item["score"])
     return {
         "classification": "NON_PUBLISHING_SIX_SYMBOL_WEIGHT_SEARCH",
-        "algorithm": "genetic population search with local integer-transfer mutation",
+        "algorithm": "broad genetic population search with multi-scale local integer-transfer refinement",
         "seed": seed,
         "candidate_reel_seed": candidate_seed,
         "simulation_seeds": simulation_seeds,
@@ -261,7 +273,7 @@ def run_search(
         "production_publish_authorized": False,
         "history": history,
         "evaluated_candidate_count": len(best_by_tuple),
-        "local_refinement_method": "one-stop transfers from non-A symbols to A/K around the best GA candidate",
+        "local_refinement_method": "1, 4, 12 and 24-stop transfers from non-A symbols to A/K around the best GA candidate",
         "local_refinement_candidate_count": len(local_refinement_candidates),
         "ranked_candidates": ranked,
         "note": (
@@ -276,8 +288,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run non-publishing six-paying-symbol weight search"
     )
-    parser.add_argument("--population", type=int, default=8)
-    parser.add_argument("--generations", type=int, default=2)
+    parser.add_argument("--population", type=int, default=16)
+    parser.add_argument("--generations", type=int, default=3)
     parser.add_argument("--base-rounds", type=int, default=500)
     parser.add_argument("--feature-rounds", type=int, default=200)
     parser.add_argument("--seed", type=int, default=20261230)
