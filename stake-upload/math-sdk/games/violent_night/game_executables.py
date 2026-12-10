@@ -95,7 +95,12 @@ class GameExecutables(GameCalculations):
 
     def emit_scatter_feature_event(self, *, basegame_trigger: bool, freegame_trigger: bool) -> None:
         """Emit padded Scatter positions without mutating SDK board metadata."""
-        original_positions = self.special_syms_on_board.get("scatter", [])
+        had_special_symbols = hasattr(self, "special_syms_on_board")
+        if not had_special_symbols:
+            self.special_syms_on_board = {}
+        original_scatter_map = self.special_syms_on_board
+        original_positions = original_scatter_map.get("scatter", [])
+        self.special_syms_on_board = dict(original_scatter_map)
         self.special_syms_on_board["scatter"] = [dict(position) for position in original_positions]
         try:
             fs_trigger_event(
@@ -104,7 +109,11 @@ class GameExecutables(GameCalculations):
                 freegame_trigger=freegame_trigger,
             )
         finally:
-            self.special_syms_on_board["scatter"] = original_positions
+            if had_special_symbols:
+                self.special_syms_on_board = original_scatter_map
+                self.special_syms_on_board["scatter"] = original_positions
+            else:
+                del self.special_syms_on_board
 
     def update_freespin_amount(self, scatter_key: str = "scatter") -> None:
         """Award exactly ten spins for a natural trigger or forced Bonus Buy."""
