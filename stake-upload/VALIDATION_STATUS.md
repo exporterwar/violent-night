@@ -18,7 +18,9 @@ Latest complete expanded diagnostic workflow: Actions #133, commit e244b702cd408
 | Super Free Spins diagnostic | PASS — raw diagnostic only | Actions #133; artifact ID 16406738510; 2,500 rounds, seed 20261212; 100× cost. Raw observed RTP 2,951.3454%; 95% CI 2,851.6453%–3,051.0455%; 7.84% at or below target return; 38,665 Free Spins; max round win 13,054.6×; zero cap hits. |
 | Per-mode optimization configuration | PASS — structural validation only | Actions #181 invokes the pinned SDK's verify_optimization_input; each mode's target RTP contributions sum to 96.5%. The Base remainder-fence average is checked against the minimum nonzero payout. Fixed-board Python/SDK cluster, Wild, full paytable and multiplier progression parity tests also pass. A separate non-publishing Rust optimizer workflow has been added; current corrected diagnostic run is queued. No completed weighted-LUT evidence exists yet. |
 | Weighted-book RTP / integer LUT verification | NOT RUN | No final weighted books or LUTs exist. Raw Monte Carlo RTP is not final published RTP. |
-| RGS payout increments | PASS — provisional paytable only | Python and SDK now enforce the pinned verifier's 0.10× increments; paytable remains provisional and is not owner-certified math. |\n| Client Vite/Svelte production build | PASS | Actions #5; corrected missing Svelte Vite plugin configuration and removed npm cache dependency on an absent lockfile. This validates compilation only, not game integration. |\n| Full generated-book/event parity | PENDING | SDK smoke tests do not prove complete generated-book parity or Web SDK event playback. |
+| RGS payout increments | PASS — provisional paytable only | Python and SDK now enforce the pinned verifier's 0.10× increments; paytable remains provisional and is not owner-certified math. |
+| Client Vite/Svelte production build | PASS | Actions #5; corrected missing Svelte Vite plugin configuration and removed npm cache dependency on an absent lockfile. This validates compilation only, not game integration. |
+| Full generated-book/event parity | PENDING | SDK smoke tests do not prove complete generated-book parity or Web SDK event playback. |
 
 ## Expanded payout-distribution diagnostics
 
@@ -66,7 +68,8 @@ Additional return breakdown:
 | Pinned SDK weighted-LUT optimizer execution | Non-publishing diagnostic workflow added; corrected run pending |
 | Per-mode 96.5% weighted RTP and integer LUT verification | Pending actual optimizer run and independent checks |
 | Generate and verify index.json, LUT CSV and book JSONL/JSONL.ZST | Blocked pending parity and optimizer success |
-| Client visual demo build | PASS: Actions #5; client remains a local Math.random()/demo-credit prototype, not a live SDK/RGS client |\n| Full Web SDK app fork/build and typed event playback | Not integrated; guide/targeted retrigger patch only |
+| Client visual demo build | PASS: Actions #5; client remains a local Math.random()/demo-credit prototype, not a live SDK/RGS client |
+| Full Web SDK app fork/build and typed event playback | Not integrated; guide/targeted retrigger patch only |
 | Confirm provider/Studio bet-mode key | Pending |
 | RGS staging, interrupted-round recovery and reconnect tests | Not tested |
 | Bonus Chaser player-stop/RGS pricing contract | Unresolved; excluded from upload modes |
