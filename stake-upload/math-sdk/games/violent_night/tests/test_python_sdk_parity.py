@@ -668,7 +668,12 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         freegame_reveal_count = 0
         freegame_reveal_after_trigger = False
 
-        for event in events:
+        for event_index, event in enumerate(events):
+            self.assertEqual(
+                event.get("index"),
+                event_index,
+                "SDK event indices must be contiguous and preserve book order",
+            )
             event_type = event["type"]
 
             if event_type == "reveal":
@@ -816,6 +821,60 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             expected_multiplier_events,
             "SDK multiplier events differ from Python progression",
         )
+
+        # The serialized event stream must close exactly once, with finalWin
+        # last. Reconstruct the last visible 7x7 board from reveal/tumble
+        # events and compare it with the SDK's terminal in-memory board.
+        final_win_indices = [
+            index for index, event in enumerate(events)
+            if event["type"] == "finalWin"
+        ]
+        self.assertEqual(len(final_win_indices), 1)
+        self.assertEqual(final_win_indices[0], len(events) - 1)
+        self.assertIsNotNone(current_grid, "A paid SDK round must contain a reveal")
+        terminal_sdk_grid = Grid([
+            [state.board[column][row].name for column in range(7)]
+            for row in range(7)
+        ])
+        self.assertEqual(
+            current_grid.rows,
+            terminal_sdk_grid.rows,
+            "Replayed final visible board differs from the SDK terminal board",
+        )
+
+        freegame_end_indices = [
+            index for index, event in enumerate(events)
+            if event["type"] == "freeSpinEnd"
+        ]
+        if observed_trigger_count:
+            self.assertEqual(len(freegame_end_indices), 1)
+            self.assertLess(freegame_end_indices[0], final_win_indices[0])
+            for index, event in enumerate(events):
+                if event["type"] == "reveal" and event["gameType"] == state.config.freegame_type:
+                    self.assertGreater(index, 0)
+                    self.assertEqual(
+                        events[index - 1]["type"],
+                        "updateFreeSpin",
+                        "Every Free Spin reveal must be preceded by its counter update",
+                    )
+        else:
+            self.assertEqual(freegame_end_indices, [])
+
+        wincap_indices = [
+            index for index, event in enumerate(events)
+            if event["type"] == "wincap"
+        ]
+        self.assertLessEqual(len(wincap_indices), 1)
+        if wincap_indices:
+            cap_index = wincap_indices[0]
+            forbidden_after_cap = {
+                "reveal", "tumbleBoard", "freeSpinTrigger",
+                "freeSpinRetrigger", "updateFreeSpin",
+            }
+            self.assertFalse(
+                any(event["type"] in forbidden_after_cap for event in events[cap_index + 1:]),
+                "No further reveal, cascade, feature entry or FS may follow wincap",
+            )
         self.assertAlmostEqual(
             round_paid_x,
             state.book.payout_multiplier,
