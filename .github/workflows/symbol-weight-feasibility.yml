@@ -11,14 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       population:
-        description: "Genetic search population size"
+        description: "Broad genetic search population size"
         required: true
-        default: "8"
+        default: "16"
         type: string
       generations:
-        description: "Genetic search generations"
+        description: "Broad genetic search generations"
         required: true
-        default: "2"
+        default: "3"
         type: string
       base_rounds:
         description: "Base-game screening rounds per candidate"
@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
   search:
-    name: Six-symbol GA/local feasibility search
+    name: Broad six-symbol GA/local feasibility search
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults:
@@ -55,7 +55,7 @@ jobs:
           python-version: "3.12"
       - name: Install math package
         run: python -m pip install -e .
-      - name: Run non-publishing six-symbol weight search
+      - name: Run expanded non-publishing six-symbol weight search
         env:
           POPULATION: ${{ inputs.population || '8' }}
           GENERATIONS: ${{ inputs.generations || '2' }}
@@ -77,10 +77,10 @@ jobs:
             --feature-rounds "$FEATURE_ROUNDS" \
             > validation-results/six-symbol-weight-search.json
           python -m json.tool validation-results/six-symbol-weight-search.json
-      - name: Upload reproducible weight-search report
+      - name: Upload expanded reproducible weight-search report
         uses: actions/upload-artifact@v4
         with:
-          name: violent-night-six-symbol-weight-search
+          name: violent-night-expanded-six-symbol-weight-search
           path: math/validation-results/six-symbol-weight-search.json
           if-no-files-found: error
           retention-days: 30
