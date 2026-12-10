@@ -18,7 +18,7 @@ Checked: 2026-12-10. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; We
 | Bonus Chaser | Cost 4×; first connection activation-only; second pays 2×; player-controlled stop; 10,000× payout cap | Python diagnostic state model exists; excluded from SDK paid modes pending static-book/RGS stop contract |
 | Overall cap | 50,000× base bet | Python settlement and SDK adapter cap logic implemented; final discrete-book cap verification pending |
 | Optimization setup | Per-mode conditions and target RTP inputs validated by pinned SDK verify_optimization_input | Implemented; Actions #181 validates Base split 0.001/0.814/0.150/0; the basegame average remains above minimum nonzero payout and Bonus Buy/Super Free Spins 0.965; non-publishing Rust optimizer diagnostic pending |
-| Event playback | Pinned Web SDK event types include freeSpinTrigger, freeSpinRetrigger, winInfo, tumbleBoard, updateFreeSpin, freeSpinEnd | Event names/source reviewed; standard updateGlobalMult used for connection progression; end-to-end generated-book playback pending |
+| Event playback | Pinned Web SDK event types include freeSpinTrigger, freeSpinRetrigger, winInfo, tumbleBoard, updateFreeSpin, freeSpinEnd | A compatibility patch now corrects the existing freeSpinRetrigger handler type and removes its unconditional multiplier reset; the initial freeSpinTrigger sets 2× for super_free_spins. Pinned Web SDK build validation pending; end-to-end generated-book playback still pending |
 | RGS lifecycle | Authenticate, play, end-round, replay/reconnect and wallet settlement | No authorized staging test |
 
 ## Official publication contract
