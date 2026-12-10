@@ -60,7 +60,7 @@ Exactly eight symbol types:
 
 Natural Bonus and Regular Bonus Buy:
 - Start at 1× (blank).
-- First winning connection is activation-only and pays no multiplier payout.
+- First winning connection pays at 1×.
 - Second winning connection pays at 2×.
 - Each subsequent winning connection doubles: 2×, 4×, 8× ... up to 512×.
 - At 512×, remain at 512× while further winning connections continue.
