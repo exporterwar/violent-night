@@ -1,7 +1,5 @@
 # Stake Engine upload workspace
 
-<badge-placeholder>
-
 **Current state: NOT PUBLISHABLE.** The canonical Math SDK adapter at `math-sdk/games/violent_night/` passed pinned SDK runtime CI run #120, including real Base, Regular Bonus Buy and Super Free Spins round smoke tests plus adapter tests. Python math unit-test evidence is recorded as passing. These checks do not certify RTP or final book/LUT parity.
 
 ## Workspace layout
