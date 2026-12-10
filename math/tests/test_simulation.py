@@ -20,6 +20,12 @@ class SimulationTests(unittest.TestCase):
         self.assertGreaterEqual(report.feature_entry_board_return_x, 0)
         self.assertAlmostEqual(report.observed_rtp_percent, report.observed_rtp * 100)
         self.assertAlmostEqual(report.base_game_return_x + report.free_spin_return_x, report.total_return_x)
+        self.assertLessEqual(report.minimum_round_win_x, report.p50_round_win_x)
+        self.assertLessEqual(report.p50_round_win_x, report.p99_round_win_x)
+        self.assertLessEqual(report.p99_round_win_x, report.maximum_round_win_x)
+        self.assertEqual(report.target_return_per_round_x, 50.0 * 0.965)
+        self.assertGreaterEqual(report.fraction_return_at_or_below_target, 0.0)
+        self.assertLessEqual(report.fraction_return_at_or_below_target, 1.0)
         self.assertGreaterEqual(report.bonus_spins_played, 1)
         self.assertLessEqual(report.bonus_spins_played, 75)
 
