@@ -27,7 +27,8 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
 | Python math tests | PASS: Actions #160, 86 tests |
-| Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |\n| Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
+| Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
+| Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
 | Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #181 |
