@@ -17,7 +17,6 @@ class CascadeStep:
     grid_after: Grid[str]
     payout_x: float
     unique_scatter_count: int = 0
-    is_scatter_clear: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +61,8 @@ def resolve_cascades(
 
     Scatter accounting counts all initial Scatters plus each newly generated
     Scatter exactly once. A surviving Scatter is never recounted on later
-    cascades. A finite limit remains available only for explicit test fixtures.
+    cascades. Free Spin retrigger Scatters remain on the final board; they are
+    not removed or tumbled during retrigger processing.
     """
     current = grid
     steps: list[CascadeStep] = []
@@ -70,7 +70,6 @@ def resolve_cascades(
     unique_scatters = sum(cell == "SCATTER" for row in grid.rows for cell in row)
     index = 0
     retrigger_scatter_count = 0
-    scatter_clear_done = False
 
     def draw_and_count() -> str:
         nonlocal unique_scatters
@@ -82,32 +81,11 @@ def resolve_cascades(
     while True:
         wins = evaluate_grid(current, rules)
         if not wins:
-            # Free Spin retrigger Scatters are removed only after the normal
-            # win/cascade chain has completed. Their count is snapshotted
-            # before clearing so new refill Scatters cannot create a second
-            # retrigger in the same Free Spin.
-            if free_spin and not scatter_clear_done and unique_scatters in (3, 4):
+            # Snapshot the exact unique-Scatter count after the complete
+            # cascade chain. The approved rules keep these symbols in place
+            # through retrigger processing; the next spin starts on a fresh board.
+            if free_spin and unique_scatters in (3, 4):
                 retrigger_scatter_count = unique_scatters
-                removed_scatters = {
-                    Position(row, column)
-                    for row in range(current.height)
-                    for column in range(current.width)
-                    if current[Position(row, column)] == "SCATTER"
-                }
-                if removed_scatters:
-                    if rules.cascade_limit is not None and index >= rules.cascade_limit:
-                        return CascadeResult(
-                            grid, tuple(steps), total, current, True,
-                            unique_scatters, retrigger_scatter_count,
-                        )
-                    index += 1
-                    current = tumble(current, removed_scatters, draw_and_count)
-                    scatter_clear_done = True
-                    steps.append(CascadeStep(
-                        index, (), tuple(sorted(removed_scatters)), current, 0.0,
-                        unique_scatters, True,
-                    ))
-                    continue
             break
 
         if rules.cascade_limit is not None and index >= rules.cascade_limit:
