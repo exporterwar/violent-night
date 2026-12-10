@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status:** Owner-approved gameplay rules are consolidated in `docs/OWNER_APPROVED_RULESET.md`. Python math unit-test evidence is recorded as passing, and the canonical Stake Math SDK adapter passed pinned-runtime CI run #120, including real Base, Regular Bonus Buy and Super Free Spins round smoke tests. The project is **not publishable yet**: paytable/reel distributions remain provisional, diagnostic simulation reports are not verified, no final books/LUTs have been generated, the Web SDK app is not built, and RGS/Studio validation has not been performed.
+> **Current status: NOT PUBLISHABLE.** Owner-approved gameplay rules are consolidated in docs/OWNER_APPROVED_RULESET.md. The Python math suite passes 82 tests. The canonical Stake Math SDK candidate passed pinned-runtime CI #138, including real Base, Bonus Buy and Super Free Spins rounds plus 26 SDK adapter/optimization-configuration tests. Deterministic 10,000-round Base and 2,500-round-per-feature diagnostics are complete. The raw reel-simulation RTP is not the final weighted-book RTP; the 96.5% target has not yet been verified by integer LUT weights. No publish books/LUTs/index have been generated, the full Web SDK app is not built, and RGS/Studio validation remains pending.
 
 ## Approved gameplay parameters
 
@@ -23,49 +23,47 @@ A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 | Overall max win | 50,000× base bet |
 | Target RTP | 96.5%; target only, not certified |
 
-Historical Super Spin 1/2 helpers remain separate legacy diagnostics; they are not aliases for the approved 100× Super Free Spins mode or part of the current SDK upload modes.
+## Current math diagnostics
 
-See `docs/OWNER_APPROVED_RULESET.md` for full sequencing and settlement rules.
+The BR0/FR0 candidate strips preserve the approved eight-symbol inventory and per-reel counts, with no circular same-symbol run longer than three and at least seven positions between Scatter stops. These are provisional calibration candidates.
 
-## Important technical blocker
+Expanded seeded raw-reel diagnostics (unweighted Monte Carlo):
+- Base: 10,000 rounds; observed 2,220.77% raw RTP; 187 Natural Bonus triggers.
+- Regular Bonus Buy: 2,500 rounds; observed 2,343.88% raw RTP.
+- Super Free Spins: 2,500 rounds; observed 2,839.78% raw RTP.
 
-Stake Engine publishes finite precomputed outcomes selected by RGS lookup-table weights. Bonus Chaser's approved player-controlled disable action changes the length and payout of the feature. Its representation in the pinned SDK/RGS static-book model has not been verified. Do not pretend this is a normal fixed book mode or implement payout settlement in the client.
+These figures are not final game RTP. The pinned SDK optimization configuration now declares per-mode 96.5% targets and passes structural validation, but the optimizer has not been run and no weighted LUT has been verified. See stake-upload/VALIDATION_STATUS.md.
 
-## Engineering principles
+## Important technical blockers
 
-1. Follow official Stake Engine docs and pinned SDK snapshots; do not invent interfaces or event schemas.
-2. Python diagnostic math and SDK-native outcomes must have exact rules parity.
-3. The frontend replays authoritative book events only.
-4. Never copy sample-game paytables, reels, quotas or mechanics.
-5. Do not claim RTP certification, rare-event probability, SDK compatibility, RGS staging, Studio acceptance or production readiness without reproducible evidence.
+- Full Python-to-SDK and generated-book/event parity still needs deterministic verification.
+- run.py remains deliberately gated by SDK_RULES_PARITY_VERIFIED = False.
+- Bonus Chaser's player-controlled stop is not yet proven compatible with static precomputed books/RGS; it remains excluded from SDK paid modes.
+- Full Web SDK app/event playback, provider bet-mode key, RGS staging/reconnect and Studio acceptance remain pending.
 
 ## Repository map
 
-- `docs/OWNER_APPROVED_RULESET.md` — authoritative owner-approved game rules.
-- `docs/PROJECT_STATUS.md` — implementation status and blockers.
-- `docs/OPEN_DECISIONS.md` — remaining technical blockers, not gameplay questions.
-- `docs/SDK_SOURCE_AUDIT.md` — pinned source audit.
-- `docs/SDK_MAPPING.md` — SDK requirement-to-source/test mapping.
-- `docs/STAKE_ENGINE_OUTCOME_PIPELINE.md` — required books, LUTs and publishing pipeline.
-- `docs/RELEASE_CHECKLIST.md` — final release gates.
-- `math/` — Python diagnostic engine and deterministic tests.
-- `stake-upload/math-sdk/games/violent_night/` — canonical Stake SDK upload candidate; runtime smoke-tested but not publishable.
-- `stake-upload/web-sdk/` — Web SDK integration notes/patch; not a complete built app.
-- `stake-upload/VALIDATION_STATUS.md` — CI evidence and outstanding gates.
-- `sdk/violent_night/` — earlier adapter mirror retained for reference; not the canonical upload source.
-- `client/` — visual demo; not connected to RGS or authoritative book events.
+- docs/OWNER_APPROVED_RULESET.md — authoritative owner-approved rules.
+- docs/PROJECT_STATUS.md — implementation status and blockers.
+- docs/SDK_MAPPING.md — SDK requirement-to-source/test mapping.
+- docs/STAKE_ENGINE_OUTCOME_PIPELINE.md — books, LUTs and publishing pipeline.
+- docs/RELEASE_CHECKLIST.md — final release gates.
+- math/ — Python diagnostic engine and deterministic tests.
+- stake-upload/math-sdk/games/violent_night/ — canonical Stake SDK candidate.
+- stake-upload/web-sdk/ — event contract and integration notes; not a complete app.
+- stake-upload/VALIDATION_STATUS.md — exact CI evidence and remaining gates.
+- client/ — visual demo only; not connected to RGS or authoritative book events.
 
 ## Current branch
 
-`feat/violent-night-clean-stake-package`
+feat/violent-night-clean-stake-package
 
-All current work is confined to this repository. `exporterwar/exporters-war-room` is out of scope.
+Do not touch exporterwar/exporters-war-room or merge to main until all release gates pass.
 
 ## Official references
 
 - https://stake-engine.com/docs
 - https://stake-engine.com/docs/math/math-file-format
 - https://stake-engine.com/docs/math/quick-start
-- https://stake-engine.com/docs/math/high-level-structure/game-structure
 - https://github.com/engineio/math-sdk/tree/141b4e89065ac4400769709a919259a923430c4d
 - https://github.com/engineio/web-sdk/tree/1843d60cedb94b390e641b563f32ad64353bec5e
