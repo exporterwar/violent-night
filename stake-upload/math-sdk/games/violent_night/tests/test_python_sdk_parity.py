@@ -729,13 +729,18 @@ class PythonSdkClusterParityTests(unittest.TestCase):
 
         # These are genuine SDK run_spin outcomes, not synthetic boards or a
         # replacement simulator; paid feature modes use the SDK-native FS lifecycle.
-        for mode_name, seed in (("bonus_buy", 17), ("super_free_spins", 23)):
-            with self.subTest(mode=mode_name, seed=seed):
-                state = GameState(config)
-                state.betmode = mode_name
-                state.criteria = "freegame"
-                state.run_spin(seed, seed)
-                self._assert_sdk_book_matches_python(state, mode_name)
+        feature_seed_corpus = (
+            ("bonus_buy", (17, 31, 43, 59, 71)),
+            ("super_free_spins", (23, 37, 53, 67, 89)),
+        )
+        for mode_name, seeds in feature_seed_corpus:
+            for seed in seeds:
+                with self.subTest(mode=mode_name, seed=seed):
+                    state = GameState(config)
+                    state.betmode = mode_name
+                    state.criteria = "freegame"
+                    state.run_spin(seed, seed)
+                    self._assert_sdk_book_matches_python(state, mode_name)
 
 
 if __name__ == "__main__":
