@@ -23,7 +23,7 @@ permissions:
 
 concurrency:
   group: violent-night-math-simulation-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   simulate:
@@ -36,10 +36,8 @@ jobs:
         include:
           - mode: base
             seed: 20261210
-            rounds_input: base_rounds
           - mode: bonus_buy
             seed: 20261211
-            rounds_input: feature_rounds
           - mode: super_free_spins
             seed: 20261212
             rounds_input: feature_rounds
