@@ -209,3 +209,21 @@ The pinned verifier has independent submission and risk checks; optimizer mean-t
 - The current shared `_parameters()` values remain explicitly provisional; no optimizer run is authorized by this audit.
 - After full parity and valid diagnostic books, calculate each mode's actual mean, median, M2M, standard deviation, CVaR, tail-liability and big-win frequencies. Then propose separate per-mode M2M bands and simulated-player score settings, and run the pinned verifier independently.
 - Keep `SDK_RULES_PARITY_VERIFIED=False`. No book/LUT/index generation, Studio upload or certification is authorized.
+
+
+## 8. Pinned optimizer score-path verification — 2026-12-11
+
+Source inspected at `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d`:
+- `optimization_program/src/setup.rs` declares `score_type: String` in `SetupConfig`.
+- `optimization_program/src/main.rs` deserializes the setup TOML, but does not pass `config.score_type` into `run_farm` or any scoring function.
+- Repository-wide pinned-source search found no optimizer use of `score_type` beyond its declaration and template/config serialization.
+- The active candidate-ranking path in `create_show_pigs` calls `run_simulation`. That function samples candidate outcomes using `WeightedIndex`, evaluates each configured test-spin horizon, counts the fraction of trials whose cumulative return divided by total wager is at least `pmb_rtp`, then combines those success fractions using `test_spins_weights`.
+- Therefore `score_type="rtp"` is a serialized/template field but is **not an active score selector** in this pinned Rust optimizer path. It must not be described as an RTP-accuracy objective or used to justify a calibration claim.
+- `pmb_rtp=1.0` is the simulated-player break-even return threshold. It is distinct from the game-mode RTP target (96.5%).
+
+### Decision
+
+- Keep `score_type` documented as inert/ignored by the pinned Rust execution path; do not build product decisions around it.
+- If this SDK revision is used, candidate selection is the weighted simulated-player success score described above. The team must explicitly approve whether that objective is appropriate before any official optimizer run.
+- Do not change `pmb_rtp`, test horizons or their weights without a measured rationale and approval.
+- No optimizer was run and no production math was generated during this source audit.
