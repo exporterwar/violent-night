@@ -1,7 +1,9 @@
 import random
 import unittest
+from collections import Counter
 
-from collections import Counter\n\nfrom violent_night.rng import ReelStripSampler, load_repository_reel_strips\nfrom violent_night.rules import DEFAULT_RULES
+from violent_night.rng import ReelStripSampler, load_repository_reel_strips
+from violent_night.rules import DEFAULT_RULES
 
 
 class ReelStripSamplerTests(unittest.TestCase):
