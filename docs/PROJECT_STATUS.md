@@ -30,9 +30,9 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |\n| Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
-| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #167 |
-| SDK adapter and optimization-config tests | PASS: 35 tests in Actions #167, including fixed-board Python/SDK cluster, Wild, full-paytable and multiplier progression parity |
-| Per-mode optimization configuration | Implemented and structurally validated in Actions #167; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
+| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #171 |
+| SDK adapter and optimization-config tests | PASS: 36 tests in Actions #171, including fixed-board and 250 seeded-random-board Python/SDK cluster, Wild, full-paytable and multiplier progression parity |
+| Per-mode optimization configuration | Implemented and structurally validated in Actions #171; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
 | Raw diagnostic simulations | PASS: Actions #130; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500 |
 | Weighted-book RTP / integer LUT verification | NOT RUN; optimizer configuration is not yet proven by an actual optimization run |
 | Generated-book event parity | Pending |
