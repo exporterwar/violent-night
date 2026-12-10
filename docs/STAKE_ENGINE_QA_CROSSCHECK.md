@@ -143,12 +143,12 @@ The documented optimizer supports per-mode RTP/hit-rate/average-win conditions, 
 ## 5. Validation snapshot
 
 Project status files report:
-- Python Math Engine Tests: Actions #166, 89 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
-- Pinned SDK Runtime: Actions #196, 42 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
-- Math Simulation Validation: Actions #139, Base/Bonus Buy/Super FS diagnostic jobs all PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
+- Python Math Engine Tests: Actions #167, 89 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
+- Pinned SDK Runtime: Actions #204, 43 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
+- Math Simulation Validation: Actions #140, Base (10,000 rounds), Bonus Buy (2,500 rounds) and Super FS (2,500 rounds) diagnostic jobs all PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
 - Diagnostic samples: Base 10,000, Bonus Buy 2,500, Super FS 2,500. Raw RTP: 5,081.112%, 5,410.101%, 2,982.004%; raw mean/median ratios: 101.62, 1.30, 1.22. These are not final weighted RTP or final volatility.
 - Weighted-LUT RTP verification: pending.
-- Latest implementation validation: Math Engine Tests #167 PASS; Stake Engine SDK Runtime Compatibility #204 PASS. Math Simulation Validation #140 was still running at the time of this update (Base diagnostic passed; Bonus Buy and Super Free Spins diagnostics were in progress).
+- Latest implementation validation: Math Engine Tests #167 PASS (89 tests); Stake Engine SDK Runtime Compatibility #204 PASS (43 tests, including actual Base/Bonus Buy/Super Free Spins SDK round smoke checks); Math Simulation Validation #140 PASS (10,000 Base rounds and 2,500 rounds per paid-feature mode). These are diagnostic checks, not the owner-requested 10M paid rounds per mode.
 - Generated-book/event parity: pending.
 - Full Web SDK app and RGS staging: pending.
 - Studio upload/acceptance: not done.
