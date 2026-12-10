@@ -344,3 +344,18 @@ This closes the identified tie-break implementation discrepancy for the tested P
 Strengthened the simultaneous-cluster cap test so both clusters have the same base payout. K is placed on earlier row-major cells than A, while K has the lexically later symbol ID. With a 0.25× remaining cap and Bonus Buy progression starting at 1×, the expected allocation is K = 0.20× at 1×, then A = 0.05× clipped from its 2× connection. This verifies the canonical tie-break controls both multiplier assignment and partial cap allocation, not just the standalone sort key.
 
 Pinned SDK Runtime Compatibility run #232 for commit `074c2effa7b9ea9c8c0045c39c16349e06502837` passed: **54 tests passed**.
+
+
+### Full Free Spins lifecycle consumption/retrigger assertions — CI run #234
+
+Extended the SDK-native paid-round replay audit to validate the complete award/consumption lifecycle:
+- A freegame reveal cannot occur before the corresponding `freeSpinTrigger` event.
+- The final award total must equal `10 + 5 × retrigger_count`.
+- Each awarded Free Spin must be consumed exactly once: `updateFreeSpin` event count and freegame reveal count both equal the final awarded total.
+- The SDK's pinned pre-increment `updateFreeSpin.amount` sequence must remain `0..total-1`.
+- The reported Free Spin total may increase on retrigger, but must never decrease; the final update must report the final awarded total.
+- Retriggers remain limited to three.
+
+The first run (#233) correctly failed because its new assertion incorrectly required the FS total to remain constant even after a retrigger. The SDK-native corpus exposed this on multiple feature seeds, including Super Free Spins seed 89. The assertion was corrected to require a monotonic nondecreasing total and the final awarded total. This was a test expectation defect, not a production game-code change.
+
+Pinned SDK Runtime Compatibility run #234 for commit `e4e6637a182c02bb502f6f4237f7d5cc2d5abbac` passed: **54 tests passed**.
