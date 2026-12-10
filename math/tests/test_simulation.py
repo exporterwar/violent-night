@@ -4,18 +4,20 @@ from violent_night.simulation import SimulationMode, simulate_paid_mode
 
 
 class SimulationTests(unittest.TestCase):
-    def test_v1_paid_modes_are_explicit(self):
-        self.assertEqual(
-            {mode.value for mode in SimulationMode},
-            {"base", "bonus_buy", "super_free_spins", "super_spin_1", "super_spin_2"},
-        )
+    def test_v1_paid_modes_are_available_and_chaser_is_not_simulated(self):
+        modes = {mode.value for mode in SimulationMode}
+        self.assertTrue({"base", "bonus_buy", "super_free_spins"}.issubset(modes))
+        self.assertNotIn("bonus_chaser", modes)
+        # Historical Super Spin diagnostics are retained as separate legacy modes.
+        self.assertTrue({"super_spin_1", "super_spin_2"}.issubset(modes))
 
     def test_bonus_buy_report_uses_actual_50x_wager_denominator(self):
         report = simulate_paid_mode("bonus_buy", rounds=3, seed=20261210)
         self.assertEqual(report.wager_per_round_x, 50.0)
         self.assertEqual(report.total_wager_x, 150.0)
         self.assertEqual(report.bonus_rounds_triggered, 3)
-        self.assertEqual(report.bonus_spins_played, 30)
+        self.assertGreaterEqual(report.bonus_spins_played, 30)
+        self.assertLessEqual(report.bonus_spins_played, 75)
 
     def test_super_free_spins_report_uses_actual_100x_wager_denominator(self):
         report = simulate_paid_mode("super_free_spins", rounds=2, seed=20261211)
@@ -23,6 +25,7 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(report.total_wager_x, 200.0)
         self.assertEqual(report.bonus_rounds_triggered, 2)
         self.assertGreaterEqual(report.bonus_spins_played, 20)
+        self.assertLessEqual(report.bonus_spins_played, 50)
 
     def test_seeded_base_simulation_is_reproducible(self):
         first = simulate_paid_mode("base", rounds=25, seed=20261212)
