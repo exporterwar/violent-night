@@ -122,14 +122,10 @@ class GameCalculations(Executables):
                 clipped_win = min(original_win, allowed)
                 win["win"] = clipped_win
 
-                # Web SDK winInfo renders winWithoutMult * globalMult,
-                # not the top-level win field. Keep the event payload's
-                # displayed amount identical to the capped settlement.
-                # The pinned Web SDK renders winWithoutMult * globalMult.
-                # clusterMult is already reflected in winWithoutMult by the
-                # Math SDK's cluster evaluator, so do not multiply it again.
+                # Keep the frontend's displayed amount equal to the
+                # clipped settlement, including a partially paid cluster.
                 display_multiplier = float(win.get("meta", {}).get("globalMult", 1))
-                if display_multiplier > 0 and original_win > 0 and clipped_win < original_win:
+                if display_multiplier > 0:
                     win["meta"]["winWithoutMult"] = clipped_win / display_multiplier
 
                 paid += clipped_win
