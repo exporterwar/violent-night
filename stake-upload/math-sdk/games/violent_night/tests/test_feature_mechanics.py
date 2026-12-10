@@ -63,19 +63,24 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual([w["win"] for w in wins], [16.0, 4.0])
         self.assertEqual(self.state.bonus_multiplier, 8)
 
-    def test_multiplier_progression_carries_between_free_spins_until_retrigger(self):
-        # Python keeps BonusFeatureState between spins; the SDK must do the same.
-        # Only the retrigger handler may reset Natural/Regular Bonus progression.
-        with patch("game_executables.GameCalculations.reset_fs_spin", lambda state: None, create=True):
-            for mode in ("base", "bonus_buy", "super_free_spins"):
-                with self.subTest(mode=mode):
-                    self.state.betmode = mode
-                    self.state.bonus_multiplier = 8
-                    self.state.bonus_connection_count = 3
-                    self.state.reset_fs_spin()
-                    self.assertEqual(self.state.bonus_multiplier, 8)
-                    self.assertEqual(self.state.bonus_connection_count, 3)
-                    self.assertEqual(self.state.bonus_spins_awarded, self.state.tot_fs)
+    def test_multiplier_progression_carries_through_real_sdk_free_spin_reset(self):
+        # Exercise the pinned SDK reset implementation, not a mocked parent.
+        for mode in ("base", "bonus_buy", "super_free_spins"):
+            with self.subTest(mode=mode):
+                self.state.betmode = mode
+                self.state.tot_fs = 10
+                self.state.bonus_multiplier = 8
+                self.state.bonus_connection_count = 3
+                self.state._seen_scatter_ids = {1, 2, 3, 4}
+                self.state._seen_scatter_objects = {1: object()}
+                self.state._scatter_positions_seen = [{"reel": 0, "row": 0}]
+                self.state.reset_fs_spin()
+                self.assertEqual(self.state.bonus_multiplier, 8)
+                self.assertEqual(self.state.bonus_connection_count, 3)
+                self.assertEqual(self.state.bonus_spins_awarded, self.state.tot_fs)
+                self.assertEqual(self.state.count_unique_scatter_symbols(), 0)
+                self.assertEqual(self.state.fs, 0)
+                self.assertEqual(self.state.gametype, self.state.config.freegame_type)
 
     def test_wild_is_assigned_once_in_configured_symbol_order(self):
         class FakeSymbol:
