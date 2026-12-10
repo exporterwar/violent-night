@@ -33,7 +33,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         wins = self.wins()
         self.state.settle_violent_night_connections(wins)
         self.assertEqual([w["win"] for w in wins], [4.0, 4.0])
-        self.assertEqual([w["meta"]["globalMult"] for w in wins], [1, 2])
+        self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
         self.assertEqual(self.state.bonus_multiplier, 4)
 
     def test_super_free_spins_first_connection_pays_two_x(self):

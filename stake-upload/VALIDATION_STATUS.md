@@ -6,7 +6,7 @@
 | Pinned Math SDK adapter | Copied; recent event changes are source-level only |
 | Math ↔ Web event names | Audited against pinned cluster app |
 | Math runtime tests | Not run; queued Actions runner issue remains |
-| Math feature lifecycle | Not runtime-certified |
+| Math feature lifecycle | Not runtime-certified; source/API review incomplete |
 | Reel/paytable calibration | Not started; provisional |
 | LUT optimization | Not started |
 | Math publish files (index/LUT/books) | Not generated |
@@ -17,6 +17,11 @@
 | RGS playback/staging | Not tested |
 | Bonus Chaser player-stop contract | Unresolved; excluded from upload |
 | Studio upload/acceptance | Not done |
+
+## Static review notes
+- Corrected the regular-bonus test's expected multipliers to match the method's intentional low-to-high settlement while preserving the caller's original wins-list order. The input list is not reordered; its first entry therefore receives 2× and its second entry receives the activation-only 1× in that test.
+- SDK documentation confirms `Book.add_event(event)` is the event append API and that game-specific hooks belong in `game_executables.py` / `game_calculations.py`. This supports the helper's append mechanism at a documentation level only; pinned-revision runtime compatibility and event playback remain unverified.
+- `run.py` remains deliberately gated; do not generate books from provisional strips/paytable.
 
 ## Next gates
 1. Resolve CI queue / obtain runnable pinned SDK environment.
