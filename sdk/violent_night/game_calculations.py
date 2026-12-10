@@ -105,9 +105,22 @@ class GameCalculations(Executables):
             )
             paid = 0.0
             for win in ordered_for_cap:
+                original_win = float(win.get("win", 0))
                 allowed = max(0.0, remaining_cap - paid)
-                win["win"] = min(float(win.get("win", 0)), allowed)
-                paid += win["win"]
+                clipped_win = min(original_win, allowed)
+                win["win"] = clipped_win
+
+                # Web SDK winInfo renders winWithoutMult * globalMult,
+                # not the top-level win field. Keep the event payload's
+                # displayed amount identical to the capped settlement.
+                multiplier = (
+                    float(win.get("meta", {}).get("globalMult", 1))
+                    * float(win.get("meta", {}).get("clusterMult", 1))
+                )
+                if multiplier > 0 and original_win > 0 and clipped_win < original_win:
+                    win["meta"]["winWithoutMult"] = clipped_win / multiplier
+
+                paid += clipped_win
             total_win = paid
 
         return_data["totalWin"] = total_win
