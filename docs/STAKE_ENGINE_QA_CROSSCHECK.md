@@ -290,3 +290,15 @@ This is stronger lifecycle smoke coverage, but it is still not RNG distribution 
 Expanded the generated-round replay corpus from one to five deterministic seeds in each paid feature mode (Regular Bonus Buy and Super Free Spins), while retaining the bounded Base seed search that must find and replay a genuine Natural Bonus. Pinned SDK Runtime Compatibility run #224 for commit `289ce24b4953d49b01d0f03f71da4354000f468b` passed: **49 tests passed**.
 
 The replay remains a targeted deterministic integration sample. It does not replace large-scale seeded outcome analysis, RNG distribution validation, complete generated-book parity, or independent RGS verification.
+
+
+### SDK edge-case assertions — CI run #226
+
+Added three pinned-SDK adapter tests:
+- **512× multiplier ceiling:** twelve sequential SDK connection settlements verify progression `2,4,8,16,32,64,128,256,512,512,512,512`.
+- **Retrigger ceiling:** invokes the actual SDK adapter retrigger handler four times with qualifying unique-Scatter state; exactly three +5 awards are emitted, for 25 total awarded spins including the initial ten.
+- **50,000× round cap:** sends a full 7×7 RAVEN board through the actual SDK `get_clusters_update_wins()` calculation path with 49,999.9× already accumulated; verifies the last connection is clipped to 0.1× and cumulative running payout ends at exactly 50,000×.
+
+Pinned SDK Runtime Compatibility run #226 for commit `b75e7e0f6f07d9c9bda81183cecd48ec315c6dd8` passed: **52 tests passed**.
+
+These cap/multiplier/retrigger edge cases exercise actual SDK adapter methods and state, but the constructed edge fixtures are not naturally generated complete `run_spin` outcomes. The seeded full-round replay corpus remains a separate smoke sample. The Scatter object-identity test likewise exercises the SDK's real tumble and object tracking using a controlled deterministic board. No claim of full RNG-distribution parity is made.
