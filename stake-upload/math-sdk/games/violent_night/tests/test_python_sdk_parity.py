@@ -3,13 +3,17 @@ import random
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
 PYTHON_MATH_SOURCE = REPOSITORY_ROOT / "math" / "src"
 if str(PYTHON_MATH_SOURCE) not in sys.path:
     sys.path.insert(0, str(PYTHON_MATH_SOURCE))
 
-from violent_night.bonus_features import settle_bonus_connections, start_bonus_features
+from violent_night.bonus import BonusState, apply_retrigger
+from violent_night.bonus_features import (
+    BonusConnectionTracker, settle_bonus_connections, start_bonus_features,
+)
 from violent_night.cascade import CascadeResult, CascadeStep
 from violent_night.evaluator import Win, evaluate_grid
 from violent_night.grid import Grid, Position
@@ -213,6 +217,202 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                 normalize(expected),
                 msg=f"SDK/Python cluster mismatch on seeded board {board_index}",
             )
+
+
+    def test_connection_multiplier_event_trace_matches_python_order(self):
+        config = GameConfig()
+        grid = Grid([["SCATTER"] * 7 for _ in range(7)])
+        steps = (
+            (
+                Win("K", tuple(Position(0, col) for col in range(5)), 5, 0.30),
+                Win("A", tuple(Position(1, col) for col in range(5)), 5, 0.20),
+            ),
+            (
+                Win("RAVEN", tuple(Position(2, col) for col in range(5)), 5, 0.60),
+            ),
+        )
+
+        for mode, starting_multiplier in (("bonus_buy", 1), ("super_free_spins", 2)):
+            with self.subTest(mode=mode):
+                state = GameState(config)
+                state.betmode = mode
+                state.reset_violent_night_feature_state()
+                python_multiplier = starting_multiplier
+                expected_event_trace = []
+                sdk_event_trace = []
+
+                for step_wins in steps:
+                    ordered = sorted(
+                        step_wins,
+                        key=lambda win: (
+                            win.payout_x,
+                            win.symbol_id,
+                            tuple(sorted((p.row, p.column) for p in win.positions)),
+                        ),
+                    )
+                    for win in ordered:
+                        expected_event_trace.append(python_multiplier)
+                        python_multiplier = min(python_multiplier * 2, 512)
+
+                    sdk_wins = [
+                        {
+                            "symbol": win.symbol_id,
+                            "win": win.payout_x,
+                            "positions": [
+                                {"reel": position.column, "row": position.row}
+                                for position in win.positions
+                            ],
+                            "meta": {
+                                "winWithoutMult": win.payout_x,
+                                "clusterMult": 1,
+                            },
+                        }
+                        for win in step_wins
+                    ]
+                    with patch(
+                        "game_executables.update_global_mult_event",
+                        side_effect=lambda current: sdk_event_trace.append(
+                            current.global_multiplier
+                        ),
+                    ):
+                        state.settle_violent_night_connections(sdk_wins)
+
+                self.assertEqual(sdk_event_trace, expected_event_trace)
+                self.assertEqual(state.bonus_multiplier, python_multiplier)
+                self.assertEqual(state.bonus_connection_count, len(expected_event_trace))
+
+    def test_simultaneous_connection_cap_allocation_matches_python_tracker(self):
+        config = GameConfig()
+        config.wincap = 0.25
+        state = GameState(config)
+        state.gametype = config.freegame_type
+        state.global_multiplier = 1
+        state.bonus_multiplier = 1
+        state.bonus_connection_count = 0
+        state.win_manager.running_bet_win = 0.0
+        state.win_manager.tumble_win = 0.0
+        config.paytable = {(5, "A"): 0.20, (5, "K"): 0.30}
+
+        class Symbol:
+            def __init__(self, name):
+                self.name = name
+                self.explode = False
+
+            def check_attribute(self, key):
+                return key == "wild" and self.name == "WILD"
+
+        state.board = [
+            [Symbol("SCATTER") for _ in range(7)]
+            for _ in range(7)
+        ]
+        for reel in range(5):
+            state.board[reel][0] = Symbol("A")
+            state.board[reel][6] = Symbol("K")
+
+        python_wins = (
+            Win("A", tuple(Position(0, col) for col in range(5)), 5, 0.20),
+            Win("K", tuple(Position(6, col) for col in range(5)), 5, 0.30),
+        )
+        tracker = BonusConnectionTracker(
+            start_bonus_features("bonus_buy"),
+            payout_cap_x=0.25,
+        )
+        python_step_payout, stopped = tracker.settle_step(python_wins)
+        self.assertTrue(stopped)
+        self.assertAlmostEqual(python_step_payout, 0.25)
+
+        state.get_clusters_update_wins()
+        sdk_payouts = {
+            win["symbol"]: win["win"]
+            for win in state.win_data["wins"]
+        }
+        python_payouts = {"A": 0.20, "K": 0.05}
+        self.assertEqual(set(sdk_payouts), set(python_payouts))
+        for symbol, expected in python_payouts.items():
+            self.assertAlmostEqual(sdk_payouts[symbol], expected)
+        self.assertAlmostEqual(state.win_data["totalWin"], python_step_payout)
+        self.assertEqual(state.bonus_multiplier, tracker.feature.multiplier)
+        self.assertEqual(state.bonus_connection_count, tracker.feature.connection_count)
+
+    def test_cascade_scatter_identity_count_matches_sdk_object_tracking(self):
+        rows = [["Q"] * 7 for _ in range(7)]
+        rows[0][:5] = ["A"] * 5
+        for column in range(4):
+            rows[1][column] = "SCATTER"
+        python_grid = Grid(rows)
+
+        def refill(column, count):
+            values = ["SCATTER" if column == 0 else "Q"]
+            return values[:count]
+
+        python_result = resolve_cascades(
+            python_grid,
+            rules=DEFAULT_RULES,
+            draw_symbols_for_column=refill,
+        )
+        self.assertEqual(python_result.unique_scatter_count, 5)
+
+        class Symbol:
+            def __init__(self, name):
+                self.name = name
+
+            def check_attribute(self, key):
+                return key == "scatter" and self.name == "SCATTER"
+
+        state = GameState(GameConfig())
+        initial_board = [
+            [Symbol(python_grid.rows[row][reel]) for row in range(7)]
+            for reel in range(7)
+        ]
+        state.board = initial_board
+        state.reset_scatter_spin()
+        state.observe_scatter_symbols()
+        self.assertEqual(state.count_unique_scatter_symbols(), 4)
+
+        refilled_board = []
+        for reel in range(7):
+            refill_symbol = Symbol("SCATTER" if reel == 0 else "Q")
+            refilled_board.append([refill_symbol] + initial_board[reel][1:])
+        state.board = refilled_board
+        state.observe_scatter_symbols()
+        self.assertEqual(state.count_unique_scatter_symbols(), python_result.unique_scatter_count)
+
+    def test_retrigger_event_and_spin_state_match_python_bonus_state(self):
+        python_bonus = BonusState(
+            active=True,
+            mode="natural_bonus",
+            spins_remaining=3,
+            spins_awarded_total=10,
+            retriggers=1,
+        )
+        python_updated = apply_retrigger(python_bonus, 5)
+        self.assertEqual(python_updated.spins_remaining, 8)
+        self.assertEqual(python_updated.spins_awarded_total, 15)
+        self.assertEqual(python_updated.retriggers, 2)
+
+        state = GameState(GameConfig())
+        state.tot_fs = 3
+        state.bonus_spins_awarded = 10
+        state.bonus_retriggers = 1
+        state._seen_scatter_ids = {1, 2, 3, 4, 5}
+        state.special_syms_on_board = {
+            "scatter": [
+                {"reel": index, "row": 1}
+                for index in range(5)
+            ]
+        }
+        with patch("game_executables.fs_trigger_event") as event:
+            state.update_fs_retrigger_amt()
+
+        self.assertEqual(state.tot_fs, python_updated.spins_remaining)
+        self.assertEqual(state.bonus_spins_awarded, python_updated.spins_awarded_total)
+        self.assertEqual(state.bonus_retriggers, python_updated.retriggers)
+        event.assert_called_once_with(
+            state,
+            basegame_trigger=False,
+            freegame_trigger=True,
+        )
+
 
 
 if __name__ == "__main__":
