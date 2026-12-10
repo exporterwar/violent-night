@@ -8,6 +8,9 @@ on:
   pull_request:
     paths:
       - "sdk/violent_night/**"
+      - "stake-upload/math-sdk/games/violent_night/**"
+      - "stake-upload/spec/OWNER_APPROVED_RULESET.md"
+      - "stake-upload/VALIDATION_STATUS.md"
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
@@ -16,6 +19,9 @@ on:
   push:
     paths:
       - "sdk/violent_night/**"
+      - "stake-upload/math-sdk/games/violent_night/**"
+      - "stake-upload/spec/OWNER_APPROVED_RULESET.md"
+      - "stake-upload/VALIDATION_STATUS.md"
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
@@ -47,7 +53,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -e .
       - name: Install VIOLENT NIGHT game into pinned SDK checkout
-        run: cp -R sdk/violent_night .vendor/math-sdk/games/violent_night
+        run: cp -R stake-upload/math-sdk/games/violent_night .vendor/math-sdk/games/violent_night
       - name: Compile SDK and game source
         working-directory: .vendor/math-sdk
         run: |
