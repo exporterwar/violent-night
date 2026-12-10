@@ -15,6 +15,15 @@ class ReelStripSamplerTests(unittest.TestCase):
             self.assertTrue(any("WILD" in strip for strip in strips))
             self.assertTrue(any("SCATTER" in strip for strip in strips))
 
+    def test_br0_scatter_stops_are_not_stacked_within_a_visible_board(self):
+        strips = load_repository_reel_strips("BR0")
+        for reel_number, strip in enumerate(strips, start=1):
+            positions = [index for index, symbol in enumerate(strip) if symbol == "SCATTER"]
+            self.assertEqual(len(positions), 2)
+            distance = (positions[1] - positions[0]) % len(strip)
+            circular_distance = min(distance, len(strip) - distance)
+            self.assertGreaterEqual(circular_distance, 7, f"BR0 reel {reel_number} has stacked Scatters")
+
     def test_draw_grid_uses_seven_consecutive_symbols_per_reel(self):
         strip = ("A", "K", "Q", "J", "MASK", "RAVEN", "WILD", "SCATTER", "A")
         sampler = ReelStripSampler(random.Random(123), [strip] * 7)
