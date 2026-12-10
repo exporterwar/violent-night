@@ -30,12 +30,17 @@ from utils.rgs_verification import (
 
 
 MODES = ("base", "bonus_buy", "super_free_spins")
-ROUNDS_PER_MODE = 100_000
+ROUNDS_PER_MODE = 50_000
 THREADS = 4
 # Five repeats deliberately exercise the SDK's multi-batch force-key lifecycle.
 # VIOLENT NIGHT's BetMode adapter keeps the pinned SDK's keys mutable between batches.
 BATCH_SIZE = 5_000
 RUST_THREADS = 4
+DIAGNOSTIC_OPTIMIZER_PARAMETERS = {
+    "num_show": 100,
+    "num_per_fence": 500,
+    "sim_trials": 500,
+}
 
 
 def main() -> None:
@@ -46,6 +51,10 @@ def main() -> None:
     config = GameConfig()
     OptimizationSetup(config)
     game = GameState(config)
+    for mode in MODES:
+        config.opt_params[mode]["parameters"].update(
+            DIAGNOSTIC_OPTIMIZER_PARAMETERS
+        )
 
     rust_version = subprocess.run(
         ["rustc", "--version"], check=True, capture_output=True, text=True
@@ -127,6 +136,7 @@ def main() -> None:
         "rust": rust_version,
         "cargo": cargo_version,
         "rounds_per_mode": ROUNDS_PER_MODE,
+        "diagnostic_optimizer_parameters": DIAGNOSTIC_OPTIMIZER_PARAMETERS,
         "modes": list(MODES),
         "target_rtp": 0.965,
         "rgs_payout_increment": "0.10x",
