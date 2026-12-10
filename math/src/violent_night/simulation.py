@@ -53,9 +53,12 @@ class ModeSimulationReport:
     total_wager_x: float
     total_return_x: float
     observed_rtp: float
+    observed_rtp_percent: float
     standard_error_rtp: float
     ci95_low: float
     ci95_high: float
+    ci95_low_percent: float
+    ci95_high_percent: float
     hit_frequency: float
     sample_variance_return_x2: float
     average_return_per_round_x: float
@@ -64,6 +67,8 @@ class ModeSimulationReport:
     bonus_rounds_triggered: int
     bonus_spins_played: int
     super_spin_spins_played: int
+    base_game_return_x: float
+    free_spin_return_x: float
     feature_entry_board_return_x: float
     average_cascades_per_round: float
 
@@ -102,9 +107,7 @@ def _run_feature_entry_board(
     )
     if result.unique_scatter_count < 4:
         raise RuntimeError("forced Bonus Buy entry board failed the 4-Scatter trigger")
-    settlement = settle_win(
-        mode, result.total_payout_x, wager_x, rules=rules
-    )
+    settlement = settle_win(mode, result.total_payout_x, wager_x, rules=rules)
     return settlement.awarded_win_x, len(result.steps), requested_scatters
 
 
@@ -187,7 +190,7 @@ def simulate_paid_mode(
     rng = random.Random(seed)
     returns: list[float] = []
     bonus_triggers = bonus_spins = super_spin_spins = cascade_total = cap_hits = 0
-    feature_entry_board_return = 0.0
+    base_game_return = free_spin_return = feature_entry_board_return = 0.0
 
     for _ in range(rounds):
         round_win = 0.0
@@ -198,6 +201,7 @@ def simulate_paid_mode(
                 rng, BONUS_BUY_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules
             )
             round_win = entry_win
+            base_game_return += entry_win
             feature_entry_board_return += entry_win
             cascade_total += entry_cascades
             bonus_triggers += 1
@@ -206,6 +210,7 @@ def simulate_paid_mode(
                     state, feature, rng, wager, round_win, paid_mode, rules
                 )
                 round_win += earned
+                free_spin_return += earned
                 bonus_spins += played
                 cascade_total += cascades
 
@@ -216,6 +221,7 @@ def simulate_paid_mode(
                 rng, SUPER_FREE_SPINS_ENTRY_SCATTER_WEIGHTS, wager, paid_mode, rules
             )
             round_win = entry_win
+            base_game_return += entry_win
             feature_entry_board_return += entry_win
             cascade_total += entry_cascades
             bonus_triggers += 1
@@ -224,6 +230,7 @@ def simulate_paid_mode(
                     state, feature, rng, wager, round_win, paid_mode, rules
                 )
                 round_win += earned
+                free_spin_return += earned
                 bonus_spins += played
                 cascade_total += cascades
 
@@ -234,6 +241,7 @@ def simulate_paid_mode(
             round_win, played, cascades = _run_super_spin(
                 entry, paid_mode, wager, rng, rules
             )
+            base_game_return += round_win
             super_spin_spins += played
             cascade_total += cascades
 
@@ -244,10 +252,9 @@ def simulate_paid_mode(
                 rules=rules,
                 draw_symbols_for_column=sampler.refill_symbols_for_column,
             )
-            settled = settle_win(
-                paid_mode, result.total_payout_x, wager, rules=rules
-            )
+            settled = settle_win(paid_mode, result.total_payout_x, wager, rules=rules)
             round_win = settled.awarded_win_x
+            base_game_return += round_win
             cascade_total += len(result.steps)
             trigger = detect_bonus_trigger(result.unique_scatter_count)
             if trigger.triggered and round_win < rules.max_win_x:
@@ -257,6 +264,7 @@ def simulate_paid_mode(
                     state, feature, rng, wager, round_win, paid_mode, rules
                 )
                 round_win += earned
+                free_spin_return += earned
                 bonus_spins += played
                 cascade_total += cascades
                 bonus_triggers += 1
@@ -274,6 +282,8 @@ def simulate_paid_mode(
     total_wager = wager * rounds
     rtp = mean / wager
     se_rtp = se_return / wager
+    ci_low = max(0.0, rtp - 1.96 * se_rtp)
+    ci_high = rtp + 1.96 * se_rtp
     reel_sets = "BR0+FR0" if mode in (
         SimulationMode.BASE, SimulationMode.BONUS_BUY, SimulationMode.SUPER_FREE_SPINS
     ) else "BR0"
@@ -286,9 +296,11 @@ def simulate_paid_mode(
         seed=seed, rounds=rounds,
         wager_per_round_x=wager, total_wager_x=total_wager,
         total_return_x=sum(returns), observed_rtp=rtp,
+        observed_rtp_percent=rtp * 100.0,
         standard_error_rtp=se_rtp,
-        ci95_low=max(0.0, rtp - 1.96 * se_rtp),
-        ci95_high=rtp + 1.96 * se_rtp,
+        ci95_low=ci_low, ci95_high=ci_high,
+        ci95_low_percent=ci_low * 100.0,
+        ci95_high_percent=ci_high * 100.0,
         hit_frequency=sum(value > 0 for value in returns) / rounds,
         sample_variance_return_x2=variance,
         average_return_per_round_x=mean,
@@ -297,6 +309,8 @@ def simulate_paid_mode(
         bonus_rounds_triggered=bonus_triggers,
         bonus_spins_played=bonus_spins,
         super_spin_spins_played=super_spin_spins,
+        base_game_return_x=base_game_return,
+        free_spin_return_x=free_spin_return,
         feature_entry_board_return_x=feature_entry_board_return,
         average_cascades_per_round=cascade_total / rounds,
     )
