@@ -18,6 +18,8 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(report.bonus_rounds_triggered, 3)
         self.assertEqual(report.reel_sets_used, "BR0+FR0")
         self.assertGreaterEqual(report.feature_entry_board_return_x, 0)
+        self.assertAlmostEqual(report.observed_rtp_percent, report.observed_rtp * 100)
+        self.assertAlmostEqual(report.base_game_return_x + report.free_spin_return_x, report.total_return_x)
         self.assertGreaterEqual(report.bonus_spins_played, 1)
         self.assertLessEqual(report.bonus_spins_played, 75)
 
