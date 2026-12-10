@@ -478,6 +478,69 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             freegame_trigger=True,
         )
 
+    def test_sdk_multiplier_progression_stops_at_512x(self):
+        state = GameState(GameConfig())
+        state.betmode = "super_free_spins"
+        state.reset_violent_night_feature_state()
+        wins = [
+            {
+                "symbol": "A",
+                "win": 0.20,
+                "positions": [{"reel": index, "row": 0} for index in range(5)],
+                "meta": {"winWithoutMult": 0.20, "clusterMult": 1},
+            }
+            for _ in range(12)
+        ]
+        with patch("game_executables.update_global_mult_event"):
+            state.settle_violent_night_connections(wins)
+        self.assertEqual(
+            [win["meta"]["globalMult"] for win in wins],
+            [2, 4, 8, 16, 32, 64, 128, 256, 512, 512, 512, 512],
+        )
+        self.assertEqual(state.bonus_multiplier, 512)
+        self.assertEqual(state.bonus_connection_count, 12)
+
+    def test_sdk_retrigger_handler_enforces_exactly_three_awards(self):
+        state = GameState(GameConfig())
+        state.tot_fs = 10
+        state.bonus_spins_awarded = 10
+        state.bonus_retriggers = 0
+        state._seen_scatter_ids = {1, 2, 3, 4}
+        with patch.object(state, "emit_scatter_feature_event") as emit:
+            for expected_retriggers in (1, 2, 3):
+                state.update_fs_retrigger_amt()
+                self.assertEqual(state.bonus_retriggers, expected_retriggers)
+                self.assertEqual(state.tot_fs, 10 + 5 * expected_retriggers)
+            state.update_fs_retrigger_amt()
+        self.assertEqual(state.bonus_retriggers, 3)
+        self.assertEqual(state.bonus_spins_awarded, 25)
+        self.assertEqual(state.tot_fs, 25)
+        self.assertEqual(emit.call_count, 3)
+
+    def test_sdk_cluster_settlement_clips_last_connection_at_50000x_round_cap(self):
+        state = GameState(GameConfig())
+        state.betmode = "super_free_spins"
+        state.gametype = state.config.freegame_type
+        state.reset_violent_night_feature_state()
+        state.bonus_multiplier = 512
+        state.win_manager.running_bet_win = 49_999.9
+        state.board = [
+            [state.create_symbol("RAVEN") for _ in range(7)]
+            for _ in range(7)
+        ]
+
+        result = state.get_clusters_update_wins()
+        self.assertEqual(len(result["wins"]), 1)
+        self.assertAlmostEqual(result["totalWin"], 0.1, places=8)
+        self.assertAlmostEqual(result["wins"][0]["win"], 0.1, places=8)
+        self.assertAlmostEqual(
+            result["wins"][0]["meta"]["winWithoutMult"]
+            * result["wins"][0]["meta"]["globalMult"],
+            0.1,
+            places=8,
+        )
+        self.assertAlmostEqual(state.win_manager.running_bet_win, 50_000.0, places=8)
+
     @staticmethod
     def _symbol_name(name):
         return {"W": "WILD", "S": "SCATTER"}.get(name, name)
