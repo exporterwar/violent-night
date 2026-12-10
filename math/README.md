@@ -16,6 +16,8 @@ Python diagnostic engine for the owner-approved 7×7 Cluster Pays game. The comp
 
 ## Validation status
 
-The Math Engine Tests workflow passed 70 tests in Actions #116, including regression coverage for Scatter persistence through Free Spin retrigger processing. The paytable and symbol weights are provisional and not RTP-calibrated. Monte Carlo reports are diagnostics only and do not prove the exact RTP or rare-event probability of final discrete books.
+The Math Engine Tests workflow passed 70 tests in Actions #116, including regression coverage for Scatter persistence through Free Spin retrigger processing. The pinned Stake SDK runtime validation passed again in Actions #128. The paytable and symbol weights remain provisional and are not RTP-calibrated.
 
-The canonical Stake Engine adapter is in `../stake-upload/math-sdk/games/violent_night/`; its pinned runtime smoke tests passed in Actions #120. Full generated-book parity, complete Web SDK event playback, per-mode RTP calibration, RGS staging and Studio upload remain pending. Chaser's player-controlled stop remains a technical blocker for static precomputed books.
+The seeded simulation workflow is being rerun for the three approved modes (Base, Regular Bonus Buy and Super Free Spins). Its artifacts must be inspected before any calibration claim. Monte Carlo reports are diagnostics only and do not prove exact RTP or rare-event probability of final discrete books.
+
+The canonical Stake Engine adapter is in `../stake-upload/math-sdk/games/violent_night/`. Full generated-book parity, complete Web SDK event playback, per-mode RTP calibration, RGS staging and Studio upload remain pending. Chaser's player-controlled stop remains a technical blocker for static precomputed books.
