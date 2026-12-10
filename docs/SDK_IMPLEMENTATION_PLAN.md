@@ -11,7 +11,7 @@ Stake Engine precomputes outcomes. The Math SDK produces ordered books, per-mode
 ## Current implementation
 
 - Active working branch: feat/violent-night-clean-stake-package.
-- Python diagnostic engine implements the owner-approved rules; 82 math tests pass. Fixed-board Python/SDK cluster, Wild, paytable and multiplier progression parity tests pass.
+- Python diagnostic engine implements the owner-approved rules; 85 math tests pass. Fixed-board Python/SDK cluster, Wild, paytable and multiplier progression parity tests pass.
 - Canonical SDK candidate: stake-upload/math-sdk/games/violent_night/.
 - Pinned SDK runtime CI #138 passed actual Base, Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-config/cross-parity tests.
 - BR0/FR0 candidate strips preserve per-reel symbol counts, limit circular same-symbol runs to three and space Scatter stops by at least seven positions.
