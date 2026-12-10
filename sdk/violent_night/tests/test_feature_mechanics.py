@@ -283,7 +283,9 @@ class FeatureMechanicsTests(unittest.TestCase):
 
     def test_natural_bonus_uses_four_unique_scatters_across_cascades(self):
         self.state.gametype = self.state.config.basegame_type
-        self.state.repeat = False
+        # run_spin keeps repeat=True while feature checks happen; repeat is
+        # only cleared later by check_repeat after the round is settled.
+        self.state.repeat = True
         self.state._seen_scatter_ids = {1, 2, 3, 4}
         self.assertTrue(self.state.check_fs_condition())
         self.assertTrue(self.state.check_freespin_entry())
