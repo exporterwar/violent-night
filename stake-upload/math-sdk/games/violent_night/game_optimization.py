@@ -1,9 +1,10 @@
 """VIOLENT NIGHT per-mode optimization configuration.
 
-RTP shares are provisional engineering allocations; Base fence-frequency
-estimates are based on the current seeded diagnostic pilot. Neither is proof
-of final RTP. Search-count/scoring settings remain placeholders pending a
-criterion-level SDK book analysis. No publishing is authorized by this module.
+Stake Engine selects pre-generated outcomes using the weighted lookup table.
+The Rust optimizer adjusts outcome weights; reel-symbol counts are not the
+RTP calibration mechanism. RTP shares and Base hit-rate fences below are
+provisional inputs from a 10k diagnostic only, not final math. Optimizer
+parameters still require criterion-level book analysis. Publishing is blocked.
 """
 from optimization_program.optimization_config import (
     ConstructConditions,
@@ -11,6 +12,46 @@ from optimization_program.optimization_config import (
     ConstructScaling,
     verify_optimization_input,
 )
+
+
+def _validate_hit_rate_fences(mode_name: str, conditions: dict) -> None:
+    """Validate SDK hit-rate inputs as probabilities, not reciprocal odds.
+
+    Stake's optimizer expects hit rates in [0, 1] and all criteria to sum to
+    one. Exactly one criterion may use "x" for the remaining probability.
+    For a fence specified by RTP and average win, derive its hit rate as
+    RTP / average_win.
+    """
+    remainder_count = 0
+    known_probability = 0.0
+    for criterion, item in conditions.items():
+        hit_rate = item.get("hr")
+        if hit_rate == "x":
+            remainder_count += 1
+            continue
+        if hit_rate is None:
+            average_win = item.get("av_win")
+            rtp = item.get("rtp")
+            if average_win is None or rtp is None or average_win <= 0:
+                raise ValueError(
+                    f"{mode_name}/{criterion}: provide hr or both positive av_win and rtp"
+                )
+            hit_rate = float(rtp) / float(average_win)
+        if not isinstance(hit_rate, (int, float)) or not 0.0 <= hit_rate <= 1.0:
+            raise ValueError(
+                f"{mode_name}/{criterion}: hit rate must be a probability in [0, 1], "
+                f"got {hit_rate!r}"
+            )
+        known_probability += float(hit_rate)
+
+    if remainder_count != 1:
+        raise ValueError(
+            f"{mode_name}: exactly one hr='x' remainder fence is required"
+        )
+    if known_probability > 1.0 + 1e-12:
+        raise ValueError(
+            f"{mode_name}: explicit hit rates sum to {known_probability:.12f}, above 1"
+        )
 
 
 def _parameters() -> dict:
@@ -49,18 +90,20 @@ class OptimizationSetup:
                         av_win=game_config.wincap,
                         search_conditions=game_config.wincap,
                     ).return_dict(),
-                    # The forced-feature fence uses the observed 1.87% Natural
-                    # Bonus trigger rate from the 10k-round diagnostic pilot.
+                    # The latest 10k Base diagnostic (seed 20261210) triggered
+                    # 209 Natural Bonuses: observed feature-entry frequency 2.09%.
+                    # This is a provisional frequency estimate, not a final target.
                     "freegame": ConstructConditions(
                         rtp=0.814,
-                        hr=53.475935828877,
+                        hr=0.0209,
                         search_conditions={"symbol": "scatter"},
                     ).return_dict(),
-                    # The zero fence uses the observed 41.07% zero-return rate.
+                    # The same diagnostic hit 59.27%; hence 40.73% zero-return
+                    # rounds. Encode the probability, never its reciprocal odds.
                     "0": ConstructConditions(
                         rtp=0.0,
                         av_win=0.0,
-                        hr=2.434867299732165,
+                        hr=0.4073,
                         search_conditions=0,
                     ).return_dict(),
                     # Exactly one "x" fence is permitted: it fills the remaining
@@ -95,4 +138,6 @@ class OptimizationSetup:
                 "parameters": _parameters(),
             },
         }
+        for mode_name, mode_config in self.game_config.opt_params.items():
+            _validate_hit_rate_fences(mode_name, mode_config["conditions"])
         verify_optimization_input(self.game_config, self.game_config.opt_params)
