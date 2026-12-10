@@ -29,8 +29,8 @@ The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_AP
 | Python math unit tests | PASS in Actions #116 (commit cce3ee0): 70 tests, including the Scatter-persistence regression |
 | Python retrigger Scatter lifecycle defect | Fixed: retrigger Scatters remain on the final board; no extra tumble/refill is performed for retrigger processing |
 | Canonical Stake Math SDK adapter | Implemented as a candidate for Base, Regular Bonus Buy and Super Free Spins; Chaser excluded |
-| Pinned Stake SDK runtime smoke tests | PASS in Actions #120 at code baseline 5c888d1; real Base, Bonus Buy and Super Free Spins rounds executed |
-| SDK adapter unit tests and source/asset checks | PASS in Actions #120 |
+| Pinned Stake SDK runtime compatibility | PASS in Actions #120 and latest run #128; real Base, Bonus Buy and Super Free Spins rounds executed |
+| SDK adapter unit tests and source/asset checks | PASS in Actions #128 |
 | Natural/Regular 1× first connection and Super Free Spins 2× first connection | Implemented and covered by adapter tests |
 | Cascade-wide unique Scatter tracking and retrigger logic in SDK adapter | Implemented; full generated-book/event parity remains pending |
 | Bonus Chaser static-book/player-stop representation | BLOCKED; player-controlled stop semantics are not verified against RGS |
