@@ -29,6 +29,17 @@ DEFAULT_BONUS_FEATURE_CONFIG = BonusFeatureConfig()
 DEFAULT_BONUS_FEATURE_CONFIG.validate()
 
 
+def connection_order_key(win: Win) -> tuple[float, tuple[int, ...]]:
+    """Owner-approved order: base payout, then sorted 0-based row-major cells."""
+    return (
+        win.payout_x,
+        tuple(sorted(
+            position.row * DEFAULT_RULES.columns + position.column
+            for position in win.positions
+        )),
+    )
+
+
 def start_bonus_features(
     mode: str = "natural_bonus",
     config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
@@ -61,13 +72,7 @@ class BonusConnectionTracker:
         """
         self.config.validate()
         step_total = 0.0
-        ordered = sorted(
-            wins,
-            key=lambda item: (
-                item.payout_x,
-                tuple(sorted(position.row * 7 + position.column for position in item.positions)),
-            ),
-        )
+        ordered = sorted(wins, key=connection_order_key)
         for win in ordered:
             raw_adjusted = win.payout_x * self.feature.multiplier
             remaining = max(0.0, self.payout_cap_x - self.total_adjusted_payout_x - step_total)
