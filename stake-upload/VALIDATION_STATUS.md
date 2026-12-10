@@ -2,7 +2,7 @@
 
 Last checked: 2026-12-10.
 Working branch: feat/violent-night-clean-stake-package.
-Latest pinned SDK runtime CI: Actions #181, commit ec5727f224754539e2fee2562d746e1d12a9a57e.
+Latest pinned SDK runtime CI: Actions #187, commit 1f8696e6781b12a161138d882044115cb048c01b.
 Latest Python math tests: Actions #160, commit e244b702cd408159fa70aba1830c438e8cddab9b (86 tests).
 Latest complete expanded diagnostic workflow: Actions #133, commit e244b702cd408159fa70aba1830c438e8cddab9b (all three modes successful).
 
@@ -11,15 +11,15 @@ Latest complete expanded diagnostic workflow: Actions #133, commit e244b702cd408
 | Gate | Result | Evidence / scope |
 |---|---|---|
 | Python math unit tests | PASS | Actions #160: 86 tests, including Scatter persistence, payout-cap stop-before-refill, cap-suppressed retrigger, multiplier-adjusted cap settlement, reel spacing/count parity, RTP-percent/payout-quantile assertions and RGS 0.10x payout increments. |
-| Pinned Stake Math SDK runtime compatibility | PASS | Actions #181: pinned dependencies, source compilation, actual Base/Bonus Buy/Super Free Spins rounds, optimization configuration validation, and required SDK entry-point/reel-asset checks. |
-| SDK adapter and optimization-config tests | PASS | Actions #181: 39 tests, including max-win prevention of feature entry, zero-fence Free Spin reel routing, multi-batch force-key persistence, RGS payout increments, multiplier ordering, Wild allocation, Scatter/retrigger behavior, per-mode optimizer condition validation, fixed-board and 250 seeded-random-board Python/SDK cluster parity, full paytable parity and bonus multiplier progression parity. |
+| Pinned Stake Math SDK runtime compatibility | PASS | Actions #187: pinned dependencies, source compilation, actual Base/Bonus Buy/Super Free Spins rounds, optimization configuration validation, and required SDK entry-point/reel-asset checks. |
+| SDK adapter and optimization-config tests | PASS | Actions #187: 39 tests, including max-win prevention of feature entry, zero-fence Free Spin reel routing, multi-batch force-key persistence, RGS payout increments, multiplier ordering, Wild allocation, Scatter/retrigger behavior, per-mode optimizer condition validation, fixed-board and 250 seeded-random-board Python/SDK cluster parity, full paytable parity and bonus multiplier progression parity. |
 | Base diagnostic simulation | PASS — raw diagnostic only | Actions #133; artifact ID 16406593975; 10,000 rounds, seed 20261210. Raw observed RTP 2,308.732%; 95% CI 1,855.4179%–2,762.0461%; 68.58% at or below target return; 187 Natural Bonus triggers; 2,935 Free Spins; max round win 6,884.4×; zero cap hits. |
 | Regular Bonus Buy diagnostic | PASS — raw diagnostic only | Actions #133; artifact ID 16406893840; 2,500 rounds, seed 20261211; 50× cost. Raw observed RTP 2,438.58568%; 95% CI 2,337.1806%–2,539.9908%; 9.76% at or below target return; 38,165 Free Spins; max round win 7,450.1×; zero cap hits. |
 | Super Free Spins diagnostic | PASS — raw diagnostic only | Actions #133; artifact ID 16406738510; 2,500 rounds, seed 20261212; 100× cost. Raw observed RTP 2,951.3454%; 95% CI 2,851.6453%–3,051.0455%; 7.84% at or below target return; 38,665 Free Spins; max round win 13,054.6×; zero cap hits. |
 | Per-mode optimization configuration | PASS — structural validation only | Actions #181 invokes the pinned SDK's verify_optimization_input; each mode's target RTP contributions sum to 96.5%. The Base remainder-fence average is checked against the minimum nonzero payout. Fixed-board Python/SDK cluster, Wild, full paytable and multiplier progression parity tests also pass. A separate non-publishing Rust optimizer workflow has been added; current corrected diagnostic run is queued. No completed weighted-LUT evidence exists yet. |
-| Weighted-book RTP / integer LUT verification | NOT RUN | No final weighted books or LUTs exist. Raw Monte Carlo RTP is not final published RTP. |
+| Weighted-book RTP / integer LUT verification | IN PROGRESS — non-publishing diagnostic | Workflow #7 is running; no completed weighted-LUT evidence exists yet. Generated files remain isolated to the runner/artifact. |
 | RGS payout increments | PASS — provisional paytable only | Python and SDK now enforce the pinned verifier's 0.10× increments; paytable remains provisional and is not owner-certified math. |
-| Client Vite/Svelte production build | PASS | Actions #5; corrected missing Svelte Vite plugin configuration and removed npm cache dependency on an absent lockfile. This validates compilation only, not game integration. |
+| Client Vite/Svelte production build | PASS | Actions #8; corrected missing Svelte Vite plugin configuration and removed npm cache dependency on an absent lockfile. This validates compilation only, not game integration. |
 | Full generated-book/event parity | PENDING | SDK smoke tests do not prove complete generated-book parity or Web SDK event playback. |
 
 ## Expanded payout-distribution diagnostics
@@ -68,8 +68,8 @@ Additional return breakdown:
 | Pinned SDK weighted-LUT optimizer execution | Non-publishing diagnostic workflow added; corrected run pending |
 | Per-mode 96.5% weighted RTP and integer LUT verification | Pending actual optimizer run and independent checks |
 | Generate and verify index.json, LUT CSV and book JSONL/JSONL.ZST | Blocked pending parity and optimizer success |
-| Client visual demo build | PASS: Actions #5; client remains a local Math.random()/demo-credit prototype, not a live SDK/RGS client |
-| Full Web SDK app fork/build and typed event playback | Not integrated; guide/targeted retrigger patch only |
+| Client visual demo build | PASS: Actions #8; client remains a local Math.random()/demo-credit prototype, not a live SDK/RGS client |
+| Full Web SDK app fork/build and typed event playback | Not integrated; Super Free Spins/retrigger compatibility patch is implemented; pinned Cluster workspace build pending |
 | Confirm provider/Studio bet-mode key | Pending |
 | RGS staging, interrupted-round recovery and reconnect tests | Not tested |
 | Bonus Chaser player-stop/RGS pricing contract | Unresolved; excluded from upload modes |
