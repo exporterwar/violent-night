@@ -59,9 +59,10 @@ jobs:
         run: python games/violent_night/optimizer_diagnostic.py
 
       - name: Upload diagnostic-only generated math and verification summary
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: violent-night-non-publishing-optimizer-diagnostic
           path: .vendor/math-sdk/games/violent_night/library/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
