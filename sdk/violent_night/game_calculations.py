@@ -87,6 +87,18 @@ class GameCalculations(Executables):
             self.settle_violent_night_connections(return_data["wins"])
             total_win = sum(win["win"] for win in return_data["wins"])
 
+        # The pinned Web SDK's winInfo renderer displays
+        # meta.winWithoutMult * meta.globalMult. Math SDK cluster evaluation
+        # keeps the symbol paytable value in winWithoutMult and stores the
+        # symbol/board multiplier separately in clusterMult. Normalize the
+        # display base to the settled per-connection payout before the cap
+        # pass, so the frontend amount equals the Math SDK win field in every
+        # mode (including Base Game and non-clipped Free Spins).
+        for win in return_data["wins"]:
+            display_multiplier = float(win.get("meta", {}).get("globalMult", 1))
+            if display_multiplier > 0:
+                win["meta"]["winWithoutMult"] = float(win.get("win", 0)) / display_multiplier
+
         # Enforce the overall round cap against the remaining round allowance.
         # The SDK's stock wincap check stops later tumbles but does not clip a
         # single simultaneous cluster evaluation before it enters WinManager.
