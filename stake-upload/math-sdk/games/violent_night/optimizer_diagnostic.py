@@ -81,7 +81,7 @@ def main() -> None:
     stats_path = library / "stats_summary.json"
     stats_data = json.loads(stats_path.read_text(encoding="utf-8"))
     stats_objects = [
-        SimpleNamespace(name=mode, **stats_data[mode])
+        SimpleNamespace(**{**stats_data[mode], "name": mode})
         for mode in MODES
     ]
     submission_issues = verify_submission_limits(stats_objects)
