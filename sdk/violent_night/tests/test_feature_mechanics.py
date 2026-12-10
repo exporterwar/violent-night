@@ -68,6 +68,39 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertIn((3, 3), clusters["A"][0])
         self.assertNotIn((3, 3), clusters["K"][0])
 
+    def test_overall_win_cap_clips_simultaneous_cluster_payout(self):
+        self.state.config.wincap = 10.0
+        self.state.win_manager.running_bet_win = 8.0
+        self.state.board = []
+        self.state.gametype = self.state.config.basegame_type
+        self.state.global_multiplier = 1
+        self.state.config.paytable = {(5, "A"): 5.0, (5, "K"): 8.0}
+        self.state.win_manager.update_spinwin = lambda amount: None
+        self.state.win_manager.tumble_win = 0
+        self.state.get_clusters_with_ordered_single_use_wilds = lambda: {
+            "A": [[(0, 0)] * 5],
+            "K": [[(0, 1)] * 5],
+        }
+
+        class FakeSymbol:
+            explode = False
+            def check_attribute(self, key):
+                return False
+
+        self.state.board = [[FakeSymbol(), FakeSymbol()]]
+        with patch("game_calculations.Cluster.evaluate_clusters") as evaluate:
+            evaluate.return_value = (
+                self.state.board,
+                {"totalWin": 13.0, "wins": [
+                    {"symbol": "A", "win": 5.0, "positions": [], "meta": {"winWithoutMult": 5.0, "clusterMult": 1, "globalMult": 1}},
+                    {"symbol": "K", "win": 8.0, "positions": [], "meta": {"winWithoutMult": 8.0, "clusterMult": 1, "globalMult": 1}},
+                ]},
+                13.0,
+            )
+            self.state.get_clusters_update_wins()
+        self.assertEqual(self.state.win_data["totalWin"], 2.0)
+        self.assertEqual(sum(w["win"] for w in self.state.win_data["wins"]), 2.0)
+
     def test_connection_multiplier_caps_at_512(self):
         self.state.bonus_multiplier = 512
         self.state.bonus_connection_count = 1
