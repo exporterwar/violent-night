@@ -8,8 +8,10 @@ PYTHON_MATH_SOURCE = REPOSITORY_ROOT / "math" / "src"
 if str(PYTHON_MATH_SOURCE) not in sys.path:
     sys.path.insert(0, str(PYTHON_MATH_SOURCE))
 
-from violent_night.evaluator import evaluate_grid
-from violent_night.grid import Grid
+from violent_night.bonus_features import settle_bonus_connections, start_bonus_features
+from violent_night.cascade import CascadeResult, CascadeStep
+from violent_night.evaluator import Win, evaluate_grid
+from violent_night.grid import Grid, Position
 from violent_night.rules import DEFAULT_RULES, SymbolKind
 from game_config import GameConfig
 from gamestate import GameState
@@ -23,6 +25,76 @@ class PythonSdkClusterParityTests(unittest.TestCase):
 
         def check_attribute(self, key):
             return key == "wild" and self.name == "WILD"
+
+    def test_bonus_connection_order_and_multiplier_progression_match_python_engine(self):
+        config = GameConfig()
+        grid = Grid([["SCATTER"] * 7 for _ in range(7)])
+        wins_first = (
+            Win("K", tuple(Position(0, col) for col in range(5)), 5, 0.25),
+            Win("A", tuple(Position(1, col) for col in range(5)), 5, 0.20),
+        )
+        wins_second = (
+            Win("RAVEN", tuple(Position(2, col) for col in range(5)), 5, 0.60),
+        )
+        cascades = CascadeResult(
+            initial_grid=grid,
+            steps=(
+                CascadeStep(1, wins_first, (), grid, 0.45, 0),
+                CascadeStep(2, wins_second, (), grid, 0.60, 0),
+            ),
+            total_payout_x=1.05,
+            final_grid=grid,
+            stopped_by_limit=False,
+            unique_scatter_count=0,
+            retrigger_scatter_count=0,
+        )
+
+        for mode, expected_multipliers, expected_total, expected_next in (
+            ("bonus_buy", [1, 2, 4], 3.10, 8),
+            ("super_free_spins", [2, 4, 8], 6.20, 16),
+        ):
+            python_feature = start_bonus_features(mode)
+            python_total, python_next = settle_bonus_connections(cascades, python_feature)
+
+            state = GameState(config)
+            state.betmode = mode
+            state.reset_violent_night_feature_state()
+            sdk_wins = []
+            for step in cascades.steps:
+                step_wins = [
+                    {
+                        "symbol": win.symbol_id,
+                        "win": win.payout_x,
+                        "positions": [
+                            {"reel": position.column, "row": position.row}
+                            for position in win.positions
+                        ],
+                        "meta": {
+                            "winWithoutMult": win.payout_x,
+                            "clusterMult": 1,
+                        },
+                    }
+                    for win in step.wins
+                ]
+                state.settle_violent_night_connections(step_wins)
+                sdk_wins.extend(step_wins)
+
+            ordered_sdk_wins = sorted(
+                sdk_wins, key=lambda win: win["meta"]["globalMult"]
+            )
+            self.assertEqual(
+                [win["meta"]["globalMult"] for win in ordered_sdk_wins],
+                expected_multipliers,
+            )
+            self.assertAlmostEqual(
+                sum(win["win"] for win in ordered_sdk_wins),
+                python_total,
+            )
+            self.assertAlmostEqual(python_total, expected_total)
+            self.assertEqual(python_next.multiplier, expected_next)
+            self.assertEqual(state.bonus_multiplier, python_next.multiplier)
+            self.assertEqual(state.bonus_connection_count, python_next.connection_count)
+            self.assertEqual(python_next.connection_count, 3)
 
     def test_wild_assignment_and_cluster_payouts_match_python_engine(self):
         config = GameConfig()
