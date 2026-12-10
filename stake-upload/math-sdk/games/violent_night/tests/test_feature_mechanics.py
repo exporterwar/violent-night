@@ -358,26 +358,27 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertTrue(self.state.check_fs_condition())
         self.assertTrue(self.state.check_freespin_entry())
 
-    def test_free_spin_retrigger_requires_exactly_three_or_four_unique_scatters(self):
+    def test_free_spin_retrigger_requires_three_or_more_unique_scatters(self):
         self.state.gametype = self.state.config.freegame_type
         self.state.bonus_retriggers = 0
-        for count, expected in ((2, False), (3, True), (4, True), (5, False)):
+        for count, expected in ((0, False), (1, False), (2, False), (3, True), (4, True), (5, True), (7, True), (49, True)):
             self.state._seen_scatter_ids = set(range(count))
             self.assertEqual(self.state.check_fs_condition(), expected)
 
-    def test_regular_retrigger_resets_multiplier_progression(self):
+    def test_regular_retrigger_preserves_multiplier_progression(self):
+        self.state.betmode = "bonus_buy"
         self.state.bonus_connection_count = 4
         self.state.bonus_multiplier = 16
         self.state.global_multiplier = 16
-        self.state._seen_scatter_ids = {1, 2, 3}
+        self.state._seen_scatter_ids = {1, 2, 3, 4, 5}
         with patch("game_executables.fs_trigger_event"), patch(
             "game_executables.update_global_mult_event"
         ) as multiplier_event:
             self.state.update_fs_retrigger_amt()
-        self.assertEqual(self.state.bonus_multiplier, 1)
-        self.assertEqual(self.state.bonus_connection_count, 0)
-        self.assertEqual(self.state.global_multiplier, 1)
-        multiplier_event.assert_called_once_with(self.state)
+        self.assertEqual(self.state.bonus_multiplier, 16)
+        self.assertEqual(self.state.bonus_connection_count, 4)
+        self.assertEqual(self.state.global_multiplier, 16)
+        multiplier_event.assert_not_called()
 
     def test_super_retrigger_preserves_multiplier_progression(self):
         self.state.betmode = "super_free_spins"
