@@ -1,0 +1,85 @@
+name: Symbol Weight Feasibility Pilot
+
+on:
+  push:
+    paths:
+      - "math/src/violent_night/calibration.py"
+      - "math/src/violent_night/calibration_pilot.py"
+      - "math/src/violent_night/simulation.py"
+      - ".github/workflows/symbol-weight-feasibility.yml"
+  workflow_dispatch:
+    inputs:
+      base_rounds:
+        description: "Base-game candidate diagnostic rounds"
+        required: true
+        default: "10000"
+        type: string
+      feature_rounds:
+        description: "Candidate rounds for each paid-feature mode"
+        required: true
+        default: "2500"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: violent-night-symbol-weight-feasibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    name: "uniform candidate — ${{ matrix.mode }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: base
+            seed: 20261220
+          - mode: bonus_buy
+            seed: 20261221
+          - mode: super_free_spins
+            seed: 20261222
+    defaults:
+      run:
+        working-directory: math
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install math package
+        run: python -m pip install -e .
+      - name: Run non-publishing uniform-weight candidate
+        env:
+          MODE: ${{ matrix.mode }}
+          SEED: ${{ matrix.seed }}
+          BASE_ROUNDS: ${{ inputs.base_rounds || '10000' }}
+          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '2500' }}
+        shell: bash
+        run: |
+          if [[ "$MODE" == "base" ]]; then
+            ROUNDS="$BASE_ROUNDS"
+          else
+            ROUNDS="$FEATURE_ROUNDS"
+          fi
+          if ! [[ "$ROUNDS" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid round count: $ROUNDS"
+            exit 2
+          fi
+          mkdir -p validation-results
+          python -m violent_night.calibration_pilot \
+            --mode "$MODE" --rounds "$ROUNDS" --seed "$SEED" \
+            > "validation-results/$MODE-uniform-candidate.json"
+          python -m json.tool "validation-results/$MODE-uniform-candidate.json"
+      - name: Upload candidate diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: violent-night-${{ matrix.mode }}-uniform-weight-candidate
+          path: math/validation-results/${{ matrix.mode }}-uniform-candidate.json
+          if-no-files-found: error
+          retention-days: 30
