@@ -403,3 +403,18 @@ Added regression test `test_sdk_check_repeat_does_not_reroll_after_max_win_cap`,
 Validation: Stake Engine SDK Runtime workflow #238 passed on commit `b3d5be24ffb9b038f711a605cd959563b540df9d`; genuine Base / Bonus Buy / Super Free Spins smoke rounds passed and all 57 tests passed in 2.263s. The earlier workflow #237 was superseded/cancelled by the newer commit and is not counted as a pass.
 
 This closes the discovered max-win forced-distribution reroll defect. It does not certify final-board/event-sequence parity, weighted-LUT RTP, or production readiness.
+
+
+## 10. Serialized event ordering and terminal-board parity — 2026-12-11
+
+Expanded the SDK-native generated-round replay assertions for Base (including naturally triggered bonuses), Regular Bonus Buy and Super Free Spins:
+- Every serialized event index must equal its zero-based position in the book event array.
+- Exactly one `finalWin` event must exist and it must be the terminal event.
+- Reconstruct the final visible 7×7 grid by replaying the last reveal and all `tumbleBoard` events, then compare it with the SDK's terminal in-memory board. SDK internal aliases `W` / `S` are normalized to display symbols `WILD` / `SCATTER` for this comparison.
+- Every Free Spins reveal must be immediately preceded by its `updateFreeSpin` counter event.
+- A triggered feature must emit exactly one `freeSpinEnd` before `finalWin`; a non-feature Base outcome must not emit `freeSpinEnd`.
+- At most one `wincap` event is allowed, and no reveal, tumble, feature trigger/retrigger or Free Spin update may occur after it.
+
+Validation: The first assertion run exposed only a test-harness symbol-alias normalization mismatch; no game logic was changed for that failure. After normalizing the SDK's internal symbol aliases, Stake Engine SDK Runtime workflow #240 passed on commit `9872b5114888ce50707821dc232dde70fab572b9`. All 57 tests passed in 1.498s, including actual Base / Bonus Buy / Super Free Spins smoke rounds and the expanded deterministic SDK-native replay corpus.
+
+This adds terminal board and event-stream ordering evidence to the deterministic seed corpus. It is not a 10-million-round statistical audit, RNG-stream equivalence proof, weighted-LUT RTP verification, or production certification.
