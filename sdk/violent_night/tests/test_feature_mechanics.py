@@ -92,8 +92,8 @@ class FeatureMechanicsTests(unittest.TestCase):
             evaluate.return_value = (
                 self.state.board,
                 {"totalWin": 13.0, "wins": [
-                    {"symbol": "A", "win": 5.0, "positions": [], "meta": {"winWithoutMult": 5.0, "clusterMult": 1, "globalMult": 1}},
-                    {"symbol": "K", "win": 8.0, "positions": [], "meta": {"winWithoutMult": 8.0, "clusterMult": 1, "globalMult": 1}},
+                    {"symbol": "A", "clusterSize": 5, "win": 5.0, "positions": [], "meta": {"winWithoutMult": 5.0, "clusterMult": 1, "globalMult": 1}},
+                    {"symbol": "K", "clusterSize": 5, "win": 8.0, "positions": [], "meta": {"winWithoutMult": 8.0, "clusterMult": 1, "globalMult": 1}},
                 ]},
                 13.0,
             )
