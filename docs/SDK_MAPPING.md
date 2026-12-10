@@ -31,7 +31,7 @@ Official sources:
 
 ## Blockers
 
-1. Remove/rebuild legacy reel strips containing `C` without inventing symbol weights; all reel distributions are provisional.
+1. Calibrate and approve BR0/FR0 reel distributions; current strips contain no legacy `C` code but their weights remain provisional.
 2. Implement SDK cascade-wide unique Scatter tracking and post-cascade feature trigger timing.
 3. Implement per-winning-cluster connection multipliers in the SDK calculation/event path.
 4. Verify whether a player-controlled Chaser stop can be represented by the precomputed outcome/RGS contract. Until proven, exclude it from the SDK paid modes.
