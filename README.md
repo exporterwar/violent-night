@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status: NOT PUBLISHABLE.** Owner-approved gameplay rules are consolidated in docs/OWNER_APPROVED_RULESET.md. The Python math suite passes 82 tests. The canonical Stake Math SDK candidate passed pinned-runtime CI #138, including real Base, Bonus Buy and Super Free Spins rounds plus 31 SDK adapter/optimization-configuration/cross-parity tests. Deterministic 10,000-round Base and 2,500-round-per-feature diagnostics are complete. Fixed-board Python/SDK tests now verify cluster positions, Wild assignment, all paytable tiers and bonus multiplier progression. The raw reel-simulation RTP is not the final weighted-book RTP; the 96.5% target has not yet been verified by integer LUT weights. No publish books/LUTs/index have been generated, the full Web SDK app is not built, and RGS/Studio validation remains pending.
+> **Current status: NOT PUBLISHABLE.** Owner-approved gameplay rules are consolidated in docs/OWNER_APPROVED_RULESET.md. The Python math suite passes 82 tests. The canonical Stake Math SDK candidate passed pinned-runtime CI #138, including real Base, Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-configuration/cross-parity tests. Deterministic 10,000-round Base and 2,500-round-per-feature diagnostics are complete. Fixed-board Python/SDK tests now verify cluster positions, Wild assignment, all paytable tiers and bonus multiplier progression. The raw reel-simulation RTP is not the final weighted-book RTP; the 96.5% target has not yet been verified by integer LUT weights. No publish books/LUTs/index have been generated, the full Web SDK app is not built, and RGS/Studio validation remains pending.
 
 ## Approved gameplay parameters
 
