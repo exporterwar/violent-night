@@ -314,3 +314,10 @@ Strengthened the real pinned-SDK tumble fixture to scan the same active board tw
 Pinned SDK Runtime Compatibility run #227 for commit `f40b2119ca743654375470d5bc604e73c0895fc7` passed: **52 tests passed**.
 
 Current edge coverage therefore includes controlled real-SDK Scatter identity/tumble, actual adapter retrigger and multiplier limits, and actual SDK cluster-settlement cap clipping. It remains fixture-level validation for those edge cases; no full natural-RNG occurrence proof for 512× or the 50,000× cap is claimed.
+
+
+### Max-win stop-event verification — CI run #228
+
+Extended the 50,000× cap fixture through the pinned SDK's actual `emit_tumble_win_events()` path after the capped win is recorded. It now verifies the SDK sets `wincap_triggered=True` and emits the terminal `wincap` event, confirming the round-stop signal in addition to exact 50,000× clipping.
+
+Pinned SDK Runtime Compatibility run #228 for commit `b139ba12fd6290e3b9cb7157c970f1011293d5d8` passed: **52 tests passed**.
