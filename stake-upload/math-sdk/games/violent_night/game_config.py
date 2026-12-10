@@ -10,6 +10,18 @@ from src.config.config import Config, BetMode
 from src.config.distributions import Distribution
 
 
+class MultiBatchSafeBetMode(BetMode):
+    """Keep SDK force-key storage mutable across repeated simulation batches.
+
+    The pinned SDK converts _force_keys to a tuple after each batch, but its
+    multi-batch runner appends new keys in the next batch. Retain a sorted,
+    de-duplicated list so repeated batches remain valid.
+    """
+
+    def lock_force_keys(self) -> None:
+        self._force_keys = sorted(set(self._force_keys))
+
+
 class GameConfig(Config):
     _instance = None
 
@@ -78,7 +90,7 @@ class GameConfig(Config):
         # Player-controlled Chaser is excluded pending proof that the pinned
         # static-book/RGS contract supports player stop decisions.
         self.bet_modes = [
-            BetMode(
+            MultiBatchSafeBetMode(
                 name="base",
                 cost=1.0,
                 rtp=self.rtp,
@@ -119,7 +131,10 @@ class GameConfig(Config):
                         quota=0.40,
                         win_criteria=0.0,
                         conditions={
-                            "reel_weights": {self.basegame_type: {"BR0": 1}},
+                            "reel_weights": {
+                                self.basegame_type: {"BR0": 1},
+                                self.freegame_type: {"FR0": 1},
+                            },
                             "force_wincap": False,
                             "force_freegame": False,
                         },
@@ -139,7 +154,7 @@ class GameConfig(Config):
                     ),
                 ],
             ),
-            BetMode(
+            MultiBatchSafeBetMode(
                 name="bonus_buy",
                 cost=50.0,
                 rtp=self.rtp,
@@ -163,7 +178,7 @@ class GameConfig(Config):
                     )
                 ],
             ),
-            BetMode(
+            MultiBatchSafeBetMode(
                 name="super_free_spins",
                 cost=100.0,
                 rtp=self.rtp,
