@@ -181,3 +181,31 @@ The Q15/Q23 integration and 10M-per-mode configuration are committed; an interme
 10. Only after every gate passes, generate final publish package, record immutable hashes/version metadata and request Studio review.
 
 Implementation is proceeding in gated commits. Do not generate final books/LUTs or publish until full parity, optimizer feasibility and exact weighted-RTP verification pass.
+
+## 7. Optimizer-parameter audit — 2026-12-11
+
+Pinned Math SDK source was checked at `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d`, specifically `optimization_program/optimization_config.py` and `utils/rgs_verification.py`. Official documentation was cross-checked against the optimizer setup contract.
+
+| Parameter | SDK meaning / audit | VIOLENT NIGHT decision |
+|---|---|---|
+| `num_show` | Number of candidate distributions retained/shown to the optimizer pipeline (serialized as `num_show_pigs`). | Current 1,000 is provisional; benchmark after valid books exist. |
+| `num_per_fence` | Candidate distributions generated per fence (serialized as `num_pigs_per_fence`). | Current 5,000 is provisional; do not increase blindly before measuring runtime/memory. |
+| `min_m2m`, `max_m2m` | Bounds on mean-to-median ratio used while breeding candidate fence distributions. | Shared 0.01–50.0 is not a meaningful Low/Medium/Very High profile. Replace only after valid mode distributions and measured ratios exist. |
+| `pmb_rtp` | Player-bank threshold used by simulated-player scoring: a trial succeeds when accumulated payout / (spins × bet) reaches this threshold. | Current 1.0 is a break-even-style scoring threshold, not the mode RTP target. Keep provisional until the scoring objective is explicitly approved. |
+| `sim_trials` | Number of simulated player trials used in candidate ranking. | Current 5,000 is provisional; validate precision/runtime before finalizing. |
+| `test_spins`, `test_weights` | Spin horizons and their score weights; the weights should form a deliberate ranking objective. | Current [100, 500, 1,000] and [0.2, 0.3, 0.5] are template-derived, not approved product requirements. |
+| `score_type` | Passed through as optimizer scoring configuration. | Current `rtp` is not yet justified against the intended player-experience objective; inspect pinned Rust scoring branch and validate before changing. |
+| `max_trial_dist` | SDK default is 15 when omitted by the constructor. | Not overridden in VIOLENT NIGHT; retain SDK default unless benchmark evidence supports a change. |
+
+### Separate Studio/RGS risk gates
+
+The pinned verifier has independent submission and risk checks; optimizer mean-to-median bounds do not replace them. The source currently defines:
+- Submission RTP: 0.960–0.967 per mode; base mode cost exactly 1×; maximum mode cost 50,000×; maximum win 1,000,000×; Base standard deviation minimum 0.6.
+- Risk checks: top win, mode cost, standard deviation, worst 0.1% CVaR (relative and absolute), tail liability (40× cost and 10,000×), and frequencies at 5,000×, 10,000×, 25,000×, 50,000× and 100,000×.
+
+### Decision / gate
+
+- Do not assign arbitrary numerical Low/Medium/Very High M2M bands from qualitative labels alone.
+- The current shared `_parameters()` values remain explicitly provisional; no optimizer run is authorized by this audit.
+- After full parity and valid diagnostic books, calculate each mode's actual mean, median, M2M, standard deviation, CVaR, tail-liability and big-win frequencies. Then propose separate per-mode M2M bands and simulated-player score settings, and run the pinned verifier independently.
+- Keep `SDK_RULES_PARITY_VERIFIED=False`. No book/LUT/index generation, Studio upload or certification is authorized.
