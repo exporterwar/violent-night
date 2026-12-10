@@ -372,3 +372,18 @@ Expanded generated paid-round replay coverage while retaining deterministic seed
 Pinned SDK Runtime Compatibility run #235 for commit `66168b89d70789aacd01ce69f369b5847f18f190` passed: **54 tests passed** (1.721s test runtime).
 
 This is a broader deterministic replay corpus, not RNG stream parity, a statistical distribution test, or the required 10M paid-round production simulation.
+
+
+## 8. Max-win round-loop termination audit — 2026-12-11
+
+Pinned SDK source review at `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d` confirmed that `evaluate_wincap()` emits the `wincap` event and sets `wincap_triggered`, while the generic template loop alone does not guarantee the complete VIOLENT NIGHT lifecycle stops. The game-specific `gamestate.py` explicitly gates:
+- Cascade continuation through `should_continue_cascades()` (`totalWin > 0` and not `wincap_triggered`).
+- Base-to-Free-Spins entry through `should_start_freespins()` (cap must not have triggered, then both scatter and forced-entry checks must pass).
+- The Free Spins loop through `fs < tot_fs` and not `wincap_triggered`.
+- Retrigger handling after each FS only when the cap has not triggered.
+
+Added two SDK lifecycle regression tests:
+1. A Base round reaching cap does not call `run_freespin_from_base()`.
+2. A Free Spin reaching cap stops before another reveal and does not issue a retrigger, while still closing the Free Spins sequence with `end_freespin()`.
+
+Validation: Stake Engine SDK Runtime workflow #236 passed on commit `a905d3fc38ae36b0cfabd7ce89d34412f3c55791`. The job instantiated the pinned SDK, executed genuine Base / Bonus Buy / Super Free Spins smoke rounds, and ran all 56 tests successfully (1.756s). This closes the specific max-win loop-termination test gap; it does not close full generated-book event parity, weighted-LUT RTP, or production readiness.
