@@ -11,12 +11,12 @@ on:
       base_rounds:
         description: "Base-game diagnostic rounds"
         required: true
-        default: "10000"
+        default: "100000"
         type: string
       feature_rounds:
         description: "Rounds for each approved paid-feature mode"
         required: true
-        default: "2500"
+        default: "25000"
         type: string
 
 permissions:
@@ -59,8 +59,8 @@ jobs:
         env:
           MODE: ${{ matrix.mode }}
           SEED: ${{ matrix.seed }}
-          BASE_ROUNDS: ${{ inputs.base_rounds || '10000' }}
-          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '2500' }}
+          BASE_ROUNDS: ${{ inputs.base_rounds || '100000' }}
+          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '25000' }}
         shell: bash
         run: |
           if [[ "$MODE" == "base" ]]; then
