@@ -2,21 +2,21 @@
 
 Last checked: 2026-12-10.
 Working branch: feat/violent-night-clean-stake-package.
-Latest pinned SDK runtime CI: Actions #158, commit a64f520ea217874ef93e51790d73989f358d412a.
-Latest Python math tests: Actions #155, commit 3037ef68c88766f2245fb562d94152526979b8ce (85 tests).
-Latest complete expanded diagnostic workflow: Actions #128, commit 3037ef68c88766f2245fb562d94152526979b8ce (all three modes successful).
+Latest pinned SDK runtime CI: Actions #163, commit 81edf1c736dbd1f1b0fbac9fbb5105fe4f5e60c1.
+Latest Python math tests: Actions #156, commit 3d2e6c9509c1b644adf49a946f55f0b7bfd49643 (85 tests).
+Latest complete expanded diagnostic workflow: Actions #129, commit 3d2e6c9509c1b644adf49a946f55f0b7bfd49643 (all three modes successful).
 
 ## Verified CI evidence
 
 | Gate | Result | Evidence / scope |
 |---|---|---|
-| Python math unit tests | PASS | Actions #155: 85 tests, including Scatter persistence, payout-cap stop-before-refill, cap-suppressed retrigger, multiplier-adjusted cap settlement, reel spacing/count parity, RTP-percent and payout-quantile assertions. |
-| Pinned Stake Math SDK runtime compatibility | PASS | Actions #150: pinned dependencies, source compilation, actual Base/Bonus Buy/Super Free Spins rounds, optimization configuration validation, and required SDK entry-point/reel-asset checks. |
-| SDK adapter and optimization-config tests | PASS | Actions #158: 35 tests, including max-win prevention of feature entry, multiplier ordering, Wild allocation, Scatter/retrigger behavior, per-mode optimizer condition validation, fixed-board Python/SDK cluster parity, full paytable parity and bonus multiplier progression parity. |
-| Base diagnostic simulation | PASS — raw diagnostic only | Actions #128; artifact ID 16406130621; 10,000 rounds, seed 20261210. Raw observed RTP 2,220.7695%; 95% CI 1,784.5192%–2,657.0198%; hit frequency 58.93%; 187 Natural Bonus triggers; 2,935 Free Spins; max round win 6,644.1×; zero cap hits. |
-| Regular Bonus Buy diagnostic | PASS — raw diagnostic only | Actions #128; artifact ID 16406540435; 2,500 rounds, seed 20261211; 50× cost. Raw observed RTP 2,343.88388%; 95% CI 2,246.1493%–2,441.6185%; hit frequency 100%; 38,165 Free Spins; max round win 7,207.3×; zero cap hits. |
-| Super Free Spins diagnostic | PASS — raw diagnostic only | Actions #128; artifact ID 16405414679; 2,500 rounds, seed 20261212; 100× cost. Raw observed RTP 2,839.78114%; 95% CI 2,743.5223%–2,936.0399%; hit frequency 100%; 38,665 Free Spins; max round win 12,693.1×; zero cap hits. |
-| Per-mode optimization configuration | PASS — structural validation only | Actions #138 invokes the pinned SDK's verify_optimization_input; each mode's target RTP contributions sum to 96.5%. The Base remainder-fence average is checked against the minimum nonzero payout. Fixed-board Python/SDK cluster, Wild, full paytable and multiplier progression parity tests also pass. The actual optimizer has not been executed. |
+| Python math unit tests | PASS | Actions #156: 85 tests, including Scatter persistence, payout-cap stop-before-refill, cap-suppressed retrigger, multiplier-adjusted cap settlement, reel spacing/count parity, RTP-percent and payout-quantile assertions. |
+| Pinned Stake Math SDK runtime compatibility | PASS | Actions #163: pinned dependencies, source compilation, actual Base/Bonus Buy/Super Free Spins rounds, optimization configuration validation, and required SDK entry-point/reel-asset checks. |
+| SDK adapter and optimization-config tests | PASS | Actions #163: 35 tests, including max-win prevention of feature entry, multiplier ordering, Wild allocation, Scatter/retrigger behavior, per-mode optimizer condition validation, fixed-board Python/SDK cluster parity, full paytable parity and bonus multiplier progression parity. |
+| Base diagnostic simulation | PASS — raw diagnostic only | Actions #129; artifact ID 16407795236; 10,000 rounds, seed 20261210. Raw observed RTP 2,220.7695%; 95% CI 1,784.5192%–2,657.0198%; hit frequency 58.93%; 187 Natural Bonus triggers; 2,935 Free Spins; max round win 6,644.1×; zero cap hits. |
+| Regular Bonus Buy diagnostic | PASS — raw diagnostic only | Actions #129; artifact ID 16406486050; 2,500 rounds, seed 20261211; 50× cost. Raw observed RTP 2,343.88388%; 95% CI 2,246.1493%–2,441.6185%; hit frequency 100%; 38,165 Free Spins; max round win 7,207.3×; zero cap hits. |
+| Super Free Spins diagnostic | PASS — raw diagnostic only | Actions #129; artifact ID 16406990541; 2,500 rounds, seed 20261212; 100× cost. Raw observed RTP 2,839.78114%; 95% CI 2,743.5223%–2,936.0399%; hit frequency 100%; 38,665 Free Spins; max round win 12,693.1×; zero cap hits. |
+| Per-mode optimization configuration | PASS — structural validation only | Actions #163 invokes the pinned SDK's verify_optimization_input; each mode's target RTP contributions sum to 96.5%. The Base remainder-fence average is checked against the minimum nonzero payout. Fixed-board Python/SDK cluster, Wild, full paytable and multiplier progression parity tests also pass. The actual optimizer has not been executed. |
 | Weighted-book RTP / integer LUT verification | NOT RUN | No final weighted books or LUTs exist. Raw Monte Carlo RTP is not final published RTP. |
 | Full generated-book/event parity | PENDING | SDK smoke tests do not prove complete generated-book parity or Web SDK event playback. |
 
