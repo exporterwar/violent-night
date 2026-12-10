@@ -665,6 +665,8 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         observed_multiplier_events = []
         expected_multiplier_events = []
         observed_trigger_count = 0
+        freegame_reveal_count = 0
+        freegame_reveal_after_trigger = False
 
         for event in events:
             event_type = event["type"]
@@ -672,6 +674,13 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             if event_type == "reveal":
                 current_grid, padding = self._grid_from_sdk_reveal(event)
                 current_game_type = event["gameType"]
+                if current_game_type == state.config.freegame_type:
+                    freegame_reveal_count += 1
+                    freegame_reveal_after_trigger = observed_trigger_count == 1
+                    self.assertTrue(
+                        freegame_reveal_after_trigger,
+                        "SDK entered Free Spins before emitting the feature trigger",
+                    )
                 spin_scatter_count = sum(
                     symbol == "SCATTER"
                     for row in current_grid.rows
@@ -815,13 +824,34 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         )
         if mode_name in {"bonus_buy", "super_free_spins"}:
             self.assertEqual(observed_trigger_count, 1)
+        if observed_trigger_count:
+            awarded_fs = 10 + 5 * retriggers
+            self.assertEqual(total_fs, awarded_fs)
+            self.assertEqual(
+                len(fs_updates),
+                awarded_fs,
+                "Every awarded Free Spin must be consumed exactly once",
+            )
+            self.assertEqual(
+                freegame_reveal_count,
+                awarded_fs,
+                "Every consumed Free Spin must have exactly one SDK freegame reveal",
+            )
+            self.assertTrue(freegame_reveal_after_trigger)
             self.assertEqual(fs_updates[0][0], 0)
-            self.assertGreaterEqual(len(fs_updates), 1)
             self.assertEqual(
                 [amount for amount, _total in fs_updates],
-                list(range(len(fs_updates))),
+                list(range(awarded_fs)),
                 "SDK updateFreeSpin events must preserve the pinned SDK pre-increment counter semantics",
             )
+            self.assertTrue(
+                all(total == awarded_fs for _amount, total in fs_updates),
+                "The SDK Free Spin total must remain stable at the final awarded count",
+            )
+        else:
+            self.assertEqual(retriggers, 0)
+            self.assertEqual(freegame_reveal_count, 0)
+            self.assertEqual(fs_updates, [])
         return observed_trigger_count
 
     def test_sdk_native_seeded_paid_rounds_replay_against_python_reference(self):
