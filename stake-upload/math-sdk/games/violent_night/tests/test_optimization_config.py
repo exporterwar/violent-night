@@ -3,6 +3,15 @@ import unittest
 
 from game_config import GameConfig
 from game_optimization import OptimizationSetup
+from pathlib import Path
+import sys
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
+PYTHON_MATH_SOURCE = REPOSITORY_ROOT / "math" / "src"
+if str(PYTHON_MATH_SOURCE) not in sys.path:
+    sys.path.insert(0, str(PYTHON_MATH_SOURCE))
+
+from violent_night.rules import DEFAULT_RULES, SymbolKind, payout_for
 
 
 class OptimizationConfigTests(unittest.TestCase):
@@ -40,6 +49,25 @@ class OptimizationConfigTests(unittest.TestCase):
             params = self.config.opt_params[mode]["parameters"]
             self.assertLess(params["min_mean_to_median"], 0.0424)
             self.assertGreater(params["max_mean_to_median"], 2.1444)
+
+    def test_basegame_target_is_not_below_minimum_nonzero_payout(self):
+        conditions = self.config.opt_params["base"]["conditions"]
+        freegame_probability = 1.0 / conditions["freegame"]["hr"]
+        zero_probability = 1.0 / conditions["0"]["hr"]
+        wincap_probability = conditions["wincap"]["rtp"] / conditions["wincap"]["av_win"]
+        basegame_probability = 1.0 - freegame_probability - zero_probability - wincap_probability
+        paying_symbols = [
+            symbol.id for symbol in DEFAULT_RULES.symbols
+            if symbol.kind is SymbolKind.PAY
+        ]
+        minimum_nonzero_payout = min(
+            payout_for(symbol_id, DEFAULT_RULES.minimum_cluster, DEFAULT_RULES)
+            for symbol_id in paying_symbols
+        )
+        implied_basegame_average = conditions["basegame"]["rtp"] / basegame_probability
+
+        self.assertGreater(basegame_probability, 0.0)
+        self.assertGreaterEqual(implied_basegame_average, minimum_nonzero_payout)
 
     def test_bonus_buy_and_super_free_spins_each_target_mode_rtp(self):
         for mode in ("bonus_buy", "super_free_spins"):
