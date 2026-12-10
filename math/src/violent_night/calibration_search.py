@@ -218,6 +218,29 @@ def run_search(
                 next_population.append(child)
         population = next_population
 
+    # Local refinement around the best GA candidate: shift one stop from
+    # a higher-paying symbol toward A/K while preserving all locked mechanics.
+    ga_best = min(best_by_tuple.values(), key=lambda item: item["score"])
+    ga_best_tuple = tuple(
+        ga_best["weights"][symbol] for symbol in PAYING_SYMBOLS
+    )
+    local_refinement_candidates = []
+    for donor in range(1, len(PAYING_SYMBOLS)):
+        for receiver in (0, 1):
+            if donor == receiver or ga_best_tuple[donor] <= 1:
+                continue
+            neighbor = list(ga_best_tuple)
+            neighbor[donor] -= 1
+            neighbor[receiver] += 1
+            local_refinement_candidates.append(tuple(neighbor))
+
+    for weights in local_refinement_candidates:
+        if weights not in best_by_tuple:
+            best_by_tuple[weights] = _evaluate(
+                weights, candidate_seed, simulation_seeds,
+                base_rounds, feature_rounds,
+            )
+
     ranked = sorted(best_by_tuple.values(), key=lambda item: item["score"])
     return {
         "classification": "NON_PUBLISHING_SIX_SYMBOL_WEIGHT_SEARCH",
@@ -238,6 +261,8 @@ def run_search(
         "production_publish_authorized": False,
         "history": history,
         "evaluated_candidate_count": len(best_by_tuple),
+        "local_refinement_method": "one-stop transfers from non-A symbols to A/K around the best GA candidate",
+        "local_refinement_candidate_count": len(local_refinement_candidates),
         "ranked_candidates": ranked,
         "note": (
             "Screening search only. Candidate reel order is generated deterministically "
