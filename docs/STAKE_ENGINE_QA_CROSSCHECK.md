@@ -64,29 +64,29 @@ Official references:
 | 11 | Initial Natural FS and retrigger FS share one accounting bucket. | Supported as an analytics choice; no additional wager is created by a retrigger. |
 | 12 | Maximum 3 retriggers, +5 FS each. | Current code enforces max 3. |
 | 13 | 50,000× base-bet cap, exact clipping and stop. | Supported as game logic; verify every book payout and ensure no later cascade/FS events occur after cap. |
-| 14 | Settle each connection in ascending base payout order; remove all winning positions simultaneously. | Game-specific. Current SDK adapter orders connections and SDK evaluation removes simultaneously; cap/tie edge cases need parity tests. |
-| 15 | Natural/Regular retriggers preserve current multiplier. | Implemented in Python math, SDK adapter and Web SDK retrigger-handler guidance. Multiplier and connection count remain unchanged through retrigger; Math tests #164 and SDK runtime #194 pass. Full event playback still pending. |
+| 14 | Settle each connection in ascending base payout order; remove all winning positions simultaneously. | Fixed-fixture Python/SDK tests now verify connection order, simultaneous cap allocation and the real SDK tumble board. Full generated-book parity remains pending. |
+| 15 | Natural/Regular retriggers preserve current multiplier. | Implemented in Python math and SDK adapter. Python/SDK retrigger state and freeSpinRetrigger event parity pass in SDK Runtime #213; full generated-book and Web SDK playback parity remain pending. |
 | 16 | Multiplier caps at 512×. | Implemented in Python/SDK adapter; retain tests. |
 | 17 | Super FS starts at 2× and carries multiplier through retriggers. | Implemented in SDK adapter; event/frontend parity remains required. |
 | 18 | Wild substitutes six paying symbols, never Scatter. | Implemented in Python/SDK adapter; fixed-board and seeded-board parity tests exist. |
 | 19 | Wild pays substituted symbol's ordinary paytable; no Wild-only payout. | Current evaluation design supports this; keep explicit edge tests. |
-| 20 | Scatter identity persists across full cascade chain. | SDK tracks object identity and retains references; Python counts new Scatter refills. Generated-book lifecycle parity remains pending. |
-| 21 | 4+ unique Scatters over Base spin/cascades trigger 10 FS. | Implemented in SDK adapter; verify full-book events. |
-| 22 | Retrigger Scatters count across full FS cascade chain. | Implemented as cascade-wide unique-Scatter tracking; generated-book parity pending. |
-| 23 | 3+ unique Scatters, including 5–7, trigger +5 FS; max 3 retriggers. | Implemented in Python config/state/cascade, SDK adapter and force-trigger map; tests cover 3, 4, 5, 6, 7 and 49 unique Scatters, plus below-threshold and max-retrigger cases. Math tests #164 and SDK runtime #194 pass. |
+| 20 | Scatter identity persists across full cascade chain. | Python Scatter counts now match a fixed fixture executed through the pinned SDK's real tumble_board implementation, including a surviving Scatter and a newly refilled Scatter. Long generated-book lifecycle parity remains pending. |
+| 21 | 4+ unique Scatters over Base spin/cascades trigger 10 FS. | Implemented in SDK adapter; trigger thresholds and event handlers are covered by SDK tests. Full generated-book event sequence remains pending. |
+| 22 | Retrigger Scatters count across full FS cascade chain. | Implemented as per-Free-Spin cascade-wide unique-Scatter tracking; fixed real-SDK tumble identity parity passes. Full generated-book parity remains pending. |
+| 23 | 3+ unique Scatters, including 5–7, trigger +5 FS; max 3 retriggers. | Implemented in Python config/state/cascade, SDK adapter and force-trigger map; tests cover threshold, below-threshold, 5–7 Scatters and max retriggers. SDK Runtime #213 verifies retrigger event and spin-state parity. |
 | 24 | No award after the third retrigger. | Current code blocks awards after 3; verify no fourth event is emitted. |
 | 25 | Multiplier continues from preserved value after retrigger. | Implemented with Q15 in Python and SDK adapter; multiplier and connection progression remain unchanged across all bonus-mode retriggers. |
-| 26 | Simultaneous connections settle lowest to highest base payout. | SDK settlement and cap clipping now share one canonical base-payout ordering key; deterministic row-major tie-break regression coverage added. Full generated-book/event parity remains pending. |
+| 26 | Simultaneous connections settle lowest to highest base payout. | SDK settlement and cap clipping share one canonical base-payout ordering key. A fixed-fixture test verifies Python tracker and SDK per-connection clipped payouts match. Full generated-book parity remains pending. |
 | 27 | Equal base-payout tie: Symbol ID ascending. | Current code uses symbol strings/IDs; verify exact identifier ordering in fixtures. |
-| 28 | Tie-break by smallest grid index, then lexicographical position list. | Canonical 0-based row-major index is now defined as row × 7 + column. Python and SDK sort each connection's positions in this order; SDK regression coverage added. Full generated-book/event parity remains pending. |
-| 29 | 7×7 cascade, simultaneous removal, gravity/refill, repeat until no win or cap. | Implemented in Python/SDK lifecycle; generated-book parity pending. |
+| 28 | Tie-break by smallest grid index, then lexicographical position list. | Canonical 0-based row-major index is row × 7 + column. Python and SDK sort positions in this order; deterministic SDK regression coverage passes. Full generated-book parity remains pending. |
+| 29 | 7×7 cascade, simultaneous removal, gravity/refill, repeat until no win or cap. | Fixed-board test now executes the pinned SDK's real tumble_board and compares the resulting 7×7 grid to Python cascade output; winInfo/updateTumbleWin/tumbleBoard payload assertions pass. Full seeded-book parity remains pending. |
 | 30 | Separate weighted outcome distributions for each paid mode. | Supported by separate mode books/LUTs. Final mode-specific weights remain unverified. |
 | 31 | Automatic RTP optimization. | Supported by Math SDK optimizer, which adjusts LUT outcome weights after book generation. |
 | 32 | Hybrid Genetic Algorithm then Bayesian/local refinement. | Not a documented SDK-native pipeline. Official pinned optimizer is the Rust evolutionary/Gaussian-distribution outcome-weight optimizer. No Bayesian stage exists in current repo. |
 | 33 | Only six paying-symbol weights may change. | Important distinction: native SDK optimizer changes per-outcome LUT weights, not symbol probabilities in reel strips. Symbol-weight calibration is a separate outer loop that changes strips and regenerates books before native LUT optimization. |
 | 34 | Full constrained search, no arbitrary narrow bounds. | Can be expressed with optimizer trial parameters, RTP fences, scaling and mean/median constraints; bounds must still be explicit and valid. |
 | 35 | Optimize six paying-symbol weights; Wild/Scatter fixed. | Separate reel-strip calibration requirement, not a native LUT optimizer setting. Current strips encode WILD=3 and SCATTER=2 stops per reel. |
-| 36 | Positive probabilities, total distribution normalized to 100%. | Reel strips are discrete counts; probability is count divided by strip length. BR0/FR0 have 97 stops per reel: A10, K12, Q14, J16, MASK18, RAVEN22, WILD3, SCATTER2. Owner ruleset text says RAVEN20 and total 95. Reconcile before calibration. |
+| 36 | Positive probabilities, total distribution normalized to 100%. | BR0/FR0 each have 95 stops per reel: A10, K12, Q14, J16, MASK18, RAVEN20, WILD3, SCATTER2. Each symbol probability is its stop count divided by 95; each reel distribution sums to 100%. These are provisional, not calibrated. |
 | 37 | Optimize RTP accuracy, balanced win frequency and controlled volatility. | SDK supports RTP/hit-rate/average-win fences, payout-range scaling, mean-to-median bounds and simulated-player ranking. Current game_optimization.py uses score_type=rtp and broad shared M2M bounds, not mode-specific volatility. |
 | 38 | Different volatility profiles per mode. | Supported through per-mode optimizer parameters; requires numeric targets. |
 | 39 | Base Game Low volatility. | Qualitative only. Convert to measured mean/median and distribution constraints; pinned verifier also requires Base standard deviation ≥0.6. |
@@ -119,13 +119,13 @@ Official references:
 
 1. Q15/Q23: implemented in Python, canonical SDK adapter, force-trigger mapping, frontend retrigger guidance and both owner ruleset copies. Regression tests and latest CI pass; full generated-book/event parity is still pending.
 2. Q5: 10M paid rounds per mode are now configured in run.py, but not executed because the SDK parity gate remains closed.
-3. Q26/Q28: SDK cap clipping now uses the same connection-order helper as multiplier settlement. Both Python and SDK use sorted row-major positions (`row × 7 + column`) for deterministic ties; full generated-book/event parity is still required.
+3. Q26/Q28: SDK cap clipping uses the same connection-order helper as multiplier settlement. Python/SDK fixed-fixture cap allocation and row-major tie-break tests pass in SDK Runtime #213; full generated-book parity remains required.
 5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
 6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
-7. Symbol weights: reconciled to the owner-approved provisional counts A10, K12, Q14, J16, MASK18, RAVEN20, WILD3, SCATTER2 (95 stops per reel). DEFAULT_RULES and both BR0/FR0 strips now match. Latest Math Engine Tests #170 and SDK Runtime #206 passed; updated deterministic diagnostic #144 is pending. These remain provisional, not RTP-calibrated.
+7. Symbol weights: reconciled to owner-approved provisional counts A10, K12, Q14, J16, MASK18, RAVEN20, WILD3, SCATTER2 (95 stops per reel). DEFAULT_RULES and both BR0/FR0 strips match. Math Engine Tests #171 and SDK Runtime #213 pass. Diagnostic #144 completed all three modes, but raw observed RTP is materially above target; symbol-weight feasibility search is the next calibration task.
 8. Paytable and reel strips remain provisional. Q33's fixed-paytable constraint does not mean current paytable is final/approved.
 9. Q43–Q50: current client is a visual demo, not full Web SDK/RGS integration. Celebration, summary, bet preference, active-round lock and reconnect playback remain pending.
-10. Q53/Q55/Q60–Q62: current CI does not prove full generated-book event parity, coverage targets, complete security review or a full reproducibility manifest.
+10. Q53/Q55/Q60–Q62: SDK Runtime #213 passes 47 tests, including fixed-fixture Python/SDK parity for cluster positions, real tumble board, winInfo/updateTumbleWin/tumbleBoard payloads, multiplier events, cap allocation and retrigger state/events. Full generated-book event parity, coverage targets, complete security review and reproducibility manifest remain pending.
 11. Publishing: SDK_RULES_PARITY_VERIFIED remains False. Do not generate or upload final books/LUT/index before parity and weighted-LUT feasibility pass.
 
 ## 4. Pinned SDK verifier checks
@@ -143,13 +143,13 @@ The documented optimizer supports per-mode RTP/hit-rate/average-win conditions, 
 ## 5. Validation snapshot
 
 Project status files report:
-- Python Math Engine Tests: Actions #167, 89 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
-- Pinned SDK Runtime: Actions #204, 43 tests, PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
-- Math Simulation Validation: Actions #140, Base (10,000 rounds), Bonus Buy (2,500 rounds) and Super FS (2,500 rounds) diagnostic jobs all PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
-- Diagnostic samples: Base 10,000, Bonus Buy 2,500, Super FS 2,500. Raw RTP: 5,081.112%, 5,410.101%, 2,982.004%; raw mean/median ratios: 101.62, 1.30, 1.22. These are not final weighted RTP or final volatility.
+- Python Math Engine Tests: Actions #171, 89 tests, PASS (commit a9e661761b3bf4b4bd609071f2d7126d525ddc60).
+- Pinned SDK Runtime: Actions #213, 47 tests, PASS (commit 2ef9b8bac6545033aadcbe576161572857662b26). Includes actual Base/Bonus Buy/Super Free Spins SDK round smoke checks.
+- Math Simulation Validation: Actions #144, Base (10,000 rounds), Bonus Buy (2,500 rounds) and Super FS (2,500 rounds) diagnostic jobs all PASS (commit a9e661761b3bf4b4bd609071f2d7126d525ddc60).
+- Diagnostic #144 samples: Base 10,000, Bonus Buy 2,500, Super FS 2,500. Raw observed RTP: 5,205.712%, 5,365.022%, 2,917.764%. These are unweighted raw-reel Monte Carlo diagnostics, not exact weighted-LUT RTP or certification. The values indicate severe over-return and block RTP sign-off.
 - Weighted-LUT RTP verification: pending.
-- Latest implementation validation before the RAVEN20 reel update: Math Engine Tests #167 PASS (89 tests); SDK Runtime #204 PASS (43 tests); Math Simulation Validation #140 PASS (10,000 Base rounds and 2,500 rounds per paid-feature mode). After the RAVEN20 update, Math Engine Tests #170 PASS and SDK Runtime #206 PASS; Math Simulation Validation #144 is pending. These diagnostics are not the owner-requested 10M paid rounds per mode.
-- Generated-book/event parity: pending.
+- Latest implementation validation: Math Engine Tests #171 PASS (89 tests); SDK Runtime #213 PASS (47 tests); Math Simulation Validation #144 PASS (10,000 Base rounds and 2,500 rounds per paid-feature mode). Diagnostic RTP is far above 96.5%; no 10M-per-mode run has been started.
+- Fixed-fixture event parity: PASS for winInfo, updateTumbleWin, tumbleBoard, updateGlobalMult and freeSpinRetrigger checks in SDK Runtime #213. Full generated-book/event parity: pending.
 - Full Web SDK app and RGS staging: pending.
 - Studio upload/acceptance: not done.
 
@@ -159,12 +159,12 @@ The Q15/Q23 integration and 10M-per-mode configuration are committed; an interme
 
 1. Official docs/SDK pins are frozen; owner rules, Python/SDK logic and retrigger handler guidance are updated for Q15/Q23.
 2. Q5 10M paid-round counts are configured for all three modes, but the parity gate prevents execution.
-3. Q15/Q23 regression tests pass in Python and SDK CI.
-4. Next: prove full Python↔SDK lifecycle parity on fixed and seeded boards, including Free Spin chains, tie-break ordering, cap and event metadata.
-4. Separate reel-symbol calibration from native LUT optimization. Approve starting paytable and symbol distribution first.
-5. Define numeric per-mode volatility constraints for Low/Medium/Very High while satisfying all SDK/Studio risk checks.
-6. Set all three simulation counts to 10M per mode after parity; run non-publishing diagnostics.
-7. Run pinned SDK optimizer; independently verify exact weighted RTP, integer LUT weights, quotas, uint64 totals and book/LUT payout hashes.
+3. Q15/Q23 regression tests pass in Python and SDK CI; SDK Runtime #213 also verifies fixed-fixture event parity.
+4. Fixed-fixture Python↔SDK parity now covers cluster positions, real tumble/refill, Scatter identity, connection ordering, cap allocation, multiplier events and retrigger events. Next: extend to seeded full-round book/event parity across Base, Bonus Buy and Super Free Spins.
+5. Run a constrained six-paying-symbol weight feasibility search with WILD/SCATTER fixed and paytable/mechanics unchanged; report whether 96.5% can be reached. Do not modify canonical reels until a candidate is reviewed.
+6. If symbol-weight feasibility is demonstrated, define numeric per-mode volatility constraints for Low/Medium/Very High while satisfying all SDK/Studio risk checks.
+7. Set all three simulation counts to 10M per mode only after full parity and calibration feasibility; run non-publishing diagnostics.
+8. Run pinned SDK optimizer only after candidate reel/paytable feasibility is established; independently verify exact weighted RTP, integer LUT weights, quotas, uint64 totals and book/LUT payout hashes.
 8. Build full Web SDK frontend; implement RGS wallet flow, playback checkpoints, reconnect, bet preferences, Max Win celebration and summary.
 9. Validate staging wallet settlement, mode costs, >2× bet confirmation, replay and reconnect.
 10. Only after every gate passes, generate final publish package, record immutable hashes/version metadata and request Studio review.
