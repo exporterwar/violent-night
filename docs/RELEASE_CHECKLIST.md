@@ -3,39 +3,41 @@
 This is a gate checklist, not evidence that any item has passed.
 
 ## Product specification
-- [ ] Symbol inventory and complete paytable approved.
-- [ ] Cluster minimum, adjacency and Wild substitution approved.
-- [ ] Cascade/refill/evaluation order approved.
-- [ ] Scatter, Bonus, Super Bonus and retrigger rules approved.
-- [ ] Bonus Chaser rules approved or explicitly removed.
-- [ ] Bonus Buy award and cost confirmed.
-- [ ] Super Spin 1 and 2 mechanics, multipliers and prices confirmed.
-- [ ] Per-mode cost, RTP target and max-win denominator approved.
+- [x] Owner-approved V1 gameplay ruleset recorded.
+- [x] Symbol inventory, cluster minimum, adjacency and Wild substitution rules recorded.
+- [x] Cascade/refill/evaluation order recorded.
+- [x] Natural Bonus, Regular Bonus Buy, Super Free Spins and retrigger rules recorded.
+- [x] Bonus Chaser rules recorded as a separate player-controlled feature.
+- [ ] Complete paytable approved and calibrated.
+- [ ] Symbol weights and reel distributions calibrated.
+- [x] Regular Bonus Buy award/cost (50× → 10 FS) recorded.
+- [x] Super Free Spins award/cost (100× → 10 FS) recorded.
+- [ ] Legacy Super Spin 1/2 diagnostic helpers explicitly excluded from current SDK paid modes in all math/simulation reports.
 
 ## Math
-- [ ] Exact Math SDK revision pinned and source map updated.
+- [x] Exact Math SDK revision pinned and source map updated.
 - [ ] Deterministic tests cover every calculation and state transition.
-- [ ] Simulations run for every paid mode.
+- [ ] Complete diagnostic simulations run for every approved paid mode.
 - [ ] RTP and volatility reports reviewed.
 - [ ] Hit frequency and feature frequency measured.
-- [ ] Max-win probability and 50,000x cap tested on the approved denominator.
+- [ ] Max-win behavior and 50,000× cap verified on the approved denominator.
 - [ ] Cross-mode RTP and cost accounting checked.
 - [ ] Official RGS format checks pass.
 - [ ] Generated files are reproducible and match the recorded configuration.
 
 ## Frontend
-- [ ] Exact Web SDK revision pinned.
+- [x] Exact Web SDK revision pinned.
 - [ ] Every emitted book event has a matching frontend handler.
 - [ ] UI values match server/RGS book events.
 - [ ] No client-side outcome generation or authoritative payout calculation.
 - [ ] Responsive layouts and supported devices tested.
 - [ ] Sound, animation, loading, errors and reconnect behavior tested.
-- [ ] Bonus and Super Spin flows tested against actual event sequences.
+- [ ] Bonus and Super Free Spins flows tested against actual generated event sequences.
 
 ## RGS and operational QA
 - [ ] Authentication and launch configuration tested.
 - [ ] Min/max/step bet validation tested.
-- [ ] Every bet mode maps to its approved cost multiplier.
+- [ ] Every approved bet mode maps to its approved cost multiplier.
 - [ ] Zero-win and non-zero-win round completion tested.
 - [ ] Active-round recovery and reconnect tested.
 - [ ] Currency precision and payout conversion tested.
