@@ -12,7 +12,7 @@ from violent_night.bonus_features import settle_bonus_connections, start_bonus_f
 from violent_night.cascade import CascadeResult, CascadeStep
 from violent_night.evaluator import Win, evaluate_grid
 from violent_night.grid import Grid, Position
-from violent_night.rules import DEFAULT_RULES, SymbolKind
+from violent_night.rules import DEFAULT_RULES, SymbolKind, payout_for
 from game_config import GameConfig
 from gamestate import GameState
 
@@ -25,6 +25,16 @@ class PythonSdkClusterParityTests(unittest.TestCase):
 
         def check_attribute(self, key):
             return key == "wild" and self.name == "WILD"
+
+    def test_full_sdk_paytable_matches_python_rule_tiers(self):
+        config = GameConfig()
+        for symbol_id, _tiers in DEFAULT_RULES.paytable:
+            for cluster_size in range(DEFAULT_RULES.minimum_cluster, 50):
+                self.assertAlmostEqual(
+                    config.paytable[(cluster_size, symbol_id)],
+                    payout_for(symbol_id, cluster_size, DEFAULT_RULES),
+                    msg=f"{symbol_id} cluster size {cluster_size}",
+                )
 
     def test_bonus_connection_order_and_multiplier_progression_match_python_engine(self):
         config = GameConfig()
