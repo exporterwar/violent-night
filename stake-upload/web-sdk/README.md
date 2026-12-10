@@ -1,0 +1,3 @@
+# Web SDK integration — not implemented
+
+Not deployable yet. Existing client is local-randomness demo, not RGS-connected. Target Web SDK pin 1843d60cedb94b390e641b563f32ad64353bec5e; Svelte 5, PixiJS 8, Turborepo. Integrate pinned RGS session/play/end-round and replay authoritative Math SDK events only. Build static production folder with index.html at root and relative asset URLs. Do not upload until build and RGS playback checks pass.
