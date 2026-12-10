@@ -1,6 +1,6 @@
 # VIOLENT NIGHT Math Engine
 
-Python diagnostic engine for the owner-approved 7×7 Cluster Pays game. The complete rules are in [docs/OWNER_APPROVED_RULESET.md](../docs/OWNER_APPROVED_RULESET.md).
+Python diagnostic engine for the owner-approved 7×7 Cluster Pays game. The complete rules are in docs/OWNER_APPROVED_RULESET.md.
 
 ## Implemented
 
@@ -12,14 +12,20 @@ Python diagnostic engine for the owner-approved 7×7 Cluster Pays game. The comp
 - Free Spin retrigger Scatters remain on the final board; retrigger processing does not clear or tumble them.
 - Natural/Regular Bonus connection progression starts with a 1× first connection; Super Free Spins starts at 2×.
 - Chaser payout-state diagnostics, separate from the SDK upload modes.
+- BR0/FR0 strip-backed board stops and tumble refills aligned with the pinned SDK's reel position, top-padding and prepend behavior.
 - Paid-mode cost accounting for Base, Regular Bonus Buy and Super Free Spins.
 
 ## Validation status
 
-The Math Engine Tests workflow passed 70 tests in Actions #116, including regression coverage for Scatter persistence through Free Spin retrigger processing. A later math diagnostics update adds payout quantiles and target-attainability fields; the expanded current suite and updated reports are being revalidated.
+Math Engine Tests Actions #146 passed 82 tests. The suite includes regression coverage for Scatter persistence, reel symbol-count parity, circular run/Scatter spacing, forced feature-entry boards, payout accounting and RTP/quantile reporting.
 
-The pinned Stake SDK runtime validation passed again in Actions #128. The paytable and symbol weights remain provisional and are not RTP-calibrated.
+The expanded deterministic diagnostic workflow Actions #119 passed:
+- Base: 10,000 rounds.
+- Regular Bonus Buy: 2,500 rounds.
+- Super Free Spins: 2,500 rounds.
 
-The seeded simulation workflow runs the three approved modes (Base, Regular Bonus Buy and Super Free Spins). Reports include observed RTP/confidence intervals, payout quantiles, fraction below cost, fraction at or below the target return, feature-entry/base/free-spin return components, and feature frequency. These are diagnostic Monte Carlo metrics, not certified RTP or exact rare-event probability.
+These are raw unweighted reel Monte Carlo diagnostics, not final weighted-book RTP. Reports include confidence intervals, payout quantiles, target-threshold fractions, and Base Game / entry-board / Free Spin return breakdowns. The pinned SDK's integer LUT optimizer has not yet been executed.
 
-The canonical Stake Engine adapter is in `../stake-upload/math-sdk/games/violent_night/`. Full generated-book parity, complete Web SDK event playback, per-mode RTP calibration, RGS staging and Studio upload remain pending. Chaser's player-controlled stop remains a technical blocker for static precomputed books.
+The canonical Stake SDK adapter is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime Actions #138 passed actual Base, Bonus Buy and Super Free Spins rounds plus 26 adapter/optimization-configuration tests. Full generated-book parity, weighted 96.5% RTP validation, complete Web SDK event playback, RGS staging and Studio upload remain pending.
+
+The paytable and BR0/FR0 distributions remain provisional. Do not claim RTP certification or bypass the SDK_RULES_PARITY_VERIFIED = False generation gate.
