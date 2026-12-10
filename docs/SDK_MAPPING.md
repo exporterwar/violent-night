@@ -4,20 +4,20 @@ Checked: 2026-12-10. Pins: Math SDK `141b4e89065ac4400769709a919259a923430c4d`; 
 
 | Requirement | Stake Engine contract / project mapping | Status |
 |---|---|---|
-| Static weighted outcomes | `index.json`, per-mode LUT CSV and JSONL/JSONL.ZST books; row order matches; payout multiplier must match exactly | Official format verified; project outputs not generated |
-| Mode costs | `BetMode.cost` and `index.json` `cost`; player debit is base bet × mode cost | Base 1×, Bonus Buy 50× and Super Free Spins 100× configured in scaffold; verify generated modes |
-| 7×7 board | `GameConfig.num_reels=7`, `num_rows=[7]*7` | Scaffold configured; SDK runtime pending |
-| Symbols | 6 pay + WILD + SCATTER; no Chaser symbol | Config and current BR0/FR0 strips use approved internal codes; strip weights remain provisional |
-| Cluster rules | SDK cluster calculation hooks | Python diagnostic uses 5+ orthogonal clusters; exact SDK parity pending |
-| Single-use Wild | Each Wild belongs to at most one winning cluster per board evaluation | Python updated; SDK cluster allocator parity pending |
-| Cascade | Evaluate, simultaneous remove, gravity/refill, repeat without arbitrary limit | Python updated; SDK lifecycle parity pending |
-| Natural Bonus | 4+ unique Scatters across initial board and cascades; 10 FS after cascade completion | Python updated; SDK standard hook still final-board oriented; parity pending |
-| FS retrigger | Exactly 3 or 4 unique Scatters across full FS and cascades; +5, max 3 retriggers | Python updated; SDK interim hook checks final board only; not production parity |
-| Natural/regular multiplier | First connection activation-only, second 2×, then doubles to 512×; resets on retrigger | Python diagnostic updated; SDK per-cluster payout path not implemented |
-| Super Free Spins | Cost 100×, 10 FS, starts at 2×, first connection pays 2×, doubles to 512×, carries across retriggers | Python diagnostic and SDK mode scaffold updated; SDK payout progression not verified |
-| Bonus Chaser | Cost 4×; player-controlled stop; 10,000× payout cap | Python state model exists; not declared as SDK mode due static-book/player-choice blocker |
-| Overall cap | 50,000× base bet | Python settlement cap; SDK per-mode cap configured; exact discrete outcome check pending |
-| Event playback | Pinned Web SDK supports `freeSpinTrigger`, `freeSpinRetrigger`, `winInfo`, `tumbleBoard`, `updateFreeSpin`, `freeSpinEnd` | Standard event names/types confirmed in source; per-cluster `winInfo.meta.globalMult` is the supported display path; end-to-end book playback not yet tested |
+| Static weighted outcomes | `index.json`, per-mode LUT CSV and JSONL/JSONL.ZST books; row order matches; payout multiplier must match exactly | Official format reviewed; project outputs not generated |
+| Mode costs | `BetMode.cost` and `index.json` `cost`; player debit is base bet × mode cost | Base 1×, Bonus Buy 50× and Super Free Spins 100× configured; verify generated modes |
+| 7×7 board | `GameConfig.num_reels=7`, `num_rows=[7]*7` | Configured; pinned SDK runtime smoke test passed |
+| Symbols | 6 pay + WILD + SCATTER; no Chaser symbol | Config and BR0/FR0 strips use approved internal codes; strip weights remain provisional |
+| Cluster rules | SDK cluster calculation hooks | Python diagnostic uses 5+ orthogonal clusters; adapter uses pinned SDK cluster evaluation |
+| Single-use Wild | Each Wild belongs to at most one winning cluster per board evaluation | Python and SDK adapter logic implemented; adapter tests passed |
+| Cascade | Evaluate, simultaneous remove, gravity/refill, repeat without arbitrary limit | Python implemented; SDK runtime and adapter tests passed; generated-book parity pending |
+| Natural Bonus | 4+ unique Scatters across initial board and cascades; 10 FS after cascade completion | Cascade-wide identity tracking and post-cascade trigger implemented; adapter tests passed |
+| FS retrigger | Exactly 3 or 4 unique Scatters across full FS and cascades; +5, max 3 retriggers | Adapter logic and exact-count/reset tests implemented; generated-book/event parity pending |
+| Natural/Regular multiplier | First connection pays 1×; second pays 2×; subsequent connections double to 512×; resets to 1× on retrigger | Implemented in Python/SDK adapter; SDK tests explicitly cover first connection at 1× |
+| Super Free Spins | Cost 100×, 10 FS, starts at 2×; first connection pays 2×; doubles to 512× and carries across retriggers | Mode configured; adapter logic/tests cover 2× first connection and carry-forward |
+| Bonus Chaser | Cost 4×; first connection activation-only; second pays 2×; player-controlled stop; 10,000× payout cap | Python diagnostic state model exists; excluded from SDK paid modes pending static-book/RGS stop contract |
+| Overall cap | 50,000× base bet | Python settlement and SDK adapter cap logic implemented; final discrete-book cap verification pending |
+| Event playback | Pinned Web SDK event types include `freeSpinTrigger`, `freeSpinRetrigger`, `winInfo`, `tumbleBoard`, `updateFreeSpin`, `freeSpinEnd` | Event names/source reviewed; standard `updateGlobalMult` used for connection progression; end-to-end generated-book playback pending |
 | RGS lifecycle | Authenticate, play, end-round, replay/reconnect and wallet settlement | No authorized staging test |
 
 ## Official publication contract
@@ -29,13 +29,14 @@ Official sources:
 - https://stake-engine.com/docs/math/quick-start
 - https://stake-engine.com/docs/math/high-level-structure/game-structure
 
-## Blockers
+## Remaining blockers
 
-1. Calibrate and approve BR0/FR0 reel distributions; current strips contain no legacy `C` code but their weights remain provisional.
-2. Implement SDK cascade-wide unique Scatter tracking and post-cascade feature trigger timing.
-3. Implement per-winning-cluster connection multipliers in the SDK calculation/event path.
-4. Verify whether a player-controlled Chaser stop can be represented by the precomputed outcome/RGS contract. Until proven, exclude it from the SDK paid modes.
-5. Validate the complete Math SDK event stream against pinned Web SDK playback, including winInfo overlay/multiplier metadata and retrigger Scatter positions; no custom event is currently required by the adapter.
-6. Generate books/LUTs, run official format checks, calibrate each mode independently and test RGS staging.
+1. Calibrate BR0/FR0 reel distributions, symbol weights and paytable; current values are provisional.
+2. Complete reproducible per-mode diagnostic simulations and inspect their reports.
+3. Verify complete generated-book Scatter lifecycle, payout and retrigger parity.
+4. Verify every emitted event and its order against the pinned Web SDK; test playback, reconnect and Super Free Spins multiplier carry-forward.
+5. Verify whether player-controlled Chaser stop can be represented by the precomputed outcome/RGS contract. Until proven, exclude it from SDK paid modes.
+6. Generate books/LUTs only after parity and calibration; run official format checks and exact payout/hash comparison.
+7. Calculate weighted per-mode RTP and max-win behavior from final book weights; run authorized RGS staging.
 
-A source audit or config smoke test does not prove full SDK parity, RTP certification, or Studio readiness.
+The pinned SDK runtime smoke test and adapter unit tests passed in Actions #120. These checks do not prove complete SDK parity, RTP certification, RGS compatibility or Studio readiness.
