@@ -1,4 +1,4 @@
-"""Cross-check Python diagnostic cluster results against the pinned SDK adapter."""
+"""Cross-check Python/SDK cluster, cascade, multiplier, cap and feature-event traces."""
 import random
 import sys
 import unittest
