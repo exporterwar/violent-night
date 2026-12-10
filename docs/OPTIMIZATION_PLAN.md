@@ -8,7 +8,7 @@ This plan covers only the pinned Stake Math SDK optimizer at `141b4e89065ac44007
 
 - `stake-upload/math-sdk/games/violent_night/game_optimization.py` now contains an initial per-mode target configuration.
 - `stake-upload/math-sdk/games/violent_night/tests/test_optimization_config.py` validates mode coverage, RTP-share sums, probability-remainder fence ordering and mean-to-median bounds.
-- SDK runtime compatibility run #144 passed after the optimizer-config correction; its 28-test package suite includes all six optimization-configuration tests.
+- SDK runtime compatibility run #158 passed after the latest optimizer-config and cap-lifecycle corrections; its 35-test package suite includes the optimizer-config and fixed-board parity tests.
 - `run.py` remains gated by `SDK_RULES_PARITY_VERIFIED = False`.
 - No Math SDK outcome books, optimized LUTs or publish `index.json` have been generated. No Rust optimizer run has been performed.
 
@@ -25,14 +25,14 @@ At the pinned Math SDK revision:
 
 ## Current candidate target splits
 
-All shares below sum to the 96.5% mode target. The 0.933 / 0.031 Base split is a provisional engineering allocation, not a statistically derived result or owner-approved mechanic. It must be validated against SDK-generated criterion-level books.
+All shares below sum to the 96.5% mode target. The current 0.814 / 0.150 Base split is a provisional engineering allocation, not an owner-approved mechanic or proof of optimizer success. It replaces the earlier 0.933 / 0.031 split because that earlier basegame contribution implied an average payout below the minimum nonzero cluster award.
 
 | Mode | Criterion | RTP share |
 |---|---|---:|
 | Base | wincap | 0.001 |
-| Base | freegame | 0.933 |
+| Base | freegame | 0.814 |
 | Base | 0 | 0.000 |
-| Base | basegame | 0.031 |
+| Base | basegame | 0.150 |
 | Regular Bonus Buy | freegame | 0.965 |
 | Super Free Spins | freegame | 0.965 |
 
@@ -40,7 +40,7 @@ Base's current candidate fence-frequency inputs are derived from the 10,000-roun
 - Natural Bonus frequency: 187 / 10,000 = 1.87%; `freegame.hr = 53.4759358`.
 - Zero-return frequency: 4,107 / 10,000 = 41.07%; `0.hr = 2.4348673`.
 - The `wincap` fence derives its very small frequency from the 50,000× fixed win and 0.001 RTP share.
-- `basegame` is the final `hr="x"` remainder fence.
+- `basegame` is the final `hr="x"` remainder fence. With the current pilot frequencies, its probability mass is approximately 57.06%; the 0.150 RTP share implies an average return of approximately 0.263× per selected basegame fence outcome, above the minimum 0.20× nonzero cluster payout.
 - These frequencies are a starting split, not a final probability model. The `basegame` candidate population is not guaranteed to be disjoint from Natural Bonus outcomes because its SDK distribution does not force or exclude Free Game. Criterion-level book reports must verify the actual populations before optimizer results are trusted.
 
 The feature modes each have one `freegame` criterion, so `hr="x"` fills the full mode probability mass.
@@ -55,7 +55,7 @@ The expanded Python diagnostics give these whole-mode aggregate target/median ra
 | Regular Bonus Buy | 48.25× | 737.625× | 0.0654 |
 | Super Free Spins | 96.5× | 2,276.525× | 0.0424 |
 
-The candidate optimizer range is currently `min_mean_to_median=0.01`, `max_mean_to_median=50.0` for all three modes. This deliberately broad pilot range does not exclude the observed aggregate ratios. It is not a final volatility target. The corrected configuration passed the pinned SDK compatibility workflow #144, but the Rust optimizer itself has not been executed. Final bounds must be selected from SDK-generated, criterion-level outcome distributions.
+The candidate optimizer range is currently `min_mean_to_median=0.01`, `max_mean_to_median=50.0` for all three modes. This deliberately broad pilot range does not exclude the observed aggregate ratios. It is not a final volatility target. The corrected configuration passed the pinned SDK compatibility workflow #158, including the regression test that rejects a Base RTP split below the minimum nonzero payout. The Rust optimizer itself has not been executed. Final bounds must be selected from SDK-generated, criterion-level outcome distributions.
 
 ## Important correction made
 
@@ -69,12 +69,12 @@ The new tests assert this structure. Passing configuration tests do not prove th
 
 ## Required next steps
 
-1. Confirm Actions #144 passes against the corrected optimizer configuration.
+1. Keep Actions #158 as the current passing structural-validation baseline; do not interpret it as a successful Rust optimizer run.
 2. Complete Python-to-SDK parity for entry-board payout, connection ordering, per-connection progression, cross-spin carry, retrigger reset/carry, cap clipping and mode-cost denominator.
 3. Generate a clearly labelled diagnostic-only SDK book sample in a separate non-publishing workflow after parity checks. Do not write or upload production publish files.
 4. Report SDK-generated candidate outcomes separately for every criterion: count, min, quantiles, median, max, hit frequency and cap frequency.
 5. Verify Base's forced-feature, zero and basegame candidate populations; do not assume they are mutually exclusive.
-6. Validate the candidate RTP shares and HRs against criterion-level outcome data. For Base, the four shares must sum to 0.965; Bonus Buy and Super Free Spins each target 0.965 on their single `freegame` criterion.
+6. Validate the candidate RTP shares and HRs against criterion-level outcome data. For Base, the four shares (0.001 + 0.814 + 0 + 0.150) must sum to 0.965; Bonus Buy and Super Free Spins each target 0.965 on their single `freegame` criterion.
 7. Run the pinned Rust optimizer in a diagnostic-only workflow. Review candidate distributions and verify weighted RTP, volatility, hit frequency, max win, integer LUT precision and quotas.
 8. Compare optimized LUTs and books against the exact target, mode cost and official format checks.
 9. Only after review and explicit parity sign-off may `SDK_RULES_PARITY_VERIFIED` be changed. Keep Chaser excluded until its player-controlled stop is proven compatible with the static-book/RGS contract.
