@@ -62,6 +62,19 @@ class ModeSimulationReport:
     hit_frequency: float
     sample_variance_return_x2: float
     average_return_per_round_x: float
+    minimum_round_win_x: float
+    p01_round_win_x: float
+    p05_round_win_x: float
+    p10_round_win_x: float
+    p25_round_win_x: float
+    p50_round_win_x: float
+    p75_round_win_x: float
+    p90_round_win_x: float
+    p95_round_win_x: float
+    p99_round_win_x: float
+    target_return_per_round_x: float
+    fraction_return_below_cost: float
+    fraction_return_at_or_below_target: float
     maximum_round_win_x: float
     max_win_cap_hits: int
     bonus_rounds_triggered: int
@@ -169,6 +182,18 @@ def _run_super_spin(entry, mode, wager_x, rng, rules):
     return cumulative_win, spins_played, cascades_played
 
 
+def _quantile(sorted_values: list[float], probability: float) -> float:
+    if not sorted_values:
+        return 0.0
+    position = (len(sorted_values) - 1) * probability
+    lower = int(math.floor(position))
+    upper = int(math.ceil(position))
+    if lower == upper:
+        return sorted_values[lower]
+    fraction = position - lower
+    return sorted_values[lower] * (1 - fraction) + sorted_values[upper] * fraction
+
+
 def simulate_paid_mode(
     mode: SimulationMode | str,
     rounds: int,
@@ -274,6 +299,8 @@ def simulate_paid_mode(
             cap_hits += 1
 
     mean = sum(returns) / rounds
+    sorted_returns = sorted(returns)
+    target_return = wager * rules.target_rtp
     variance = (
         sum((value - mean) ** 2 for value in returns) / (rounds - 1)
         if rounds > 1 else 0.0
@@ -304,6 +331,19 @@ def simulate_paid_mode(
         hit_frequency=sum(value > 0 for value in returns) / rounds,
         sample_variance_return_x2=variance,
         average_return_per_round_x=mean,
+        minimum_round_win_x=sorted_returns[0],
+        p01_round_win_x=_quantile(sorted_returns, 0.01),
+        p05_round_win_x=_quantile(sorted_returns, 0.05),
+        p10_round_win_x=_quantile(sorted_returns, 0.10),
+        p25_round_win_x=_quantile(sorted_returns, 0.25),
+        p50_round_win_x=_quantile(sorted_returns, 0.50),
+        p75_round_win_x=_quantile(sorted_returns, 0.75),
+        p90_round_win_x=_quantile(sorted_returns, 0.90),
+        p95_round_win_x=_quantile(sorted_returns, 0.95),
+        p99_round_win_x=_quantile(sorted_returns, 0.99),
+        target_return_per_round_x=target_return,
+        fraction_return_below_cost=sum(value < wager for value in returns) / rounds,
+        fraction_return_at_or_below_target=sum(value <= target_return for value in returns) / rounds,
         maximum_round_win_x=max(returns, default=0.0),
         max_win_cap_hits=cap_hits,
         bonus_rounds_triggered=bonus_triggers,
