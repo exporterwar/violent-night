@@ -1,7 +1,7 @@
 import unittest
 
 from violent_night.bonus_features import (
-    BonusFeatureState, settle_bonus_connections, start_bonus_features,
+    BonusConnectionTracker, BonusFeatureState, settle_bonus_connections, start_bonus_features,
 )
 from violent_night.cascade import CascadeResult, CascadeStep
 from violent_night.evaluator import Win
@@ -47,6 +47,20 @@ class BonusFeatureTests(unittest.TestCase):
         feature = BonusFeatureState(512, 7, "natural_bonus")
         _, updated = settle_bonus_connections(self.cascades((1, 1)), feature)
         self.assertEqual(updated.multiplier, 512)
+
+
+    def test_tracker_stops_after_multiplier_adjusted_cap(self):
+        feature = BonusFeatureState(512, 9, "super_free_spins")
+        tracker = BonusConnectionTracker(feature, payout_cap_x=50.0)
+        win = Win("A", (Position(0, 0),), 5, 0.20)
+
+        step_payout, should_stop = tracker.settle_step((win,))
+
+        self.assertEqual(step_payout, 102.4)
+        self.assertTrue(should_stop)
+        self.assertEqual(tracker.total_adjusted_payout_x, 102.4)
+        self.assertEqual(tracker.feature.multiplier, 512)
+        self.assertEqual(tracker.feature.connection_count, 10)
 
 
 if __name__ == "__main__":
