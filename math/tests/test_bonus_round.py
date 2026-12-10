@@ -69,5 +69,30 @@ class BonusRoundTests(unittest.TestCase):
         self.assertTrue(out.settlement.capped)
 
 
+    def test_pre_settled_cap_result_does_not_award_retrigger(self):
+        bonus = BonusState(True, "natural_bonus", 2, 10, 0)
+        grid = self.board()
+        cap_result = CascadeResult(
+            grid, (), 0.0, grid, False,
+            unique_scatter_count=3,
+            retrigger_scatter_count=0,
+            stopped_by_cap=True,
+            settled_payout_x=100.0,
+        )
+        out = settle_bonus_spin(
+            bonus,
+            BonusFeatureState(512, 10, "natural_bonus"),
+            cap_result,
+            1,
+            previous_round_win_x=49_950,
+            paid_mode=PaidMode.BASE,
+            pre_settled=(100.0, BonusFeatureState(512, 11, "natural_bonus")),
+        )
+        self.assertEqual(out.settlement.awarded_win_x, 50.0)
+        self.assertTrue(out.settlement.capped)
+        self.assertEqual(out.bonus.retriggers, 0)
+        self.assertEqual(out.bonus.spins_remaining, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
