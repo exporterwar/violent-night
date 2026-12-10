@@ -1,0 +1,171 @@
+# VIOLENT NIGHT — Stake Engine Q1–Q63 Cross-Check
+
+Date: 2026-12-10
+Repository: exporterwar/violent-night
+Working branch: feat/violent-night-clean-stake-package
+Canonical SDK candidate: stake-upload/math-sdk/games/violent_night/
+Pinned Math SDK: 141b4e89065ac4400769709a919259a923430c4d
+Pinned Web SDK: 1843d60cedb94b390e641b563f32ad64353bec5e
+
+This is an audit record, not release approval. It does not change gameplay code or authorize book/LUT generation. Keep the existing SDK parity gate closed until the required validations pass.
+
+## 1. Official architecture and RTP
+
+Stake Engine uses precomputed finite outcomes. The Math SDK generates complete round-event books and a per-mode lookup table (LUT). The RGS selects an outcome using the LUT weight and returns the stored events. The frontend replays those events; it does not generate outcomes or calculate authoritative payouts.
+
+For outcome i:
+- w_i = integer LUT selection weight.
+- p_i = payout multiplier in base-bet units.
+- W = sum of all w_i.
+- C = the mode cost multiplier.
+
+Exact theoretical mode RTP:
+
+    RTP(mode) = (sum(w_i * p_i) / sum(w_i)) / C
+
+Payouts in the LUT/book are not multiplied by mode cost. The RGS debit is base bet × mode cost. At a 96.5% target:
+- Base, cost 1×: weighted mean payout = 0.965× base bet.
+- Regular Bonus Buy, cost 50×: weighted mean payout = 48.25× base bet.
+- Super Free Spins, cost 100×: weighted mean payout = 96.5× base bet.
+
+Example: if base bet is ₹10, a 50× Bonus Buy debits ₹500. A 96.5% theoretical RTP means expected payout ₹482.50, not ₹482.50 multiplied by 50 again.
+
+Stake Engine's published per-mode RTP band is 96.0%–96.7%. The owner-selected 96.5% ±0.1 percentage-point band is a stricter project target inside that range. Exact theoretical RTP comes from the final weighted LUT, not the raw unweighted Monte Carlo average. Monte Carlo generates and diagnoses the outcome book; it is not a substitute for exact weighted-LUT calculation.
+
+Official references:
+- https://stake-engine.com/docs
+- https://stake-engine.com/docs/math
+- https://stake-engine.com/docs/math/math-file-format
+- https://stake-engine.com/docs/math/quick-start
+- https://stake-engine.com/docs/math/optimization-algorithm
+- https://stake-engine.com/docs/math/utilities
+- https://stake-engine.com/docs/rgs
+- https://stake-engine.com/docs/rgs/wallet
+- https://stake-engine.com/docs/approval-guidelines
+- https://stake-engine.com/docs/approval-guidelines/front-end-communication
+- https://stake-engine.com/docs/approval-guidelines/submission-checklist
+- https://stake-engine.com/docs/faq
+- https://stake-engine.com/docs-content/distribution_optimization.pdf
+
+## 2. Q1–Q63 decision audit
+
+| Q | Decision | Cross-check |
+|---|---|---|
+| 1 | Each paid mode independently targets 96.5%. | Supported. Stake requires each mode to be within 96.0%–96.7%; separate mode LUTs/costs are supported. |
+| 2 | Bonus Buy price is the full wager; costs 50× and 100×. | Supported. RGS debit = base bet × mode cost. RTP denominator is mode cost; do not multiply payout by cost again. |
+| 3 | Count full lifecycle payout, including cascades, FS and retriggers once. | Supported by complete precomputed round payout; verify each book total includes every component exactly once. |
+| 4 | RTP tolerance ±0.1 percentage point. | Project-specific stricter gate, not Stake's published tolerance. Check exact weighted LUT. |
+| 5 | 10M paid rounds per mode. | Project-specific. Current run.py has Base 10M but Bonus Buy and Super FS 1M each. Stake quick start suggests 100k+ outcomes per mode for diversity, not a mandatory 10M. |
+| 6 | Exact Q6 wording/answer was not recovered from the available project record. | Do not infer it; recover original answer before final sign-off if it affects implementation. |
+| 7 | Separate Base, Bonus Buy and Super FS simulations. | Supported by separate modes, books and LUTs. |
+| 8 | Seeded Python RNG for reproducible math validation and SDK simulation; do not assume same seed means same outputs. | Supported. Pinned Math SDK uses Python random.seed(sim + 1) for offline simulation. Production RGS weighted selection is separate. |
+| 9 | Bonus Buy simulation is a separate purchase and includes its complete bonus lifecycle. | Supported by forced feature-entry mode distributions; verify full FS lifecycle in each book. |
+| 10 | Base RTP includes Natural FS; report FS contribution separately without double-counting. | Supported. Base book final payout includes base-game and free-game wins; split analytics are not extra wagers. |
+| 11 | Initial Natural FS and retrigger FS share one accounting bucket. | Supported as an analytics choice; no additional wager is created by a retrigger. |
+| 12 | Maximum 3 retriggers, +5 FS each. | Current code enforces max 3. |
+| 13 | 50,000× base-bet cap, exact clipping and stop. | Supported as game logic; verify every book payout and ensure no later cascade/FS events occur after cap. |
+| 14 | Settle each connection in ascending base payout order; remove all winning positions simultaneously. | Game-specific. Current SDK adapter orders connections and SDK evaluation removes simultaneously; cap/tie edge cases need parity tests. |
+| 15 | Natural/Regular retriggers preserve current multiplier. | Latest answer supersedes older reset rule. Current Python reset_after_retrigger, SDK update_fs_retrigger_amt, README and owner ruleset still reset Natural/Regular to 1×. Must update all layers. |
+| 16 | Multiplier caps at 512×. | Implemented in Python/SDK adapter; retain tests. |
+| 17 | Super FS starts at 2× and carries multiplier through retriggers. | Implemented in SDK adapter; event/frontend parity remains required. |
+| 18 | Wild substitutes six paying symbols, never Scatter. | Implemented in Python/SDK adapter; fixed-board and seeded-board parity tests exist. |
+| 19 | Wild pays substituted symbol's ordinary paytable; no Wild-only payout. | Current evaluation design supports this; keep explicit edge tests. |
+| 20 | Scatter identity persists across full cascade chain. | SDK tracks object identity and retains references; Python counts new Scatter refills. Generated-book lifecycle parity remains pending. |
+| 21 | 4+ unique Scatters over Base spin/cascades trigger 10 FS. | Implemented in SDK adapter; verify full-book events. |
+| 22 | Retrigger Scatters count across full FS cascade chain. | Implemented as cascade-wide unique-Scatter tracking; generated-book parity pending. |
+| 23 | 3+ unique Scatters, including 5–7, trigger +5 FS; max 3 retriggers. | Latest answer supersedes exactly-3-or-4. Python config/state, cascade, SDK adapter, game_config force map and docs still use exactly 3 or 4. Must update every path. |
+| 24 | No award after the third retrigger. | Current code blocks awards after 3; verify no fourth event is emitted. |
+| 25 | Multiplier continues from preserved value after retrigger. | Follows latest Q15; current Natural/Regular implementation resets, so not yet implemented. |
+| 26 | Simultaneous connections settle lowest to highest base payout. | Implemented in principle; tie-break and cap allocation ordering require deterministic parity tests. |
+| 27 | Equal base-payout tie: Symbol ID ascending. | Current code uses symbol strings/IDs; verify exact identifier ordering in fixtures. |
+| 28 | Tie-break by smallest grid index, then lexicographical position list. | Not fully verified. Python positions use row/column; SDK positions use reel/row. Define one canonical grid-index formula and identical sorted position keys. |
+| 29 | 7×7 cascade, simultaneous removal, gravity/refill, repeat until no win or cap. | Implemented in Python/SDK lifecycle; generated-book parity pending. |
+| 30 | Separate weighted outcome distributions for each paid mode. | Supported by separate mode books/LUTs. Final mode-specific weights remain unverified. |
+| 31 | Automatic RTP optimization. | Supported by Math SDK optimizer, which adjusts LUT outcome weights after book generation. |
+| 32 | Hybrid Genetic Algorithm then Bayesian/local refinement. | Not a documented SDK-native pipeline. Official pinned optimizer is the Rust evolutionary/Gaussian-distribution outcome-weight optimizer. No Bayesian stage exists in current repo. |
+| 33 | Only six paying-symbol weights may change. | Important distinction: native SDK optimizer changes per-outcome LUT weights, not symbol probabilities in reel strips. Symbol-weight calibration is a separate outer loop that changes strips and regenerates books before native LUT optimization. |
+| 34 | Full constrained search, no arbitrary narrow bounds. | Can be expressed with optimizer trial parameters, RTP fences, scaling and mean/median constraints; bounds must still be explicit and valid. |
+| 35 | Optimize six paying-symbol weights; Wild/Scatter fixed. | Separate reel-strip calibration requirement, not a native LUT optimizer setting. Current strips encode WILD=3 and SCATTER=2 stops per reel. |
+| 36 | Positive probabilities, total distribution normalized to 100%. | Reel strips are discrete counts; probability is count divided by strip length. BR0/FR0 have 97 stops per reel: A10, K12, Q14, J16, MASK18, RAVEN22, WILD3, SCATTER2. Owner ruleset text says RAVEN20 and total 95. Reconcile before calibration. |
+| 37 | Optimize RTP accuracy, balanced win frequency and controlled volatility. | SDK supports RTP/hit-rate/average-win fences, payout-range scaling, mean-to-median bounds and simulated-player ranking. Current game_optimization.py uses score_type=rtp and broad shared M2M bounds, not mode-specific volatility. |
+| 38 | Different volatility profiles per mode. | Supported through per-mode optimizer parameters; requires numeric targets. |
+| 39 | Base Game Low volatility. | Qualitative only. Convert to measured mean/median and distribution constraints; pinned verifier also requires Base standard deviation ≥0.6. |
+| 40 | Regular Bonus Buy Medium volatility. | Qualitative only. Convert to numeric constraints and pass all verifier risk checks. |
+| 41 | Super FS Very High volatility. | Qualitative only; still must pass standard deviation, CVaR, tail-liability and big-win-frequency risk checks. |
+| 42 | At 50,000×, stop gameplay, show Max Win celebration and end. | Math SDK can stop further game logic at cap. Celebration is frontend-only; no further payout/gameplay. |
+| 43 | Celebration waits until Continue. | Frontend interaction. Keep RGS round active until playback/celebration finishes, then call end-round. |
+| 44 | Final summary, then return to Base Game. | Frontend/RGS sequencing; not implemented in current visual demo. |
+| 45 | Summary shows total payout and final multiplier only. | Compatible with clear final-win display. Full rules/paytable still need to be available in game info. |
+| 46 | Preserve last-used bet after Max Win. | UI preference, not math. Clamp to current RGS bet limits/levels. |
+| 47 | Restore last-used bet after reload. | Authenticate returns defaultBetLevel and allowed bet levels, not a guaranteed last-used bet. Persist as frontend preference and revalidate. |
+| 48 | Lock bet during active bonus. | Consistent with one active RGS round per session; another play is rejected until round completion. Disable bet/mode controls during playback. |
+| 49 | Resume exact saved state after disconnect. | Supported as playback recovery, not live game-state continuation. RGS returns unfinished precomputed round and last recorded round.event. |
+| 50 | Save every state-changing event. | Use /bet/event playback checkpoints. Event marker is non-empty, max 32 bytes, stored only while round active. Do not persist an independent RNG/game-state machine. |
+| 51 | Official Stake Engine RNG exclusively in production. | Correct distinction: RGS makes production weighted outcome selection; Math SDK Python RNG is for offline book generation. |
+| 52 | SDK-native outcome generation. | Supported. Use pinned Math SDK hooks to create complete rounds; RGS selects completed outcomes from published LUT/books. |
+| 53 | Complete outcome validation plus independent Python/SDK verification. | Strong project gate. Current fixed/seeded board tests are partial; full generated-book/event parity pending. |
+| 54 | Preserve mismatch evidence and block certification. | Sound internal release policy; retain seed, sim ID, board, expected/actual payout/events and logs. |
+| 55 | Full CI/release gate including math, parity, RTP, review, security, reproducible build and integrity. | Stronger than published minimum; not all gates pass yet. |
+| 56 | Full semantic versioning, immutable tags, changelog, hashes, rollback and channels. | Internal governance; release tags/artifacts not yet complete. |
+| 57 | Direct commits to active development branch. | Owner preference. Use only feat/violent-night-clean-stake-package; never merge main or touch exporterwar/exporters-war-room. |
+| 58 | Commit after every meaningful task. | Owner workflow preference; small descriptive commits after relevant tests. |
+| 59 | Stop, investigate, fix and rerun after CI failure. | Owner workflow preference; do not build dependent work on failed gates. |
+| 60 | 95% overall and 100% critical-logic coverage. | Internal target, not Stake requirement. Measure on VIOLENT NIGHT-owned code; exclude third-party SDK. |
+| 61 | Full regression, edge-case, historical-bug and affected-mode simulation suite. | Appropriate project gate; current tests do not prove full book/event parity. |
+| 62 | Full reproducibility/audit package. | Capture commit, config, reel/paytable weights, sim counts/seeds, Python/SDK/Rust versions, optimizer params, reports, hashes and rerun instructions. |
+| 63 | Expand search, independently validate, block certification and report failure if target remains unreachable. | Consistent with hard project target. Do not relax RTP or mechanics silently. |
+
+## 3. Repository discrepancies
+
+1. Q15: Python reset_after_retrigger(), SDK update_fs_retrigger_amt(), README and owner ruleset still reset Natural/Regular multiplier. Latest Q15 says preserve.
+2. Q23: Python BonusConfig, cascade logic, SDK check_fs_condition/update_fs_retrigger_amt, game_config force mapping and docs still accept exactly 3 or 4. Latest Q23 says 3+.
+3. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
+4. Q5: run.py currently sets Base 10M, Bonus Buy 1M, Super FS 1M; owner decision is 10M each.
+5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
+6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
+7. Symbol weights: BR0/FR0 each have 97 stops per reel with counts A10, K12, Q14, J16, MASK18, RAVEN22, WILD3, SCATTER2. Owner ruleset says RAVEN20 and total 95. Resolve.
+8. Paytable and reel strips remain provisional. Q33's fixed-paytable constraint does not mean current paytable is final/approved.
+9. Q43–Q50: current client is a visual demo, not full Web SDK/RGS integration. Celebration, summary, bet preference, active-round lock and reconnect playback remain pending.
+10. Q53/Q55/Q60–Q62: current CI does not prove full generated-book event parity, coverage targets, complete security review or a full reproducibility manifest.
+11. Publishing: SDK_RULES_PARITY_VERIFIED remains False. Do not generate or upload final books/LUT/index before parity and weighted-LUT feasibility pass.
+
+## 4. Pinned SDK verifier checks
+
+Pinned Math SDK utils/rgs_verification.py contains:
+- Submission RTP range 0.960–0.967, rounded to four decimals for checking.
+- At least one 1× base mode.
+- Maximum mode cost 50,000×.
+- Maximum payout 1,000,000×.
+- Base standard deviation minimum 0.6.
+- Additional risk checks for top win, cost multiplier, standard deviation, worst 0.1% CVaR, tail liability and big-win frequencies.
+
+The documented optimizer supports per-mode RTP/hit-rate/average-win conditions, mutually exclusive condition ordering, payout-range scaling, mean-to-median volatility bounds and simulated-player ranking. The optimization paper describes an evolutionary process over discrete payout distributions; it does not document Bayesian refinement.
+
+## 5. Validation snapshot
+
+Project status files report:
+- Python math tests: 86 passing.
+- Pinned SDK runtime compatibility: Actions #187; a later runtime run #192 is also recorded in project conversation context.
+- SDK adapter/optimization tests: 39 in the documented #187 run.
+- Diagnostic workflow: Base 10,000, Bonus Buy 2,500, Super FS 2,500; raw results are not final RTP.
+- Weighted-LUT RTP verification: pending.
+- Generated-book/event parity: pending.
+- Full Web SDK app and RGS staging: pending.
+- Studio upload/acceptance: not done.
+
+Latest cap-allocation tests recorded in project context passed Math Engine Tests #162 and Math Simulation Validation #135. These do not close weighted-LUT or full event-parity gates.
+
+## 6. Integration order
+
+1. Freeze official docs/SDK pin and reconcile owner rules with latest Q15/Q23.
+2. Update Python and SDK together; add deterministic tests for retrigger preservation, 3+ Scatter, cap and tie-break ordering.
+3. Prove full Python↔SDK lifecycle parity on fixed and seeded boards, including Free Spin chains and event metadata.
+4. Separate reel-symbol calibration from native LUT optimization. Approve starting paytable and symbol distribution first.
+5. Define numeric per-mode volatility constraints for Low/Medium/Very High while satisfying all SDK/Studio risk checks.
+6. Set all three simulation counts to 10M per mode after parity; run non-publishing diagnostics.
+7. Run pinned SDK optimizer; independently verify exact weighted RTP, integer LUT weights, quotas, uint64 totals and book/LUT payout hashes.
+8. Build full Web SDK frontend; implement RGS wallet flow, playback checkpoints, reconnect, bet preferences, Max Win celebration and summary.
+9. Validate staging wallet settlement, mode costs, >2× bet confirmation, replay and reconnect.
+10. Only after every gate passes, generate final publish package, record immutable hashes/version metadata and request Studio review.
+
+No implementation change is authorized by this audit document alone.
