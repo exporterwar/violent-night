@@ -26,14 +26,14 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 |---|---|
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math tests | PASS: Actions #147, 82 tests |
+| Python math tests | PASS: Actions #155, 82 tests |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
 | Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
-| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #150 |
-| SDK adapter and optimization-config tests | PASS: 31 tests in Actions #150, including fixed-board Python/SDK cluster, Wild, full-paytable and multiplier progression parity |
+| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #158 |
+| SDK adapter and optimization-config tests | PASS: 35 tests in Actions #158, including fixed-board Python/SDK cluster, Wild, full-paytable and multiplier progression parity |
 | Per-mode optimization configuration | Implemented and structurally validated; target splits sum to 96.5% |
-| Raw diagnostic simulations | PASS: Actions #120; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500 |
+| Raw diagnostic simulations | PASS: Actions #128; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500 |
 | Weighted-book RTP / integer LUT verification | NOT RUN; optimizer configuration is not yet proven by an actual optimization run |
 | Generated-book event parity | Pending |
 | Bonus Chaser player-stop/RGS compatibility | Blocked; excluded from SDK modes |
@@ -58,11 +58,11 @@ The old block-ordered strip pilot was pathological (very long same-symbol runs a
 ## Optimization configuration
 
 stake-upload/math-sdk/games/violent_night/game_optimization.py now declares:
-- Base: 0.001 RTP contribution for wincap, 0.933 for freegame, 0.031 for basegame, 0 for zero.
+- Base: 0.001 RTP contribution for wincap, 0.814 for freegame, 0.150 for basegame, 0 for zero. The basegame share now exceeds the minimum-payout feasibility bound.
 - Regular Bonus Buy: 0.965 freegame target.
 - Super Free Spins: 0.965 freegame target.
 
-The pinned SDK's verify_optimization_input accepts these configurations in CI. This is structural validation only; the optimizer has not been executed and no final books/LUTs have been generated.
+The pinned SDK's verify_optimization_input accepts these configurations in CI. A regression test proves the Base remainder-fence average is not below the minimum nonzero cluster payout. This is structural validation only; the optimizer has not been executed and no final books/LUTs have been generated.
 
 ## Critical release gates
 
