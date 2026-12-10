@@ -122,7 +122,7 @@ Official references:
 3. Q26/Q28: SDK cap clipping now uses the same connection-order helper as multiplier settlement. Both Python and SDK use sorted row-major positions (`row × 7 + column`) for deterministic ties; full generated-book/event parity is still required.
 5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
 6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
-7. Symbol weights: BR0/FR0 each have 97 stops per reel with counts A10, K12, Q14, J16, MASK18, RAVEN22, WILD3, SCATTER2. Owner ruleset says RAVEN20 and total 95. Resolve.
+7. Symbol weights: reconciled to the owner-approved provisional counts A10, K12, Q14, J16, MASK18, RAVEN20, WILD3, SCATTER2 (95 stops per reel). DEFAULT_RULES and both BR0/FR0 strips now match. Latest Math Engine Tests #170 and SDK Runtime #206 passed; updated deterministic diagnostic #144 is pending. These remain provisional, not RTP-calibrated.
 8. Paytable and reel strips remain provisional. Q33's fixed-paytable constraint does not mean current paytable is final/approved.
 9. Q43–Q50: current client is a visual demo, not full Web SDK/RGS integration. Celebration, summary, bet preference, active-round lock and reconnect playback remain pending.
 10. Q53/Q55/Q60–Q62: current CI does not prove full generated-book event parity, coverage targets, complete security review or a full reproducibility manifest.
@@ -148,7 +148,7 @@ Project status files report:
 - Math Simulation Validation: Actions #140, Base (10,000 rounds), Bonus Buy (2,500 rounds) and Super FS (2,500 rounds) diagnostic jobs all PASS (commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f).
 - Diagnostic samples: Base 10,000, Bonus Buy 2,500, Super FS 2,500. Raw RTP: 5,081.112%, 5,410.101%, 2,982.004%; raw mean/median ratios: 101.62, 1.30, 1.22. These are not final weighted RTP or final volatility.
 - Weighted-LUT RTP verification: pending.
-- Latest implementation validation: Math Engine Tests #167 PASS (89 tests); Stake Engine SDK Runtime Compatibility #204 PASS (43 tests, including actual Base/Bonus Buy/Super Free Spins SDK round smoke checks); Math Simulation Validation #140 PASS (10,000 Base rounds and 2,500 rounds per paid-feature mode). These are diagnostic checks, not the owner-requested 10M paid rounds per mode.
+- Latest implementation validation before the RAVEN20 reel update: Math Engine Tests #167 PASS (89 tests); SDK Runtime #204 PASS (43 tests); Math Simulation Validation #140 PASS (10,000 Base rounds and 2,500 rounds per paid-feature mode). After the RAVEN20 update, Math Engine Tests #170 PASS and SDK Runtime #206 PASS; Math Simulation Validation #144 is pending. These diagnostics are not the owner-requested 10M paid rounds per mode.
 - Generated-book/event parity: pending.
 - Full Web SDK app and RGS staging: pending.
 - Studio upload/acceptance: not done.
