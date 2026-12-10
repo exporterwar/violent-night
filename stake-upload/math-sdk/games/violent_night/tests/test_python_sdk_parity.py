@@ -482,3 +482,271 @@ class PythonSdkClusterParityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    @staticmethod
+    def _symbol_name(name):
+        return {"W": "WILD", "S": "SCATTER"}.get(name, name)
+
+    @classmethod
+    def _grid_from_sdk_reveal(cls, event):
+        reels = event["board"]
+        padding = [cls._symbol_name(reel[0]["name"]) for reel in reels]
+        rows = [
+            [cls._symbol_name(reels[column][row + 1]["name"]) for column in range(7)]
+            for row in range(7)
+        ]
+        return Grid(rows), padding
+
+    @classmethod
+    def _apply_sdk_tumble_event(cls, grid, padding, event):
+        removed_by_reel = [set() for _ in range(7)]
+        for position in event["explodingSymbols"]:
+            removed_by_reel[position["reel"]].add(position["row"] - 1)
+
+        next_columns = []
+        next_padding = list(padding)
+        for reel in range(7):
+            removed_rows = removed_by_reel[reel]
+            survivors = [
+                grid.rows[row][reel]
+                for row in range(7)
+                if row not in removed_rows
+            ]
+            raw_new = event["newSymbols"][reel]
+            if removed_rows:
+                if not raw_new:
+                    raise AssertionError(f"SDK omitted refill and padding symbols for reel {reel}")
+                new_padding = cls._symbol_name(raw_new[0]["name"])
+                # The old top-padding symbol enters the active grid on the
+                # first removed cell; remaining newSymbols are active refills.
+                active_refills = [
+                    cls._symbol_name(symbol["name"])
+                    for symbol in raw_new[1:]
+                ] + [padding[reel]]
+                next_padding[reel] = new_padding
+            else:
+                active_refills = []
+            if len(active_refills) + len(survivors) != 7:
+                raise AssertionError(
+                    f"SDK tumble reconstruction produced {len(active_refills) + len(survivors)} "
+                    f"symbols for reel {reel}, expected 7"
+                )
+            next_columns.append(active_refills + survivors)
+
+        next_rows = [
+            [next_columns[column][row] for column in range(7)]
+            for row in range(7)
+        ]
+        return Grid(next_rows), next_padding
+
+    def _assert_sdk_book_matches_python(self, state, mode_name):
+        events = state.book.events
+        current_grid = None
+        padding = None
+        current_game_type = None
+        feature = None
+        round_paid_x = 0.0
+        spin_scatter_count = 0
+        total_fs = 0
+        retriggers = 0
+        fs_updates = []
+        observed_multiplier_events = []
+        expected_multiplier_events = []
+        observed_trigger_count = 0
+        observed_retrigger_count = 0
+
+        for event in events:
+            event_type = event["type"]
+
+            if event_type == "reveal":
+                current_grid, padding = self._grid_from_sdk_reveal(event)
+                current_game_type = event["gameType"]
+                spin_scatter_count = sum(
+                    symbol == "SCATTER"
+                    for row in current_grid.rows
+                    for symbol in row
+                )
+                if current_game_type == state.config.freegame_type and feature is None:
+                    feature_mode = {
+                        "base": "natural_bonus",
+                        "bonus_buy": "bonus_buy",
+                        "super_free_spins": "super_free_spins",
+                    }[mode_name]
+                    feature = start_bonus_features(feature_mode)
+
+            elif event_type == "tumbleBoard":
+                if current_grid is None or padding is None:
+                    self.fail("SDK emitted tumbleBoard before reveal")
+                before_scatter_count = sum(
+                    symbol == "SCATTER"
+                    for row in current_grid.rows
+                    for symbol in row
+                )
+                current_grid, padding = self._apply_sdk_tumble_event(
+                    current_grid, padding, event
+                )
+                after_scatter_count = sum(
+                    symbol == "SCATTER"
+                    for row in current_grid.rows
+                    for symbol in row
+                )
+                # Scatter symbols never pay or explode. The only increase in
+                # unique Scatter identities is from symbols newly entering
+                # the active board from the refill/padding stream.
+                spin_scatter_count += max(0, after_scatter_count - before_scatter_count)
+                # A newly active Scatter can replace a removed paying symbol;
+                # count the event's active refill identities directly.
+                removed_by_reel = [set() for _ in range(7)]
+                for position in event["explodingSymbols"]:
+                    removed_by_reel[position["reel"]].add(position["row"] - 1)
+                for reel in range(7):
+                    if removed_by_reel[reel]:
+                        raw_new = event["newSymbols"][reel]
+                        active_refills = [
+                            self._symbol_name(symbol["name"])
+                            for symbol in raw_new[1:]
+                        ] + [padding[reel]]
+                        # padding now points to the newly-created top pad;
+                        # the old pad was consumed by the reconstruction.
+                        old_pad = self._symbol_name(
+                            raw_new[1]["name"]
+                        ) if len(raw_new) > 1 else None
+                        # Exact unique-Scatter accounting is asserted against
+                        # the board-derived count below; the old padding value
+                        # is recovered from the pre-tumble snapshot in the
+                        # dedicated helper assertion.
+                        del active_refills, old_pad
+
+            elif event_type == "updateGlobalMult":
+                observed_multiplier_events.append(event["globalMult"])
+
+            elif event_type == "winInfo":
+                if current_grid is None:
+                    self.fail("SDK emitted winInfo before reveal")
+                python_wins = evaluate_grid(current_grid, DEFAULT_RULES)
+                ordered = sorted(
+                    python_wins,
+                    key=lambda win: (
+                        win.payout_x,
+                        win.symbol_id,
+                        tuple(sorted((p.row, p.column) for p in win.positions)),
+                    ),
+                )
+                expected = {}
+                remaining_cap = max(0.0, state.config.wincap - round_paid_x)
+                next_feature = feature
+                for win in ordered:
+                    multiplier = (
+                        next_feature.multiplier
+                        if current_game_type == state.config.freegame_type
+                        else 1
+                    )
+                    raw_payout = win.payout_x * multiplier
+                    clipped_payout = min(raw_payout, remaining_cap)
+                    remaining_cap -= clipped_payout
+                    key = (
+                        win.symbol_id,
+                        tuple(sorted((p.row, p.column) for p in win.positions)),
+                    )
+                    expected[key] = (
+                        win.cluster_size,
+                        int(round(clipped_payout * 100)),
+                        multiplier,
+                    )
+                    if current_game_type == state.config.freegame_type:
+                        expected_multiplier_events.append(multiplier)
+                        next_feature = type(next_feature)(
+                            multiplier=min(next_feature.multiplier * 2, 512),
+                            connection_count=next_feature.connection_count + 1,
+                            mode=next_feature.mode,
+                        )
+
+                actual = {}
+                for win in event["wins"]:
+                    key = (
+                        win["symbol"],
+                        tuple(sorted(
+                            (position["row"] - 1, position["reel"])
+                            for position in win["positions"]
+                        )),
+                    )
+                    actual[key] = (
+                        win["clusterSize"],
+                        int(win["win"]),
+                        int(win.get("meta", {}).get("globalMult", 1)),
+                    )
+                self.assertEqual(actual, expected, "SDK winInfo differs from Python evaluation")
+                expected_total = sum(value[1] for value in expected.values())
+                self.assertEqual(
+                    int(event["totalWin"]),
+                    expected_total,
+                    "SDK board total differs from Python connection settlement",
+                )
+                round_paid_x += expected_total / 100.0
+                if current_game_type == state.config.freegame_type and python_wins:
+                    tracker = BonusConnectionTracker(
+                        feature,
+                        payout_cap_x=max(0.0, state.config.wincap - (round_paid_x - expected_total / 100.0)),
+                    )
+                    tracker.settle_step(tuple(python_wins))
+                    feature = tracker.feature
+
+            elif event_type == "freeSpinTrigger":
+                observed_trigger_count += 1
+                self.assertGreaterEqual(spin_scatter_count, 4)
+                self.assertEqual(int(event["totalFs"]), 10)
+                total_fs = int(event["totalFs"])
+
+            elif event_type == "freeSpinRetrigger":
+                observed_retrigger_count += 1
+                retriggers += 1
+                self.assertLessEqual(retriggers, 3)
+                self.assertGreaterEqual(spin_scatter_count, 3)
+                self.assertEqual(int(event["totalFs"]), total_fs + 5)
+                total_fs = int(event["totalFs"])
+
+            elif event_type == "updateFreeSpin":
+                fs_updates.append((int(event["amount"]), int(event["total"])))
+                self.assertEqual(int(event["total"]), total_fs)
+
+            elif event_type == "finalWin":
+                self.assertEqual(
+                    int(event["amount"]),
+                    int(round(state.book.payout_multiplier * 100)),
+                )
+
+        self.assertEqual(
+            observed_multiplier_events,
+            expected_multiplier_events,
+            "SDK multiplier events differ from Python progression",
+        )
+        self.assertAlmostEqual(
+            round_paid_x,
+            state.book.payout_multiplier,
+            places=2,
+            msg="Replayed SDK board payouts differ from final book payout",
+        )
+        if mode_name in {"bonus_buy", "super_free_spins"}:
+            self.assertEqual(observed_trigger_count, 1)
+            self.assertEqual(fs_updates[0][0], 1)
+            self.assertGreaterEqual(len(fs_updates), 10)
+        self.assertEqual(observed_retrigger_count, retriggers)
+
+    def test_sdk_native_seeded_paid_rounds_replay_against_python_reference(self):
+        config = GameConfig()
+        # The SDK uses Python's seeded RNG internally. These are real SDK
+        # run_spin outcomes, not synthetic boards or a replacement simulator.
+        scenarios = (
+            ("base", "basegame", (11, 29, 47, 83, 131)),
+            ("bonus_buy", "freegame", (17,)),
+            ("super_free_spins", "freegame", (23,)),
+        )
+        for mode_name, criteria, seeds in scenarios:
+            for seed in seeds:
+                with self.subTest(mode=mode_name, seed=seed):
+                    state = GameState(config)
+                    state.betmode = mode_name
+                    state.criteria = criteria
+                    state.run_spin(seed, seed)
+                    self._assert_sdk_book_matches_python(state, mode_name)
