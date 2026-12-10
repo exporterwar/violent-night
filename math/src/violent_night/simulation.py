@@ -278,7 +278,7 @@ def simulate_paid_mode(
             bonus_triggers += 1
             if round_win < rules.max_win_x:
                 earned, played, cascades = _run_bonus(
-                    state, feature, rng, wager, round_win, paid_mode, rules
+                    state, feature, rng, wager, round_win, paid_mode, rules, reel_strips
                 )
                 round_win += earned
                 free_spin_return += earned
@@ -313,7 +313,7 @@ def simulate_paid_mode(
                 state = enter_bonus(trigger)
                 feature = start_bonus_features("natural_bonus")
                 earned, played, cascades = _run_bonus(
-                    state, feature, rng, wager, round_win, paid_mode, rules
+                    state, feature, rng, wager, round_win, paid_mode, rules, reel_strips
                 )
                 round_win += earned
                 free_spin_return += earned
