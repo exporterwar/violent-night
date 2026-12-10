@@ -1,4 +1,5 @@
 """Cross-check Python diagnostic cluster results against the pinned SDK adapter."""
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -169,6 +170,49 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(python_by_symbol["K"].cluster_size, 5)
         self.assertIn((3, 3), python_positions_by_symbol["A"])
         self.assertNotIn((3, 3), python_positions_by_symbol["K"])
+
+
+    def test_seeded_random_boards_match_python_sdk_cluster_positions_and_payouts(self):
+        rng = random.Random(20261210)
+        config = GameConfig()
+        state = GameState(config)
+        symbols = ["A", "K", "Q", "J", "MASK", "RAVEN", "WILD", "SCATTER"]
+
+        for board_index in range(250):
+            sdk_board = [
+                [self.FakeSymbol(rng.choices(symbols, weights=[10, 12, 14, 16, 18, 20, 3, 2])[0])
+                 for _ in range(7)]
+                for _ in range(7)
+            ]
+            python_grid = Grid([
+                [sdk_board[reel][row].name for reel in range(7)]
+                for row in range(7)
+            ])
+            state.board = sdk_board
+
+            python_wins = evaluate_grid(python_grid, DEFAULT_RULES)
+            sdk_clusters = state.get_clusters_with_ordered_single_use_wilds()
+
+            expected = {}
+            for win in python_wins:
+                expected.setdefault(win.symbol_id, []).append(
+                    frozenset((position.column, position.row) for position in win.positions)
+                )
+            actual = {}
+            for symbol, clusters in sdk_clusters.items():
+                for cluster in clusters:
+                    if (len(cluster), symbol) in config.paytable:
+                        actual.setdefault(symbol, []).append(frozenset(cluster))
+
+            normalize = lambda values: {
+                symbol: sorted(tuple(sorted(cluster)) for cluster in clusters)
+                for symbol, clusters in values.items()
+            }
+            self.assertEqual(
+                normalize(actual),
+                normalize(expected),
+                msg=f"SDK/Python cluster mismatch on seeded board {board_index}",
+            )
 
 
 if __name__ == "__main__":
