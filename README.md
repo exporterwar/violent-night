@@ -17,7 +17,7 @@ A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 | Regular Bonus Buy | 50× base bet → 10 Free Spins |
 | Super Free Spins | 100× base bet → 10 Free Spins; starts at 2× |
 | Free Spins retrigger | Exactly 3 or 4 unique Scatters across a Free Spin and cascades → +5 FS; max 3 retriggers |
-| Natural / Regular Bonus Buy multiplier | First connection activation-only; second pays 2×; then doubles to 512×; reset on retrigger |
+| Natural / Regular Bonus Buy multiplier | First connection pays 1×; second pays 2×; then doubles to 512×; reset on retrigger |
 | Super Free Spins multiplier | Starts at 2×; first connection pays 2×; doubles to 512×; carries across retriggers |
 | Bonus Chaser | 4× purchase; no symbol; remains active until player disables or 10,000× Chaser payout cap; fresh board and reset on re-entry |
 | Overall max win | 50,000× base bet |
