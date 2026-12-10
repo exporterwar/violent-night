@@ -1,47 +1,48 @@
-name: Symbol Weight Feasibility Pilot
+name: Symbol Weight Feasibility Search
 
 on:
   push:
     paths:
       - "math/src/violent_night/calibration.py"
       - "math/src/violent_night/calibration_pilot.py"
+      - "math/src/violent_night/calibration_search.py"
       - "math/src/violent_night/simulation.py"
       - ".github/workflows/symbol-weight-feasibility.yml"
   workflow_dispatch:
     inputs:
-      base_rounds:
-        description: "Base-game candidate diagnostic rounds"
+      population:
+        description: "Genetic search population size"
         required: true
-        default: "10000"
+        default: "8"
+        type: string
+      generations:
+        description: "Genetic search generations"
+        required: true
+        default: "2"
+        type: string
+      base_rounds:
+        description: "Base-game screening rounds per candidate"
+        required: true
+        default: "500"
         type: string
       feature_rounds:
-        description: "Candidate rounds for each paid-feature mode"
+        description: "Feature-mode screening rounds per candidate"
         required: true
-        default: "2500"
+        default: "200"
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: violent-night-symbol-weight-feasibility-${{ github.ref }}
+  group: violent-night-symbol-weight-search-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  candidate:
-    name: "uniform candidate — ${{ matrix.mode }}"
+  search:
+    name: Six-symbol GA/local feasibility search
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - mode: base
-            seed: 20261220
-          - mode: bonus_buy
-            seed: 20261221
-          - mode: super_free_spins
-            seed: 20261222
     defaults:
       run:
         working-directory: math
@@ -54,32 +55,32 @@ jobs:
           python-version: "3.12"
       - name: Install math package
         run: python -m pip install -e .
-      - name: Run non-publishing uniform-weight candidate
+      - name: Run non-publishing six-symbol weight search
         env:
-          MODE: ${{ matrix.mode }}
-          SEED: ${{ matrix.seed }}
-          BASE_ROUNDS: ${{ inputs.base_rounds || '10000' }}
-          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '2500' }}
+          POPULATION: ${{ inputs.population || '8' }}
+          GENERATIONS: ${{ inputs.generations || '2' }}
+          BASE_ROUNDS: ${{ inputs.base_rounds || '500' }}
+          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '200' }}
         shell: bash
         run: |
-          if [[ "$MODE" == "base" ]]; then
-            ROUNDS="$BASE_ROUNDS"
-          else
-            ROUNDS="$FEATURE_ROUNDS"
-          fi
-          if ! [[ "$ROUNDS" =~ ^[1-9][0-9]*$ ]]; then
-            echo "Invalid round count: $ROUNDS"
-            exit 2
-          fi
+          for value in "$POPULATION" "$GENERATIONS" "$BASE_ROUNDS" "$FEATURE_ROUNDS"; do
+            if ! [[ "$value" =~ ^[1-9][0-9]*$ ]]; then
+              echo "Invalid positive integer input: $value"
+              exit 2
+            fi
+          done
           mkdir -p validation-results
-          python -m violent_night.calibration_pilot \
-            --mode "$MODE" --rounds "$ROUNDS" --seed "$SEED" \
-            > "validation-results/$MODE-uniform-candidate.json"
-          python -m json.tool "validation-results/$MODE-uniform-candidate.json"
-      - name: Upload candidate diagnostic report
+          python -m violent_night.calibration_search \
+            --population "$POPULATION" \
+            --generations "$GENERATIONS" \
+            --base-rounds "$BASE_ROUNDS" \
+            --feature-rounds "$FEATURE_ROUNDS" \
+            > validation-results/six-symbol-weight-search.json
+          python -m json.tool validation-results/six-symbol-weight-search.json
+      - name: Upload reproducible weight-search report
         uses: actions/upload-artifact@v4
         with:
-          name: violent-night-${{ matrix.mode }}-uniform-weight-candidate
-          path: math/validation-results/${{ matrix.mode }}-uniform-candidate.json
+          name: violent-night-six-symbol-weight-search
+          path: math/validation-results/six-symbol-weight-search.json
           if-no-files-found: error
           retention-days: 30
