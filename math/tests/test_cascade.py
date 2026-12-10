@@ -126,5 +126,29 @@ class CascadeTests(unittest.TestCase):
         self.assertTrue(result.stopped_by_limit)
 
 
+    def test_round_cap_stops_before_refill_and_suppresses_retrigger(self):
+        names = ("A", "K", "Q", "J", "MASK", "RAVEN")
+        rows = [[names[(row + col) % len(names)] for col in range(7)] for row in range(7)]
+        rows[0][:5] = ["A"] * 5
+        for row, col in ((0, 6), (3, 3), (6, 6)):
+            rows[row][col] = "SCATTER"
+        initial = Grid(rows)
+        draw_calls = []
+
+        result = resolve_cascades(
+            initial,
+            lambda: draw_calls.append("draw") or "K",
+            free_spin=True,
+            payout_cap_x=0.01,
+        )
+
+        self.assertTrue(result.stopped_by_cap)
+        self.assertFalse(result.stopped_by_limit)
+        self.assertEqual(result.retrigger_scatter_count, 0)
+        self.assertEqual(result.unique_scatter_count, 3)
+        self.assertEqual(result.final_grid.rows, initial.rows)
+        self.assertEqual(draw_calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()
