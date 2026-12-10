@@ -14,6 +14,7 @@ The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_AP
 - Regular Bonus Buy: 50× base bet → 10 Free Spins.
 - Super Free Spins Bonus Buy: 100× base bet → 10 Free Spins.
 - Free Spins retrigger: exactly 3 or exactly 4 unique Scatters across one Free Spin and its cascades → +5 Free Spins, maximum 3 retriggers per Bonus round.
+- Scatter positions remain on the board through cascades and retrigger processing; they are not removed by the retrigger.
 - Natural and Regular Bonus Buy: first winning connection pays 1×; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
 - Super Free Spins: starts at 2×; first winning connection pays 2×; subsequent connections double to 512×; multiplier carries across retriggers.
 - Bonus Chaser: 4× purchase, no symbol, fresh 7×7 board, first winning connection is activation-only; second pays 2×; subsequent connections double to 512×. It persists until player disable or its 10,000× Chaser payout cap. Settle the pending cascade before disable. Natural Bonus interrupts Chaser.
@@ -24,15 +25,16 @@ The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_AP
 | Area | Status |
 |---|---|
 | Authoritative approved rules document | Complete |
-| Python diagnostic engine: grid, clusters, Wild allocation, cascades, bonus/retrigger state, paid modes and settlement | Implemented; unit-test evidence recorded as passing |
-| Python math unit tests | PASS recorded in Actions #114 (commit f74a3a7); 56 tests also passed in an earlier diagnostic workflow before its simulation stage failed |
+| Python diagnostic engine: grid, clusters, Wild allocation, cascades, bonus/retrigger state, paid modes and settlement | Implemented |
+| Python math unit tests | PASS in Actions #116 (commit cce3ee0): 70 tests, including the Scatter-persistence regression |
+| Python retrigger Scatter lifecycle defect | Fixed: retrigger Scatters remain on the final board; no extra tumble/refill is performed for retrigger processing |
 | Canonical Stake Math SDK adapter | Implemented as a candidate for Base, Regular Bonus Buy and Super Free Spins; Chaser excluded |
 | Pinned Stake SDK runtime smoke tests | PASS in Actions #120 at code baseline 5c888d1; real Base, Bonus Buy and Super Free Spins rounds executed |
 | SDK adapter unit tests and source/asset checks | PASS in Actions #120 |
 | Natural/Regular 1× first connection and Super Free Spins 2× first connection | Implemented and covered by adapter tests |
-| Cascade-wide unique Scatter tracking and retrigger logic | Implemented in adapter; full generated-book/event parity remains pending |
+| Cascade-wide unique Scatter tracking and retrigger logic in SDK adapter | Implemented; full generated-book/event parity remains pending |
 | Bonus Chaser static-book/player-stop representation | BLOCKED; player-controlled stop semantics are not verified against RGS |
-| Diagnostic simulation reports | NOT VERIFIED; no completed report artifacts available in this audit |
+| Diagnostic simulation reports | NOT VERIFIED; latest attempt #86 was cancelled and produced no report artifacts |
 | Paytable, symbol weights and reel distributions | Provisional; not calibrated |
 | Per-mode RTP calibration and 96.5% validation | Pending |
 | index.json, per-mode LUTs and JSONL/Zstandard outcome books | Not generated; run.py gate remains False |
