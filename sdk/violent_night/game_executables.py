@@ -91,12 +91,30 @@ class GameExecutables(GameCalculations):
         # forced-freegame distributions cover the paid Bonus Buy modes.
         return self.count_unique_scatter_symbols() >= 4
 
+    def emit_scatter_feature_event(self, *, basegame_trigger: bool, freegame_trigger: bool) -> None:
+        """Emit padded Scatter positions without mutating SDK board metadata.
+
+        The pinned SDK event helper increments row values in-place when padding
+        is enabled. Pass detached position dictionaries so repeated retriggers
+        cannot progressively shift the stored Scatter coordinates.
+        """
+        original_positions = self.special_syms_on_board.get("scatter", [])
+        self.special_syms_on_board["scatter"] = [dict(position) for position in original_positions]
+        try:
+            fs_trigger_event(
+                self,
+                basegame_trigger=basegame_trigger,
+                freegame_trigger=freegame_trigger,
+            )
+        finally:
+            self.special_syms_on_board["scatter"] = original_positions
+
     def update_freespin_amount(self, scatter_key: str = "scatter") -> None:
         """Award exactly ten spins for a natural trigger or forced Bonus Buy."""
         if self.count_unique_scatter_symbols() < 4:
             raise RuntimeError("Natural Bonus requires four unique Scatters in the full cascade chain")
         self.tot_fs = 10
-        fs_trigger_event(self, basegame_trigger=True, freegame_trigger=False)
+        self.emit_scatter_feature_event(basegame_trigger=True, freegame_trigger=False)
 
     def update_fs_retrigger_amt(self, scatter_key: str = "scatter") -> None:
         """Award +5 after the spin cascade; triggering Scatters stay on board.
@@ -120,4 +138,4 @@ class GameExecutables(GameCalculations):
             self.bonus_connection_count = 0
 
         # The triggering Scatters are still visible on the current board.
-        fs_trigger_event(self, basegame_trigger=False, freegame_trigger=True)
+        self.emit_scatter_feature_event(basegame_trigger=False, freegame_trigger=True)
