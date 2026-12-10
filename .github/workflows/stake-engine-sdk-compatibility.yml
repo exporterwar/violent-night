@@ -7,6 +7,7 @@ on:
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
+      - "docs/OWNER_APPROVED_RULESET.md"
       - ".github/workflows/stake-engine-sdk-compatibility.yml"
   push:
     paths:
@@ -14,6 +15,7 @@ on:
       - "docs/STAKE_ENGINE_OUTCOME_PIPELINE.md"
       - "docs/SDK_IMPLEMENTATION_PLAN.md"
       - "docs/SDK_MAPPING.md"
+      - "docs/OWNER_APPROVED_RULESET.md"
       - ".github/workflows/stake-engine-sdk-compatibility.yml"
   workflow_dispatch:
 
