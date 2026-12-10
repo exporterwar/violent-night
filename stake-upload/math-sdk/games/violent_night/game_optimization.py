@@ -52,7 +52,7 @@ class OptimizationSetup:
                     # The forced-feature fence uses the observed 1.87% Natural
                     # Bonus trigger rate from the 10k-round diagnostic pilot.
                     "freegame": ConstructConditions(
-                        rtp=0.933,
+                        rtp=0.814,
                         hr=53.475935828877,
                         search_conditions={"symbol": "scatter"},
                     ).return_dict(),
@@ -66,7 +66,7 @@ class OptimizationSetup:
                     # Exactly one "x" fence is permitted: it fills the remaining
                     # probability mass after all explicitly rated fences.
                     "basegame": ConstructConditions(
-                        rtp=0.031,
+                        rtp=0.150,
                         hr="x",
                     ).return_dict(),
                 },
