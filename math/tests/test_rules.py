@@ -27,5 +27,22 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(payout_for("SCATTER", 20), 0)
 
 
+    def test_provisional_paytable_uses_stake_sdk_rgs_tenth_unit_payouts(self):
+        for symbol_id, tiers in DEFAULT_RULES.paytable:
+            for cluster_size, payout in tiers:
+                payout_hundredths = payout * 100
+                self.assertAlmostEqual(
+                    payout_hundredths,
+                    round(payout_hundredths),
+                    places=8,
+                    msg=f"{symbol_id} cluster {cluster_size}",
+                )
+                self.assertEqual(
+                    round(payout_hundredths) % 10,
+                    0,
+                    msg=f"{symbol_id} cluster {cluster_size} must pay in 0.10x units",
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
