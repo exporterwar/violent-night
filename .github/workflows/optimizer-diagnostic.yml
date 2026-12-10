@@ -2,6 +2,10 @@ name: Non-Publishing Rust Optimizer Diagnostic
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/optimizer-diagnostic.yml"
+      - "stake-upload/math-sdk/games/violent_night/optimizer_diagnostic.py"
 
 permissions:
   contents: read
