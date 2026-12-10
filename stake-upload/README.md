@@ -1,6 +1,6 @@
 # Stake Engine upload workspace
 
-**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate at math-sdk/games/violent_night/ passed pinned SDK runtime CI #163. This included actual Base, Regular Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-config/cross-parity tests. The Python math suite passes 85 tests. Fixed-board Python/SDK tests also verify cluster, Wild, paytable and multiplier progression parity. Expanded seeded raw diagnostics are complete, but raw Monte Carlo RTP is not the final weighted-book RTP. The 96.5% target has not yet been verified by the pinned optimizer.
+**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate at math-sdk/games/violent_night/ passed pinned SDK runtime CI #167. This included actual Base, Regular Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-config/cross-parity tests. The Python math suite passes 85 tests. Fixed-board Python/SDK tests also verify cluster, Wild, paytable and multiplier progression parity. Expanded seeded raw diagnostics are complete, but raw Monte Carlo RTP is not the final weighted-book RTP. The 96.5% target has not yet been verified by the pinned optimizer.
 
 ## Workspace layout
 
