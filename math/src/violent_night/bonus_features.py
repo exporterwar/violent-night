@@ -65,8 +65,7 @@ class BonusConnectionTracker:
             wins,
             key=lambda item: (
                 item.payout_x,
-                item.symbol_id,
-                tuple(sorted((position.row, position.column) for position in item.positions)),
+                tuple(sorted(position.row * 7 + position.column for position in item.positions)),
             ),
         )
         for win in ordered:
