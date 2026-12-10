@@ -120,7 +120,6 @@ Official references:
 1. Q15/Q23: implemented in Python, canonical SDK adapter, force-trigger mapping, frontend retrigger guidance and both owner ruleset copies. Regression tests and latest CI pass; full generated-book/event parity is still pending.
 2. Q5: 10M paid rounds per mode are now configured in run.py, but not executed because the SDK parity gate remains closed.
 3. Q28: Python row/column ordering differs from SDK reel/row ordering. Define canonical grid index and sorted positions before parity sign-off.
-4. Q5: run.py currently sets Base 10M, Bonus Buy 1M, Super FS 1M; owner decision is 10M each.
 5. Q32–Q36: native optimizer reweights outcome rows. It does not optimize symbol probabilities. Symbol/reel calibration must be a separate stage.
 6. Q37–Q41: current optimizer settings are shared (min_m2m 0.01, max_m2m 50.0, score_type rtp); they do not implement Low/Medium/Very High mode profiles.
 7. Symbol weights: BR0/FR0 each have 97 stops per reel with counts A10, K12, Q14, J16, MASK18, RAVEN22, WILD3, SCATTER2. Owner ruleset says RAVEN20 and total 95. Resolve.

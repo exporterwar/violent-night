@@ -47,13 +47,13 @@ The pinned SDK verifier (utils/rgs_verification.py) enforces:
 ## Raw diagnostic results — not final RTP
 
 Math Simulation Validation #139 used BR0+FR0:
-| Mode | Cost | Sample | Raw RTP | Average payout per round | Median payout | Raw mean/median |
-|---|---:|---:|---:|---:|---:|---:|
-| Base | 1× | 10,000 | 5,081.112% | 50.81112× base bet | 0.5× | 101.62 |
-| Regular Bonus Buy | 50× | 2,500 | 5,410.101% | 2,705.05028× base bet | 2,088× | 1.30 |
-| Super Free Spins | 100× | 2,500 | 2,982.004% | 2,982.00428× base bet | 2,440.95× | 1.22 |
+| Mode | Cost | Sample | Raw RTP | Average payout per round | Median payout | Raw mean/median | Raw std / mode cost |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Base | 1× | 10,000 | 5,081.112% | 50.81112× base bet | 0.5× | 101.62 | 484.72 |
+| Regular Bonus Buy | 50× | 2,500 | 5,410.101% | 2,705.05028× base bet | 2,088× | 1.30 | 49.39 |
+| Super Free Spins | 100× | 2,500 | 2,982.004% | 2,982.00428× base bet | 2,440.95× | 1.22 | 25.15 |
 
-At-or-below-target sample fractions: Base 68.57%, Regular Bonus Buy 6.60%, Super Free Spins 7.92%. Average cascades per round: 1.0777, 13.1568, 13.1412. No sample hit the 50,000× cap. These samples do not establish final RTP or final volatility.
+At-or-below-target sample fractions: Base 68.57%, Regular Bonus Buy 6.60%, Super Free Spins 7.92%. Average cascades per round: 1.0777, 13.1568, 13.1412. No sample hit the 50,000× cap. Raw Base standard deviation normalized by mode cost is 484.72, above the verifier's 60 maximum; Bonus Buy and Super FS raw values are 49.39 and 25.15. These are unweighted sample statistics, not final weighted-LUT RTP or final volatility; the final weighted LUT must pass every risk check.
 
 Artifacts:
 - Base ID 16415288425, SHA-256 18778a315cb76550c784b4c942490ea5f4e7b01cd6beb5d58569c339c16725b3.
