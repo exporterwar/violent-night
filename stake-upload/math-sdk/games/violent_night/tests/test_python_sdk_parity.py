@@ -529,7 +529,8 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             for _ in range(7)
         ]
 
-        result = state.get_clusters_update_wins()
+        state.get_clusters_update_wins()
+        result = state.win_data
         self.assertEqual(len(result["wins"]), 1)
         self.assertAlmostEqual(result["totalWin"], 0.1, places=8)
         self.assertAlmostEqual(result["wins"][0]["win"], 0.1, places=8)
