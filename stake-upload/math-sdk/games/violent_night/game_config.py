@@ -51,10 +51,11 @@ class GameConfig(Config):
         self.include_padding = True
         self.special_symbols = {"wild": ["W"], "scatter": ["S"]}
 
-        # Interim SDK trigger map: the stock hook reads a board-level Scatter
-        # count, not the approved unique count across the complete cascade.
-        # The custom cascade-wide counter/trigger override is still required
-        # before these mappings can be used for production book generation.
+        # These mappings support SDK-level forced distribution construction.
+        # Runtime trigger evaluation is overridden by GameState/GameExecutables,
+        # which count unique Scatter objects across the full spin/cascade chain.
+        # Keep forceable counts within the seven available reels. The quotas
+        # and forced distributions are provisional, not calibrated probabilities.
         self.freespin_triggers = {
             self.basegame_type: {count: 10 for count in range(4, 50)},
             self.freegame_type: {
