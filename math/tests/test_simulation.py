@@ -16,6 +16,8 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(report.wager_per_round_x, 50.0)
         self.assertEqual(report.total_wager_x, 150.0)
         self.assertEqual(report.bonus_rounds_triggered, 3)
+        self.assertEqual(report.reel_sets_used, "BR0+FR0")
+        self.assertGreaterEqual(report.feature_entry_board_return_x, 0)
         self.assertGreaterEqual(report.bonus_spins_played, 1)
         self.assertLessEqual(report.bonus_spins_played, 75)
 
@@ -24,6 +26,8 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(report.wager_per_round_x, 100.0)
         self.assertEqual(report.total_wager_x, 200.0)
         self.assertEqual(report.bonus_rounds_triggered, 2)
+        self.assertEqual(report.reel_sets_used, "BR0+FR0")
+        self.assertGreaterEqual(report.feature_entry_board_return_x, 0)
         self.assertGreaterEqual(report.bonus_spins_played, 1)
         self.assertLessEqual(report.bonus_spins_played, 50)
 
