@@ -27,30 +27,29 @@ class FeatureMechanicsTests(unittest.TestCase):
              "meta": {"winWithoutMult": 2.0, "clusterMult": 1, "globalMult": 1}},
         ]
 
-    def test_natural_and_regular_bonus_first_connection_is_activation_only(self):
+    def test_natural_and_regular_bonus_first_connection_pays_one_x(self):
         self.state.betmode = "base"
         self.state.reset_violent_night_feature_state()
         wins = self.wins()
         self.state.settle_violent_night_connections(wins)
-        # Input order is K then A; settlement sorts A first. A activates
-        # the feature for zero payout, then K pays at 2x.
-        self.assertEqual([w["win"] for w in wins], [8.0, 0.0])
+        # Input order is K then A; settlement sorts A first at 1x,
+        # then K pays at 2x. The caller's wins-list order is preserved.
+        self.assertEqual([w["win"] for w in wins], [8.0, 2.0])
         self.assertEqual([w["meta"]["globalMult"] for w in wins], [2, 1])
         self.assertEqual(self.state.bonus_multiplier, 4)
-        self.assertTrue(self.state._activation_only_cascade_required)
 
-    def test_single_activation_only_connection_still_requires_cascade(self):
+    def test_single_first_connection_pays_one_x_and_continues_cascade(self):
         self.state.betmode = "base"
         self.state.reset_violent_night_feature_state()
         wins = [{"symbol": "A", "win": 2.0, "positions": [{"reel": 0, "row": 0}],
                  "meta": {"winWithoutMult": 2.0, "clusterMult": 1, "globalMult": 1}}]
         self.state.settle_violent_night_connections(wins)
-        self.assertEqual(wins[0]["win"], 0.0)
-        self.assertTrue(self.state._activation_only_cascade_required)
-        self.state.win_data = {"totalWin": 0.0, "wins": wins}
+        self.assertEqual(wins[0]["win"], 2.0)
+        self.assertEqual(wins[0]["meta"]["globalMult"], 1)
+        self.state.win_data = {"totalWin": 2.0, "wins": wins}
         self.state.wincap_triggered = False
         self.assertTrue(self.state.should_continue_cascades())
-        self.state._activation_only_cascade_required = False
+        self.state.win_data["totalWin"] = 0.0
         self.assertFalse(self.state.should_continue_cascades())
 
     def test_super_free_spins_first_connection_pays_two_x(self):
