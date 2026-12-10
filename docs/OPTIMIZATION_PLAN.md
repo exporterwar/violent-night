@@ -8,7 +8,7 @@ This plan covers only the pinned Stake Math SDK optimizer at `141b4e89065ac44007
 
 - `stake-upload/math-sdk/games/violent_night/game_optimization.py` now contains an initial per-mode target configuration.
 - `stake-upload/math-sdk/games/violent_night/tests/test_optimization_config.py` validates mode coverage, RTP-share sums, probability-remainder fence ordering and mean-to-median bounds.
-- The SDK runtime compatibility run #138 passed before the latest optimizer-config correction. Run #144 is validating the corrected config.
+- SDK runtime compatibility run #144 passed after the optimizer-config correction; its 28-test package suite includes all six optimization-configuration tests.
 - `run.py` remains gated by `SDK_RULES_PARITY_VERIFIED = False`.
 - No Math SDK outcome books, optimized LUTs or publish `index.json` have been generated. No Rust optimizer run has been performed.
 
@@ -55,7 +55,7 @@ The expanded Python diagnostics give these whole-mode aggregate target/median ra
 | Regular Bonus Buy | 48.25× | 737.625× | 0.0654 |
 | Super Free Spins | 96.5× | 2,276.525× | 0.0424 |
 
-The candidate optimizer range is currently `min_mean_to_median=0.01`, `max_mean_to_median=50.0` for all three modes. This deliberately broad pilot range does not exclude the observed aggregate ratios. It is not a final volatility target. Final bounds must be selected from SDK-generated, criterion-level outcome distributions.
+The candidate optimizer range is currently `min_mean_to_median=0.01`, `max_mean_to_median=50.0` for all three modes. This deliberately broad pilot range does not exclude the observed aggregate ratios. It is not a final volatility target. The corrected configuration passed the pinned SDK compatibility workflow #144, but the Rust optimizer itself has not been executed. Final bounds must be selected from SDK-generated, criterion-level outcome distributions.
 
 ## Important correction made
 
