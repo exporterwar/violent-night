@@ -55,10 +55,12 @@ class GameExecutables(GameCalculations):
 
     @staticmethod
     def connection_order_key(win):
-        """Canonical Q26-Q28 order: base payout, symbol ID, sorted row-major cells.
+        """Canonical Q26-Q28 order: base payout, then row-major grid positions.
 
-        SDK coordinates are reel/row; convert them to the Python/UI row/column
-        convention before lexicographical comparison. Grid index is row * 7 + column.
+        SDK coordinates are reel/row. Convert each cell to the owner-approved
+        0-based row-major index (row * 7 + reel), sort the indices, and compare
+        the resulting position tuples lexicographically. Symbol ID is not a
+        tie-break field.
         """
         meta = win.get("meta", {})
         applied_multiplier = float(meta.get("globalMult", 1))
@@ -69,10 +71,10 @@ class GameExecutables(GameCalculations):
             else float(meta.get("winWithoutMult", 0)) * float(meta.get("clusterMult", 1))
         )
         positions = tuple(sorted(
-            (int(position["row"]), int(position["reel"]))
+            int(position["row"]) * 7 + int(position["reel"])
             for position in win.get("positions", [])
         ))
-        return (base_payout, win.get("symbol", ""), positions)
+        return (base_payout, positions)
 
     def settle_violent_night_connections(self, wins):
         """Apply progression in low-to-high base payout order.
