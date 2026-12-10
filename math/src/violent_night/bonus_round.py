@@ -35,6 +35,7 @@ def settle_bonus_spin(
     rules: Rules = DEFAULT_RULES,
     bonus_config: BonusConfig = DEFAULT_BONUS_CONFIG,
     feature_config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
+    pre_settled: tuple[float, BonusFeatureState] | None = None,
 ) -> BonusRoundResult:
     """Settle the full Free Spin before consuming it.
 
@@ -46,9 +47,12 @@ def settle_bonus_spin(
         raise ValueError("cannot settle a bonus spin when no spin is active")
 
     multiplier_used = features.multiplier
-    adjusted_win, updated_features = settle_bonus_connections(
-        cascades, features, feature_config
-    )
+    if pre_settled is None:
+        adjusted_win, updated_features = settle_bonus_connections(
+            cascades, features, feature_config
+        )
+    else:
+        adjusted_win, updated_features = pre_settled
     settlement = settle_win(
         paid_mode,
         adjusted_win,
