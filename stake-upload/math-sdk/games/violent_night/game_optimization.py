@@ -1,9 +1,9 @@
 """VIOLENT NIGHT per-mode optimization configuration.
 
-The splits and fence frequencies below are provisional candidates derived from
-the current seeded diagnostic sample. They are not proof of final RTP. The
-pinned optimizer must validate candidate books, integer LUT weights, quotas,
-volatility constraints and max-win behavior before any publish files exist.
+RTP shares are provisional engineering allocations; Base fence-frequency
+estimates are based on the current seeded diagnostic pilot. Neither is proof
+of final RTP. Search-count/scoring settings remain placeholders pending a
+criterion-level SDK book analysis. No publishing is authorized by this module.
 """
 from optimization_program.optimization_config import (
     ConstructConditions,
@@ -14,7 +14,13 @@ from optimization_program.optimization_config import (
 
 
 def _parameters() -> dict:
-    """Broad initial search bounds; never copy template-game volatility values."""
+    """Provisional search settings; review every parameter before optimizer execution.
+
+    The broad mean-to-median interval is selected to avoid excluding the
+    current aggregate pilot ratios. The remaining search counts, pmb_rtp,
+    simulation trials, test spins/weights and score type are still initial
+    template-derived placeholders, not validated VIOLENT NIGHT settings.
+    """
     return ConstructParameters(
         num_show=1000,
         num_per_fence=5000,
