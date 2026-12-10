@@ -15,9 +15,9 @@ The report includes mode cost, total wager/return, observed RTP, confidence inte
 ## Approved mode treatment
 
 - Base: 1× paid spin; 4+ unique Scatters across the initial board and all cascades awards 10 Free Spins after the cascade chain.
-- Regular Bonus Buy: 50× cost; direct 10 Free Spins; first connection activation-only, second pays 2×, then doubles to 512×.
+- Regular Bonus Buy: 50× cost; direct 10 Free Spins; starts at 1×; first connection pays 1×, second pays 2×, then doubles to 512×.
 - Super Free Spins: 100× cost; direct 10 Free Spins; starts at 2× and first connection pays 2×, then doubles to 512×.
-- Free Spins retrigger: exactly 3 or 4 unique Scatters across one Free Spin and all cascades awards +5 spins, maximum 3 retriggers.
+- Free Spins retrigger: exactly 3 or 4 unique Scatters across one Free Spin and all cascades awards +5 spins, maximum 3 retriggers. Scatter positions remain on the board through retrigger processing and are not removed by the retrigger.
 
 ## Limitations
 
