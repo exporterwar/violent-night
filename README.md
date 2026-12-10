@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status:** Owner-approved gameplay rules are consolidated in `docs/OWNER_APPROVED_RULESET.md`. The Natural/Regular Bonus first connection pays 1× in both the Python diagnostic engine and canonical Stake upload adapter. Automated unit tests and pinned SDK runtime validation are pending. The adapter remains incomplete; no final books/LUTs have been generated, RGS staging has not been tested, and no Studio upload has been performed.
+> **Current status:** Owner-approved gameplay rules are consolidated in `docs/OWNER_APPROVED_RULESET.md`. Python math unit-test evidence is recorded as passing, and the canonical Stake Math SDK adapter passed pinned-runtime CI run #120, including real Base, Regular Bonus Buy and Super Free Spins round smoke tests. The project is **not publishable yet**: paytable/reel distributions remain provisional, diagnostic simulation reports are not verified, no final books/LUTs have been generated, the Web SDK app is not built, and RGS/Studio validation has not been performed.
 
 ## Approved gameplay parameters
 
@@ -19,9 +19,11 @@ A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 | Free Spins retrigger | Exactly 3 or 4 unique Scatters across a Free Spin and cascades → +5 FS; max 3 retriggers |
 | Natural / Regular Bonus Buy multiplier | First connection pays 1×; second pays 2×; then doubles to 512×; reset on retrigger |
 | Super Free Spins multiplier | Starts at 2×; first connection pays 2×; doubles to 512×; carries across retriggers |
-| Bonus Chaser | 4× purchase; no symbol; remains active until player disables or 10,000× Chaser payout cap; fresh board and reset on re-entry |
+| Bonus Chaser | 4× purchase; no symbol; first connection activation-only; second pays 2×; player-controlled stop; 10,000× Chaser payout cap |
 | Overall max win | 50,000× base bet |
 | Target RTP | 96.5%; target only, not certified |
+
+Historical Super Spin 1/2 helpers remain separate legacy diagnostics; they are not aliases for the approved 100× Super Free Spins mode or part of the current SDK upload modes.
 
 See `docs/OWNER_APPROVED_RULESET.md` for full sequencing and settlement rules.
 
@@ -45,15 +47,19 @@ Stake Engine publishes finite precomputed outcomes selected by RGS lookup-table 
 - `docs/SDK_SOURCE_AUDIT.md` — pinned source audit.
 - `docs/SDK_MAPPING.md` — SDK requirement-to-source/test mapping.
 - `docs/STAKE_ENGINE_OUTCOME_PIPELINE.md` — required books, LUTs and publishing pipeline.
+- `docs/RELEASE_CHECKLIST.md` — final release gates.
 - `math/` — Python diagnostic engine and deterministic tests.
-- `sdk/violent_night/` — Stake Engine adapter scaffold; not yet production-ready.
-- `client/` — visual demo; not yet connected to RGS or authoritative book events.
+- `stake-upload/math-sdk/games/violent_night/` — canonical Stake SDK upload candidate; runtime smoke-tested but not publishable.
+- `stake-upload/web-sdk/` — Web SDK integration notes/patch; not a complete built app.
+- `stake-upload/VALIDATION_STATUS.md` — CI evidence and outstanding gates.
+- `sdk/violent_night/` — earlier adapter mirror retained for reference; not the canonical upload source.
+- `client/` — visual demo; not connected to RGS or authoritative book events.
 
 ## Current branch
 
 `feat/violent-night-clean-stake-package`
 
-All changes are confined to this repository. `exporterwar/exporters-war-room` is out of scope.
+All current work is confined to this repository. `exporterwar/exporters-war-room` is out of scope.
 
 ## Official references
 
