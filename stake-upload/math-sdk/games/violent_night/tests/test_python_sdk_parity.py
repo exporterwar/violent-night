@@ -896,5 +896,64 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                     self._assert_sdk_book_matches_python(state, mode_name)
 
 
+    def test_sdk_base_round_does_not_enter_bonus_after_wincap(self):
+        state = GameState(GameConfig())
+        state.wincap_triggered = False
+        state.win_data = {"totalWin": 0}
+        with (
+            patch.object(state, "reset_seed"),
+            patch.object(state, "reset_book"),
+            patch.object(state, "draw_board"),
+            patch.object(state, "get_clusters_update_wins", side_effect=lambda: setattr(
+                state, "win_data", {"totalWin": 1}
+            )),
+            patch.object(state, "emit_tumble_win_events", side_effect=lambda: setattr(
+                state, "wincap_triggered", True
+            )),
+            patch.object(state, "set_end_tumble_event"),
+            patch.object(state.win_manager, "update_gametype_wins"),
+            patch.object(state, "evaluate_finalwin"),
+            patch.object(state, "check_repeat", side_effect=lambda: setattr(
+                state, "repeat", False
+            )),
+            patch.object(state, "imprint_wins"),
+            patch.object(state, "run_freespin_from_base") as start_bonus,
+        ):
+            state.run_spin(41, 41)
+
+        self.assertTrue(state.wincap_triggered)
+        start_bonus.assert_not_called()
+
+    def test_sdk_freespin_round_stops_after_wincap_without_retrigger(self):
+        state = GameState(GameConfig())
+        state.fs = 0
+        state.tot_fs = 10
+        state.wincap_triggered = False
+        state.win_data = {"totalWin": 0}
+        with (
+            patch.object(state, "reset_fs_spin"),
+            patch.object(state, "update_freespin", side_effect=lambda: setattr(
+                state, "fs", state.fs + 1
+            )) as update_spin,
+            patch.object(state, "draw_board") as reveal,
+            patch.object(state, "get_clusters_update_wins", side_effect=lambda: setattr(
+                state, "win_data", {"totalWin": 1}
+            )),
+            patch.object(state, "emit_tumble_win_events", side_effect=lambda: setattr(
+                state, "wincap_triggered", True
+            )),
+            patch.object(state, "set_end_tumble_event"),
+            patch.object(state.win_manager, "update_gametype_wins"),
+            patch.object(state, "update_fs_retrigger_amt") as retrigger,
+            patch.object(state, "end_freespin") as finish_bonus,
+        ):
+            state.run_freespin()
+
+        update_spin.assert_called_once()
+        reveal.assert_called_once()
+        retrigger.assert_not_called()
+        finish_bonus.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
