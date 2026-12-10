@@ -63,6 +63,20 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual([w["win"] for w in wins], [16.0, 4.0])
         self.assertEqual(self.state.bonus_multiplier, 8)
 
+    def test_multiplier_progression_carries_between_free_spins_until_retrigger(self):
+        # Python keeps BonusFeatureState between spins; the SDK must do the same.
+        # Only the retrigger handler may reset Natural/Regular Bonus progression.
+        with patch("game_executables.GameCalculations.reset_fs_spin", lambda state: None, create=True):
+            for mode in ("base", "bonus_buy", "super_free_spins"):
+                with self.subTest(mode=mode):
+                    self.state.betmode = mode
+                    self.state.bonus_multiplier = 8
+                    self.state.bonus_connection_count = 3
+                    self.state.reset_fs_spin()
+                    self.assertEqual(self.state.bonus_multiplier, 8)
+                    self.assertEqual(self.state.bonus_connection_count, 3)
+                    self.assertEqual(self.state.bonus_spins_awarded, self.state.tot_fs)
+
     def test_wild_is_assigned_once_in_configured_symbol_order(self):
         class FakeSymbol:
             def __init__(self, name, wild=False):
@@ -197,7 +211,6 @@ class FeatureMechanicsTests(unittest.TestCase):
             self.state.update_fs_retrigger_amt()
         self.assertEqual(self.state.tot_fs, 10)
         event.assert_not_called()
-
 
     def test_scatter_identity_is_counted_once_across_tumbles(self):
         class FakeSymbol:
@@ -356,7 +369,6 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.bonus_multiplier, 16)
         self.assertEqual(self.state.bonus_connection_count, 4)
 
-
     def test_natural_bonus_reels_exist_for_every_base_distribution(self):
         config = self.state.config
         base_mode = next(mode for mode in config.bet_modes if mode.get_name() == "base")
@@ -376,7 +388,6 @@ class FeatureMechanicsTests(unittest.TestCase):
         mode.add_force_key("wild")
         mode.lock_force_keys()
         self.assertEqual(mode.get_force_keys(), ["scatter", "wild"])
-
 
     def test_sdk_paytable_uses_rgs_tenth_unit_payout_increments(self):
         for (cluster_size, symbol), payout in self.state.config.paytable.items():
