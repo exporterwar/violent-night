@@ -1,8 +1,8 @@
 """Seeded random generation for VIOLENT NIGHT diagnostics.
 
-Paid-mode simulations use the canonical Stake Math SDK reel strips and mirror
-its independent reel stops plus strip-backed tumble refills. The weighted
-symbol-bag helpers remain available for isolated unit tests only.
+Paid-mode simulations use canonical Stake Math SDK reel strips and mirror
+independent reel stops, forced-Scatter feature-entry boards, and strip-backed
+tumble refills. The weighted symbol-bag helpers remain test-only.
 """
 from __future__ import annotations
 
@@ -49,13 +49,8 @@ def load_repository_reel_strips(
         raise ValueError(f"unsupported V1 reel set: {reel_set}")
     repository_root = Path(__file__).resolve().parents[3]
     csv_path = (
-        repository_root
-        / "stake-upload"
-        / "math-sdk"
-        / "games"
-        / "violent_night"
-        / "reels"
-        / f"{reel_set}.csv"
+        repository_root / "stake-upload" / "math-sdk" / "games"
+        / "violent_night" / "reels" / f"{reel_set}.csv"
     )
     if not csv_path.is_file():
         raise FileNotFoundError(
@@ -65,11 +60,11 @@ def load_repository_reel_strips(
 
     with csv_path.open("r", encoding="utf-8", newline="") as handle:
         rows = list(csv.reader(handle))
-
     if not rows or any(len(row) != rules.columns for row in rows):
         raise ValueError(
             f"{reel_set} must contain {rules.columns} columns and at least one row"
         )
+
     strips = tuple(
         tuple(SDK_SYMBOL_MAP.get(row[column].strip(), row[column].strip()) for row in rows)
         for column in range(rules.columns)
@@ -84,7 +79,7 @@ def load_repository_reel_strips(
 
 
 class ReelStripSampler:
-    """Mirror SDK reel stops and its top-padding-aware tumble refill order."""
+    """Mirror SDK reel stops, forced feature entry, and padded tumble refills."""
 
     def __init__(
         self,
@@ -113,13 +108,12 @@ class ReelStripSampler:
     ) -> "ReelStripSampler":
         return cls(rng, load_repository_reel_strips(reel_set, rules), rules)
 
-    def draw_grid(self) -> Grid[str]:
-        """Choose one independent stop per reel and reveal consecutive symbols."""
+    def _build_grid(self, reel_positions: Sequence[int]) -> Grid[str]:
         columns: list[list[str]] = []
         self.reel_positions = []
         self.top_symbols = []
-        for strip in self.reel_strips:
-            stop = self.rng.randrange(len(strip))
+        for column, strip in enumerate(self.reel_strips):
+            stop = reel_positions[column] % len(strip)
             self.reel_positions.append(stop)
             self.top_symbols.append(strip[(stop - 1) % len(strip)])
             columns.append([
@@ -130,6 +124,73 @@ class ReelStripSampler:
             [columns[column][row] for column in range(self.rules.columns)]
             for row in range(self.rules.rows)
         ])
+
+    def draw_grid(self) -> Grid[str]:
+        """Choose one independent stop per reel and reveal consecutive symbols."""
+        positions = [
+            self.rng.randrange(len(strip))
+            for strip in self.reel_strips
+        ]
+        return self._build_grid(positions)
+
+    def draw_forced_scatter_grid(
+        self,
+        scatter_count: int,
+        scatter_symbol: str = "SCATTER",
+    ) -> Grid[str]:
+        """Mirror the pinned SDK's force_special_board/force_board_from_reelstrips.
+
+        Select distinct reels weighted by their Scatter-stop density, select a
+        Scatter stop on each chosen reel, randomize its visible row, and retry
+        until the initial board contains exactly the requested Scatter count.
+        """
+        if not 1 <= scatter_count <= self.rules.columns:
+            raise ValueError("forced Scatter count must be between 1 and reel count")
+        scatter_stops = [
+            [index for index, symbol in enumerate(strip) if symbol == scatter_symbol]
+            for strip in self.reel_strips
+        ]
+        symbol_probabilities = [
+            len(stops) / len(self.reel_strips[column])
+            for column, stops in enumerate(scatter_stops)
+        ]
+        if sum(probability > 0 for probability in symbol_probabilities) < scatter_count:
+            raise ValueError("not enough reels contain the requested Scatter symbol")
+
+        while True:
+            remaining_probabilities = list(symbol_probabilities)
+            forced_stops: dict[int, int] = {}
+            while len(forced_stops) != scatter_count:
+                possible_reels = [
+                    index for index, probability in enumerate(remaining_probabilities)
+                    if probability > 0
+                ]
+                possible_probabilities = [
+                    remaining_probabilities[index] for index in possible_reels
+                ]
+                if not possible_reels:
+                    raise RuntimeError("could not select enough distinct Scatter reels")
+                chosen_reel = self.rng.choices(
+                    possible_reels, weights=possible_probabilities, k=1
+                )[0]
+                forced_stops[chosen_reel] = self.rng.choice(scatter_stops[chosen_reel])
+                remaining_probabilities[chosen_reel] = 0
+
+            positions: list[int | None] = [None] * self.rules.columns
+            for reel, stop in forced_stops.items():
+                positions[reel] = stop - self.rng.randint(0, self.rules.rows - 1)
+            for reel, position in enumerate(positions):
+                if position is None:
+                    positions[reel] = self.rng.randrange(len(self.reel_strips[reel]))
+
+            grid = self._build_grid([int(position) for position in positions])
+            actual_count = sum(
+                cell == scatter_symbol
+                for row in grid.rows
+                for cell in row
+            )
+            if actual_count == scatter_count:
+                return grid
 
     def refill_symbols_for_column(self, column: int, count: int) -> list[str]:
         """Return new symbols in final top-to-bottom board order.
