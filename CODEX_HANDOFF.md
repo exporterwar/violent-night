@@ -20,7 +20,7 @@ The Python diagnostic engine contains the approved 7×7 grid/cluster rules, Wild
 
 BR0/FR0 candidate strips now distribute symbols across each reel, preserve per-reel symbol counts, cap circular same-symbol runs at three and separate Scatter stops by at least seven positions. They remain provisional.
 
-The canonical Stake SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned runtime CI #138 passed actual Base, Regular Bonus Buy and Super Free Spins rounds plus 31 SDK adapter/optimization-configuration/cross-parity tests. Python math tests #146 passed 82 tests. Expanded diagnostic workflow #120 passed Base 10,000 rounds and each feature mode 2,500 rounds.
+The canonical Stake SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned runtime CI #138 passed actual Base, Regular Bonus Buy and Super Free Spins rounds plus 35 SDK adapter/optimization-configuration/cross-parity tests. Python math tests #146 passed 82 tests. Expanded diagnostic workflow #120 passed Base 10,000 rounds and each feature mode 2,500 rounds.
 
 ## Approved multiplier distinction
 
