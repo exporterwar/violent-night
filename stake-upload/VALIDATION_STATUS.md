@@ -33,6 +33,9 @@
 - No code defect was confirmed by this additional static pass. In particular, no speculative changes were made to payout, Scatter tracking, or event order without executable test evidence.
 - Latest commit `1b64547e523790dfec57c0437afe0d562acce569` has no associated `push` workflow runs returned by GitHub. Therefore no CI test result exists for that commit.
 
+- Fixed a forced-Scatter deadlock hazard found in the pinned SDK's `force_special_board`: it selects each eligible reel at most once, so a 7-reel game cannot force 8 Scatters. Removed the impossible 8-Scatter key from all forced-freegame distributions. Verified both provisional BR0 and FR0 strips contain Scatter stops on all seven reels. Added a regression assertion that every forced Scatter count is within 4..num_reels. Runtime execution remains pending.
+- Latest source-audit fix commit supersedes the earlier validation note: current branch head is to be recorded after commit verification.
+
 ## Next gates
 1. Resolve CI queue / obtain runnable pinned SDK environment.
 2. Run adapter tests and repair actual runtime errors.

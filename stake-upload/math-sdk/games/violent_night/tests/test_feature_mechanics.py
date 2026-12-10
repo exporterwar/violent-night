@@ -245,9 +245,26 @@ class FeatureMechanicsTests(unittest.TestCase):
                     self.assertIn("scatter_triggers", distribution._conditions)
                     self.assertTrue(distribution._conditions["scatter_triggers"])
                     self.assertTrue(all(
-                        count >= 4 and trigger_count >= 1
+                        4 <= count <= self.state.config.num_reels and trigger_count >= 1
                         for count, trigger_count in distribution._conditions["scatter_triggers"].items()
                     ))
+
+    def test_forced_scatter_counts_never_exceed_forceable_reels(self):
+        # Pinned SDK force_special_board selects each reel at most once.
+        # Both 7-reel strips contain Scatter stops on every reel, so 7 is
+        # the maximum forceable count; 8 would loop indefinitely.
+        config = self.state.config
+        for mode in config.bet_modes:
+            for distribution in mode.get_distributions():
+                scatter_triggers = distribution._conditions.get("scatter_triggers", {})
+                self.assertTrue(all(4 <= count <= config.num_reels for count in scatter_triggers))
+        for reelstrip_id in ("BR0", "FR0"):
+            reelstrip = config.reels[reelstrip_id]
+            forceable_reels = sum(
+                any(symbol == "S" for symbol in reel)
+                for reel in reelstrip
+            )
+            self.assertEqual(forceable_reels, config.num_reels)
 
     def test_config_exposes_only_three_approved_purchase_modes(self):
         self.assertEqual(
