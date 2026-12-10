@@ -1,6 +1,8 @@
-"""Seeded Monte Carlo simulation for all currently modeled paid modes.
+"""Seeded Monte Carlo diagnostics using the canonical Stake SDK reel strips.
 
-Results are diagnostics over provisional game math, not RTP certification.
+The simulator mirrors independent per-reel stops and strip-backed tumble
+refills. It is still diagnostic math: provisional paytable/reels and the
+SDK's weighted book/LUT optimization mean this is not RTP certification.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from .paid_modes import (
     start_super_free_spins,
     start_super_spin,
 )
-from .rng import generate_grid, make_symbol_drawer
+from .rng import ReelStripSampler
 from .rules import DEFAULT_RULES, Rules
 from .settlement import PaidMode, mode_wager, settle_win
 
@@ -38,6 +40,8 @@ class SimulationMode(str, Enum):
 @dataclass(frozen=True, slots=True)
 class ModeSimulationReport:
     mode: str
+    reel_sets_used: str
+    simulation_method: str
     seed: int
     rounds: int
     wager_per_round_x: float
@@ -58,14 +62,22 @@ class ModeSimulationReport:
     average_cascades_per_round: float
 
 
+def _new_spin(rng: random.Random, reel_set: str, rules: Rules):
+    sampler = ReelStripSampler.from_repository(rng, reel_set, rules)
+    return sampler, sampler.draw_grid()
+
+
 def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
     total_win = previous_win
     spins_played = 0
     cascades_played = 0
     while state.active:
-        board = generate_grid(rng, rules)
+        sampler, board = _new_spin(rng, "FR0", rules)
         result = resolve_cascades(
-            board, make_symbol_drawer(rng, rules), rules, free_spin=True
+            board,
+            rules=rules,
+            free_spin=True,
+            draw_symbols_for_column=sampler.refill_symbols_for_column,
         )
         settled = settle_bonus_spin(
             state, feature, result, wager_x,
@@ -82,21 +94,19 @@ def _run_bonus(state, feature, rng, wager_x, previous_win, mode, rules):
 
 
 def _run_super_spin(entry, mode, wager_x, rng, rules):
-    """Run until a no-connection spin or the cumulative round win cap.
-
-    One spin is one generated 7x7 board plus its complete cascade resolution.
-    Any winning connection in that resolved spin advances the multiplier once
-    for the next spin. The current multiplier applies to all cascade wins on
-    the current board.
-    """
+    """Run the retained historical Super Spin diagnostic on BR0 strips."""
     multiplier = entry.starting_multiplier
     cumulative_win = 0.0
     spins_played = 0
     cascades_played = 0
 
     while cumulative_win < rules.max_win_x:
-        board = generate_grid(rng, rules)
-        result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+        sampler, board = _new_spin(rng, "BR0", rules)
+        result = resolve_cascades(
+            board,
+            rules=rules,
+            draw_symbols_for_column=sampler.refill_symbols_for_column,
+        )
         won_connection = bool(result.steps)
         settled = settle_win(
             mode, result.total_payout_x, wager_x,
@@ -123,7 +133,7 @@ def simulate_paid_mode(
     super_spin_1_cost_x: float | None = None,
     super_spin_2_cost_x: float | None = None,
 ) -> ModeSimulationReport:
-    """Simulate independent paid rounds; RTP denominator is actual mode cost."""
+    """Simulate independent paid rounds using BR0/FR0 reel-strip stops."""
     mode = SimulationMode(mode)
     if rounds < 1:
         raise ValueError("rounds must be positive")
@@ -172,8 +182,12 @@ def simulate_paid_mode(
             cascade_total += cascades
 
         else:
-            board = generate_grid(rng, rules)
-            result = resolve_cascades(board, make_symbol_drawer(rng, rules), rules)
+            sampler, board = _new_spin(rng, "BR0", rules)
+            result = resolve_cascades(
+                board,
+                rules=rules,
+                draw_symbols_for_column=sampler.refill_symbols_for_column,
+            )
             settled = settle_win(
                 paid_mode, result.total_payout_x, wager, rules=rules
             )
@@ -204,8 +218,15 @@ def simulate_paid_mode(
     total_wager = wager * rounds
     rtp = mean / wager
     se_rtp = se_return / wager
+    reel_sets = "BR0+FR0" if mode is SimulationMode.BASE else (
+        "BR0" if mode in (SimulationMode.SUPER_SPIN_1, SimulationMode.SUPER_SPIN_2)
+        else "FR0"
+    )
     return ModeSimulationReport(
-        mode=mode.value, seed=seed, rounds=rounds,
+        mode=mode.value,
+        reel_sets_used=reel_sets,
+        simulation_method="independent SDK reel stops + strip-backed tumble refill",
+        seed=seed, rounds=rounds,
         wager_per_round_x=wager, total_wager_x=total_wager,
         total_return_x=sum(returns), observed_rtp=rtp,
         standard_error_rtp=se_rtp,
