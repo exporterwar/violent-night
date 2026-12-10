@@ -2,45 +2,59 @@
 
 Last updated: 2026-12-10
 
-The owner-approved gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md), authoritative over older notes.
+The authoritative gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md). It takes precedence over all older provisional notes.
 
 ## Approved product rules
 
 - 7×7 Cluster Pays; minimum cluster 5; orthogonal adjacency only.
-- Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, WILD, SCATTER. No Chaser symbol.
+- Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, WILD, SCATTER. There is no Chaser symbol.
 - Wild substitutes for six paying symbols, never Scatter; each Wild can be used in at most one winning cluster per board evaluation.
 - Evaluate all winning clusters on a board, remove winning positions simultaneously, apply gravity/refill, and cascade until no wins remain. No arbitrary cascade cap.
 - Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins. Check after the complete cascade chain; reset Scatter count each new Base Game spin.
 - Regular Bonus Buy: 50× base bet → 10 Free Spins.
 - Super Free Spins Bonus Buy: 100× base bet → 10 Free Spins.
 - Free Spins retrigger: exactly 3 or exactly 4 unique Scatters across one Free Spin and its cascades → +5 Free Spins, maximum 3 retriggers per Bonus round.
-- Natural and Regular Bonus Buy: first winning connection activates only; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
+- Natural and Regular Bonus Buy: first winning connection pays 1×; second pays 2×; subsequent connections double to 512×; retrigger resets to 1×.
 - Super Free Spins: starts at 2×; first winning connection pays 2×; subsequent connections double to 512×; multiplier carries across retriggers.
-- Bonus Chaser: 4× purchase, no symbol, fresh 7×7 board, first connection activation-only, second pays 2×, doubles to 512×, persists until player disables or 10,000× Chaser payout cap. Settle pending cascade before disable. Natural Bonus interrupts Chaser.
+- Bonus Chaser: 4× purchase, no symbol, fresh 7×7 board, first winning connection is activation-only; second pays 2×; subsequent connections double to 512×. It persists until player disable or its 10,000× Chaser payout cap. Settle the pending cascade before disable. Natural Bonus interrupts Chaser.
 - Overall max win: 50,000× base bet. RTP target: 96.5%, not certified.
 
-## Implementation status on `feat/approved-rules-v1`
+## Implementation and validation status
 
 | Area | Status |
 |---|---|
-| Authoritative approved rules document | Added |
-| Python rules and eight-symbol inventory | Updated |
-| Natural Bonus and exact retrigger state | Updated |
-| Cascade cap removal and unique Scatter counting | Updated |
-| Wild single-use cluster assignment | Updated |
-| Per-connection bonus multiplier model | Updated |
-| Paid-mode and Chaser diagnostic state models | Updated |
-| Core Python tests | Rewritten; GitHub Actions runs queued, no passing result recorded |
-| Stake Engine SDK adapter | Template-shaped files and mode declarations updated; gameplay parity incomplete |
-| Chaser static-book representation | Technical blocker: player-controlled stop semantics unverified |
-| Free Spin Scatter removal/tumble after retrigger | Python resolver updated; SDK parity pending |
-| Discrete books / optimized LUTs | Not generated or certified |
-| Web SDK event playback | Not integrated |
-| RGS staging / Studio upload | Not performed |
+| Authoritative approved rules document | Complete |
+| Python diagnostic engine: grid, clusters, Wild allocation, cascades, bonus/retrigger state, paid modes and settlement | Implemented; unit-test evidence recorded as passing |
+| Python math unit tests | PASS recorded in Actions #114 (commit f74a3a7); 56 tests also passed in an earlier diagnostic workflow before its simulation stage failed |
+| Canonical Stake Math SDK adapter | Implemented as a candidate for Base, Regular Bonus Buy and Super Free Spins; Chaser excluded |
+| Pinned Stake SDK runtime smoke tests | PASS in Actions #120 at code baseline 5c888d1; real Base, Bonus Buy and Super Free Spins rounds executed |
+| SDK adapter unit tests and source/asset checks | PASS in Actions #120 |
+| Natural/Regular 1× first connection and Super Free Spins 2× first connection | Implemented and covered by adapter tests |
+| Cascade-wide unique Scatter tracking and retrigger logic | Implemented in adapter; full generated-book/event parity remains pending |
+| Bonus Chaser static-book/player-stop representation | BLOCKED; player-controlled stop semantics are not verified against RGS |
+| Diagnostic simulation reports | NOT VERIFIED; no completed report artifacts available in this audit |
+| Paytable, symbol weights and reel distributions | Provisional; not calibrated |
+| Per-mode RTP calibration and 96.5% validation | Pending |
+| index.json, per-mode LUTs and JSONL/Zstandard outcome books | Not generated; run.py gate remains False |
+| Full Web SDK app fork/build and generated-book event playback | Pending |
+| Provider/Studio bet-mode key confirmation | Pending |
+| RGS staging, reconnect/replay and interrupted-round recovery | Not performed |
+| Artwork, symbol mapping and final presentation | Pending |
+| Studio upload/acceptance | Not performed |
 
-## Math caveats
+## Important math caveats
 
-- Existing paytable values and symbol weights are provisional calibration inputs only.
+- Existing paytable values, symbol weights, reel strips and SDK distribution quotas are provisional calibration inputs only.
 - Python Monte Carlo is diagnostic; it does not prove final discrete-book RTP or rare-event probability.
-- SDK compatibility requires pinned-source runtime checks and official format verification.
-- Do not merge to main or claim production readiness until tests, SDK runtime, format checks, RGS staging and release gates pass.
+- The SDK runtime smoke test proves that the adapter can instantiate and execute representative rounds. It does not prove complete event playback, final book/LUT correctness, RTP, RGS compatibility or Studio acceptance.
+- Do not merge to main or claim production readiness until all release gates pass with reproducible evidence.
+
+## Next execution order
+
+1. Complete deterministic diagnostic simulations and inspect per-mode RTP, volatility, hit frequency, feature frequency and max-win behavior.
+2. Reconcile simulation methodology with the approved paid-mode costs and feature lifecycle.
+3. Calibrate each mode independently; retain the 96.5% figure as a target until measured.
+4. Complete SDK parity and Web SDK event playback using the pinned source revisions.
+5. Resolve the Chaser player-stop contract with the provider/RGS before including it as a production paid mode.
+6. Generate and verify index.json, LUT CSVs and outcome books only after the parity/calibration gate is satisfied.
+7. Run authorized RGS staging, reconnect/recovery and Studio validation.
