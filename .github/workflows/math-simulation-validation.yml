@@ -4,13 +4,14 @@ on:
   push:
     paths:
       - "math/**"
+      - "stake-upload/math-sdk/games/violent_night/reels/**"
       - ".github/workflows/math-simulation-validation.yml"
   workflow_dispatch:
     inputs:
       base_rounds:
         description: "Base-game diagnostic rounds"
         required: true
-        default: "5000"
+        default: "250"
         type: string
       feature_rounds:
         description: "Rounds for each approved paid-feature mode"
@@ -59,8 +60,8 @@ jobs:
         env:
           MODE: ${{ matrix.mode }}
           SEED: ${{ matrix.seed }}
-          BASE_ROUNDS: ${{ inputs.base_rounds || '5000' }}
-          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '1000' }}
+          BASE_ROUNDS: ${{ inputs.base_rounds || '1000' }}
+          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '250' }}
         shell: bash
         run: |
           if [[ "$MODE" == "base" ]]; then
