@@ -335,15 +335,26 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(state.bonus_connection_count, tracker.feature.connection_count)
 
     def test_cascade_scatter_identity_count_matches_sdk_object_tracking(self):
-        rows = [["Q"] * 7 for _ in range(7)]
+        symbols = ("A", "K", "Q", "J", "MASK", "RAVEN")
+        rows = [
+            [symbols[(row + column) % len(symbols)] for column in range(7)]
+            for row in range(7)
+        ]
         rows[0][:5] = ["A"] * 5
         for column in range(4):
             rows[1][column] = "SCATTER"
         python_grid = Grid(rows)
 
+        refill_by_column = {
+            0: ["SCATTER"],
+            1: ["J"],
+            2: ["K"],
+            3: ["A"],
+            4: ["Q"],
+        }
+
         def refill(column, count):
-            values = ["SCATTER" if column == 0 else "Q"]
-            return values[:count]
+            return refill_by_column.get(column, [])[:count]
 
         python_result = resolve_cascades(
             python_grid,
@@ -371,8 +382,11 @@ class PythonSdkClusterParityTests(unittest.TestCase):
 
         refilled_board = []
         for reel in range(7):
-            refill_symbol = Symbol("SCATTER" if reel == 0 else "Q")
-            refilled_board.append([refill_symbol] + initial_board[reel][1:])
+            if reel < 5:
+                refill_symbol = Symbol(refill_by_column[reel][0])
+                refilled_board.append([refill_symbol] + initial_board[reel][1:])
+            else:
+                refilled_board.append(list(initial_board[reel]))
         state.board = refilled_board
         state.observe_scatter_symbols()
         self.assertEqual(state.count_unique_scatter_symbols(), python_result.unique_scatter_count)
