@@ -357,5 +357,26 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.bonus_connection_count, 4)
 
 
+    def test_natural_bonus_reels_exist_for_every_base_distribution(self):
+        config = self.state.config
+        base_mode = next(mode for mode in config.bet_modes if mode.get_name() == "base")
+        for distribution in base_mode.get_distributions():
+            self.assertIn(
+                config.freegame_type,
+                distribution._conditions["reel_weights"],
+                msg=f"Base criterion {distribution._criteria} cannot enter Free Spins",
+            )
+
+    def test_force_keys_remain_mutable_across_multiple_sdk_batches(self):
+        mode = self.state.config.bet_modes[0]
+        mode.set_force_keys()
+        mode.add_force_key("scatter")
+        mode.lock_force_keys()
+        self.assertIsInstance(mode.get_force_keys(), list)
+        mode.add_force_key("wild")
+        mode.lock_force_keys()
+        self.assertEqual(mode.get_force_keys(), ["scatter", "wild"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
