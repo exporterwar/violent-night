@@ -21,10 +21,10 @@ class BonusFeatureTests(unittest.TestCase):
     def test_natural_bonus_starts_blank_one_x(self):
         self.assertEqual(start_bonus_features("natural_bonus").multiplier, 1)
 
-    def test_first_connection_is_activation_only_second_pays_two_x(self):
+    def test_first_connection_pays_one_x_and_second_pays_two_x(self):
         feature = start_bonus_features("natural_bonus")
         paid, updated = settle_bonus_connections(self.cascades((1, 2)), feature)
-        self.assertEqual(paid, 4)
+        self.assertEqual(paid, 5)
         self.assertEqual(updated.multiplier, 4)
         self.assertEqual(updated.connection_count, 2)
 
@@ -32,8 +32,8 @@ class BonusFeatureTests(unittest.TestCase):
         paid, updated = settle_bonus_connections(
             self.cascades((4, 1, 2)), start_bonus_features("bonus_buy")
         )
-        # First (1) activates; next (2) pays 2x; last (4) pays 4x.
-        self.assertEqual(paid, 20)
+        # Connections pay in ascending base-payout order: 1x, 2x, then 4x.
+        self.assertEqual(paid, 21)
         self.assertEqual(updated.multiplier, 8)
 
     def test_super_free_spins_starts_at_two_x_and_first_connection_pays(self):
