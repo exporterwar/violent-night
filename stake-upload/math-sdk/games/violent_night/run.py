@@ -1,9 +1,9 @@
 """Stake Engine Math SDK entry point for VIOLENT NIGHT.
 
 Outcome generation is intentionally gated until the SDK adapter implements
-full parity with docs/OWNER_APPROVED_RULESET.md and its reel strips,
-per-connection multipliers, Scatter lifecycle and mode distributions are
-verified. Do not generate publish files from provisional rules.
+full parity with stake-upload/spec/OWNER_APPROVED_RULESET.md and its reel
+strips, per-connection multipliers, Scatter lifecycle and mode distributions
+are verified. Do not generate publish files from provisional rules.
 """
 from game_config import GameConfig
 

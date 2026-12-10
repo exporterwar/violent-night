@@ -19,10 +19,11 @@
 | Studio upload/acceptance | Not done |
 
 ## Static review notes
-- Corrected the regular-bonus test's expected multipliers to match the method's intentional low-to-high settlement while preserving the caller's original wins-list order. The input list is not reordered; its first entry therefore receives 2× and its second entry receives the activation-only 1× in that test.
+- Corrected the regular-bonus test's expected multipliers to match the method's intentional low-to-high settlement while preserving the caller's wins-list order. The input list is not reordered; its first entry therefore receives 2× and its second entry receives the activation-only 1× in that test.
 - Replaced the custom multiplier-event helper with the pinned Math SDK's own `update_global_mult_event(gamestate)` function. The pinned source defines the `updateGlobalMult` payload and appends it through `Book.add_event`; runtime playback is still unverified.
 - Corrected the Regular Bonus settlement test's payout assertion: the original input order is retained, while the smaller A connection receives 1× and the larger K connection receives 2×, yielding `[8.0, 2.0]` in the original `[K, A]` list order.
-- Fixed the gated run script and Math SDK README to point to the rules file that actually exists in this isolated package.
+- Corrected the gated run script's ruleset path to the actual isolated-package location: `stake-upload/spec/OWNER_APPROVED_RULESET.md`.
+- Removed a redundant `reset_fs_spin` override. The inherited executable hook is now the single owner of Free Spin multiplier/spin-award state initialization.
 - `run.py` remains deliberately gated; do not generate books from provisional strips/paytable.
 
 ## Next gates
