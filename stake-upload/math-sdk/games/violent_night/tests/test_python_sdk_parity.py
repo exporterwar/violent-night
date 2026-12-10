@@ -334,7 +334,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(state.bonus_multiplier, tracker.feature.multiplier)
         self.assertEqual(state.bonus_connection_count, tracker.feature.connection_count)
 
-    def test_cascade_scatter_identity_count_matches_sdk_object_tracking(self):
+    def test_real_sdk_tumble_board_and_scatter_trace_match_python_cascade(self):
         symbols = ("A", "K", "Q", "J", "MASK", "RAVEN")
         rows = [
             [symbols[(row + column) % len(symbols)] for column in range(7)]
@@ -361,35 +361,46 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             rules=DEFAULT_RULES,
             draw_symbols_for_column=refill,
         )
+        self.assertEqual(len(python_result.steps), 1)
         self.assertEqual(python_result.unique_scatter_count, 5)
 
-        class Symbol:
-            def __init__(self, name):
-                self.name = name
-
-            def check_attribute(self, key):
-                return key == "scatter" and self.name == "SCATTER"
-
-        state = GameState(GameConfig())
-        initial_board = [
-            [Symbol(python_grid.rows[row][reel]) for row in range(7)]
+        config = GameConfig()
+        state = GameState(config)
+        state.betmode = "base"
+        state.gametype = config.basegame_type
+        state.global_multiplier = 1
+        state.board = [
+            [state.create_symbol(python_grid.rows[row][reel]) for row in range(7)]
             for reel in range(7)
         ]
-        state.board = initial_board
+        state.reelstrip = [["Q", "J"] for _ in range(7)]
+        state.reel_positions = [0] * 7
+        state.top_symbols = [
+            state.create_symbol(refill_by_column[reel][0] if reel < 5 else "K")
+            for reel in range(7)
+        ]
+        state.bottom_symbols = [state.create_symbol("Q") for _ in range(7)]
         state.reset_scatter_spin()
         state.observe_scatter_symbols()
         self.assertEqual(state.count_unique_scatter_symbols(), 4)
 
-        refilled_board = []
-        for reel in range(7):
-            if reel < 5:
-                refill_symbol = Symbol(refill_by_column[reel][0])
-                refilled_board.append([refill_symbol] + initial_board[reel][1:])
-            else:
-                refilled_board.append(list(initial_board[reel]))
-        state.board = refilled_board
-        state.observe_scatter_symbols()
-        self.assertEqual(state.count_unique_scatter_symbols(), python_result.unique_scatter_count)
+        # Let the pinned SDK discover and mark the actual winning cells, then
+        # execute its real tumble_board implementation and event serialization.
+        state.get_clusters_update_wins()
+        self.assertEqual(len(state.win_data["wins"]), 1)
+        self.assertEqual(state.win_data["wins"][0]["symbol"], "A")
+        state.tumble_game_board()
+
+        sdk_grid_after = Grid([
+            [state.board[reel][row].name for reel in range(7)]
+            for row in range(7)
+        ])
+        self.assertEqual(sdk_grid_after.rows, python_result.final_grid.rows)
+        self.assertEqual(
+            state.count_unique_scatter_symbols(),
+            python_result.unique_scatter_count,
+        )
+        self.assertEqual(state.book.events[-1]["type"], "tumbleBoard")
 
     def test_retrigger_event_and_spin_state_match_python_bonus_state(self):
         python_bonus = BonusState(
