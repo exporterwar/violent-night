@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from .bonus import BonusState
 from .cascade import CascadeResult
+from .evaluator import Win
 from .rules import DEFAULT_RULES, Rules
 
 
@@ -42,34 +43,45 @@ def start_bonus_features(
     )
 
 
+@dataclass
+class BonusConnectionTracker:
+    """Incrementally settle each cascade board before deciding to tumble again."""
+
+    feature: BonusFeatureState
+    payout_cap_x: float
+    config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG
+    total_adjusted_payout_x: float = 0.0
+
+    def settle_step(self, wins: tuple[Win, ...]) -> tuple[float, bool]:
+        """Settle all simultaneous connections in approved order.
+
+        Returns the step's adjusted payout and whether the round cap has been
+        reached. The caller must stop before drawing/refilling another board
+        when the second value is true.
+        """
+        self.config.validate()
+        step_total = 0.0
+        for win in sorted(wins, key=lambda item: (item.payout_x, item.symbol_id)):
+            step_total += win.payout_x * self.feature.multiplier
+            self.feature = BonusFeatureState(
+                multiplier=min(self.feature.multiplier * 2, self.config.multiplier_cap),
+                connection_count=self.feature.connection_count + 1,
+                mode=self.feature.mode,
+            )
+        self.total_adjusted_payout_x += step_total
+        return step_total, self.total_adjusted_payout_x >= self.payout_cap_x
+
+
 def settle_bonus_connections(
     cascades: CascadeResult,
     feature: BonusFeatureState,
     config: BonusFeatureConfig = DEFAULT_BONUS_FEATURE_CONFIG,
 ) -> tuple[float, BonusFeatureState]:
-    """Return multiplier-adjusted payout and the next connection state.
-
-    Clusters from each board evaluation are ordered by ascending base payout.
-    Natural/regular Bonus Buy starts at 1x and pays connection 1; each
-    subsequent connection doubles up to 512x. Super Free Spins starts by
-    paying connection 1 at 2x and doubles after each winning connection.
-    """
-    config.validate()
-    multiplier = feature.multiplier
-    connection_count = feature.connection_count
-    total = 0.0
-
+    """Return multiplier-adjusted payout and the next connection state."""
+    tracker = BonusConnectionTracker(feature, float("inf"), config)
     for step in cascades.steps:
-        for win in sorted(step.wins, key=lambda item: (item.payout_x, item.symbol_id)):
-            connection_count += 1
-            if feature.mode == "super_free_spins":
-                total += win.payout_x * multiplier
-                multiplier = min(multiplier * 2, config.multiplier_cap)
-            else:
-                total += win.payout_x * multiplier
-                multiplier = min(multiplier * 2, config.multiplier_cap)
-
-    return total, BonusFeatureState(multiplier, connection_count, feature.mode)
+        tracker.settle_step(step.wins)
+    return tracker.total_adjusted_payout_x, tracker.feature
 
 
 def reset_after_retrigger(
