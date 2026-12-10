@@ -27,7 +27,7 @@ Free Spins retrigger on exactly 3 or exactly 4 unique Scatters across the spin's
 
 ## Implementation status
 
-The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #138 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 31 adapter/optimization configuration/cross-parity tests and required SDK assets.
+The canonical SDK candidate is stake-upload/math-sdk/games/violent_night/. Pinned SDK runtime CI #138 passed: pinned Math SDK installation, source compilation, real Base/Bonus Buy/Super Free Spins rounds, 35 adapter/optimization configuration/cross-parity tests and required SDK assets.
 
 BR0/FR0 are deterministic randomized candidate strips preserving per-reel symbol counts, limiting circular same-symbol runs to three and spacing Scatter stops by at least seven positions. These strips and the paytable remain provisional.
 
@@ -40,7 +40,7 @@ game_optimization.py now declares per-mode target conditions and passes the pinn
 
 The pipeline is prepared but not executed. SDK_RULES_PARITY_VERIFIED remains False. No books, LUTs or index.json were generated.
 
-Expanded raw diagnostics (Actions #120) are complete: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Their unweighted Monte Carlo RTP is materially above 96.5%; sampled low outcomes exist below each target threshold. This is not final RTP. The optimizer must prove valid integer LUT weights, target RTP and distribution quotas before publishing.
+Expanded raw diagnostics (Actions #128) are complete: Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500. Their unweighted Monte Carlo RTP is materially above 96.5%; sampled low outcomes exist below each target threshold. This is not final RTP. The optimizer must prove valid integer LUT weights, target RTP and distribution quotas before publishing.
 
 ## Chaser compatibility blocker
 
