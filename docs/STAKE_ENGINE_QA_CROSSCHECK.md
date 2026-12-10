@@ -321,3 +321,19 @@ Current edge coverage therefore includes controlled real-SDK Scatter identity/tu
 Extended the 50,000× cap fixture through the pinned SDK's actual `emit_tumble_win_events()` path after the capped win is recorded. It now verifies the SDK sets `wincap_triggered=True` and emits the terminal `wincap` event, confirming the round-stop signal in addition to exact 50,000× clipping.
 
 Pinned SDK Runtime Compatibility run #228 for commit `b139ba12fd6290e3b9cb7157c970f1011293d5d8` passed: **52 tests passed**.
+
+
+### Q26–Q28 payout tie-break correction — CI run #231
+
+A source-to-ruleset audit found that both the Python bonus settlement and Stake SDK adapter had an unintended secondary tie-break by symbol ID before positions. The adapter also compared row/reel coordinate pairs rather than the canonical row-major grid indices. This contradicted the owner-approved ruleset, which specifies: sort connections by base payout ascending, then compare each connection's sorted 0-based row-major cell indices `row * 7 + column` lexicographically. Symbol ID is not a tie-break field.
+
+Corrected both implementations:
+- Python `BonusConnectionTracker` now uses the centralized `connection_order_key`.
+- SDK `connection_order_key` converts SDK reel/row coordinates to row-major indices and returns only `(base_payout, positions)`.
+- The SDK's simultaneous cap-allocation path uses the same adapter key, so multiplier progression and cap allocation share one deterministic order.
+- Python replay expectations use the same row-major ordering.
+- Added explicit equal-payout tests where K occupies earlier row-major cells than A; K must receive the earlier multiplier despite its later symbol ID.
+
+Pinned SDK Runtime Compatibility run #231 for commit `db2f1529578558035adcc2d1b110f97090638d90` passed: **54 tests passed**.
+
+This closes the identified tie-break implementation discrepancy for the tested Python and SDK paths. It does not by itself establish complete round parity, 10M-round statistical validation, or production readiness.
