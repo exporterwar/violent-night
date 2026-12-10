@@ -35,6 +35,13 @@ class ReelStripSamplerTests(unittest.TestCase):
         self.assertEqual(sampler.reel_positions[0], 0)
         self.assertEqual(sampler.top_symbols[0], "A")
 
+    def test_forced_feature_entry_board_has_exact_requested_scatter_count(self):
+        sampler = ReelStripSampler.from_repository(random.Random(20261213), "BR0")
+        for requested in (4, 5, 6, 7):
+            board = sampler.draw_forced_scatter_grid(requested)
+            actual = sum(cell == "SCATTER" for row in board.rows for cell in row)
+            self.assertEqual(actual, requested)
+
     def test_zero_refill_does_not_advance_reel(self):
         strip = ("A", "K", "Q", "J", "MASK", "RAVEN", "WILD", "SCATTER", "A")
         sampler = ReelStripSampler(random.Random(1), [strip] * 7)
