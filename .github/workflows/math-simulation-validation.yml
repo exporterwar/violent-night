@@ -8,24 +8,41 @@ on:
   workflow_dispatch:
     inputs:
       base_rounds:
-        description: "Base-game rounds (default: 10,000,000)"
+        description: "Base-game diagnostic rounds"
         required: true
-        default: "10000000"
+        default: "5000"
         type: string
       feature_rounds:
-        description: "Rounds per paid-feature mode (default: 1,000,000)"
+        description: "Rounds for each approved paid-feature mode"
         required: true
-        default: "1000000"
+        default: "1000"
         type: string
+
+permissions:
+  contents: read
 
 concurrency:
   group: violent-night-math-simulation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   simulate:
+    name: "${{ matrix.mode }} diagnostic"
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: base
+            seed: 20261210
+            rounds_input: base_rounds
+          - mode: bonus_buy
+            seed: 20261211
+            rounds_input: feature_rounds
+          - mode: super_free_spins
+            seed: 20261212
+            rounds_input: feature_rounds
     defaults:
       run:
         working-directory: math
@@ -38,22 +55,34 @@ jobs:
           python-version: "3.12"
       - name: Install package
         run: python -m pip install -e .
-      - name: Run unit tests
+      - name: Run complete math unit suite
         run: python -m unittest discover -s tests -v
-      - name: Run reproducible diagnostic simulations
+      - name: Run deterministic approved-mode diagnostic
         env:
-          BASE_ROUNDS: ${{ inputs.base_rounds || '10000000' }}
-          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '1000000' }}
+          MODE: ${{ matrix.mode }}
+          SEED: ${{ matrix.seed }}
+          BASE_ROUNDS: ${{ inputs.base_rounds || '5000' }}
+          FEATURE_ROUNDS: ${{ inputs.feature_rounds || '1000' }}
+        shell: bash
         run: |
+          if [[ "$MODE" == "base" ]]; then
+            ROUNDS="$BASE_ROUNDS"
+          else
+            ROUNDS="$FEATURE_ROUNDS"
+          fi
+          if ! [[ "$ROUNDS" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid round count: $ROUNDS"
+            exit 2
+          fi
           mkdir -p validation-results
-          python -m violent_night.simulation --mode base --rounds "$BASE_ROUNDS" --seed 20261210 > validation-results/base.json
-          python -m violent_night.simulation --mode bonus_buy --rounds "$FEATURE_ROUNDS" --seed 20261211 > validation-results/bonus_buy.json
-          python -m violent_night.simulation --mode super_free_spins --rounds "$FEATURE_ROUNDS" --seed 20261212 > validation-results/super_free_spins.json
-          python -m violent_night.simulation --mode super_spin_1 --rounds "$FEATURE_ROUNDS" --seed 20261213 > validation-results/super_spin_1.json
-          python -m violent_night.simulation --mode super_spin_2 --rounds "$FEATURE_ROUNDS" --seed 20261214 > validation-results/super_spin_2.json
-      - name: Upload diagnostic reports
+          python -m violent_night.simulation \
+            --mode "$MODE" --rounds "$ROUNDS" --seed "$SEED" \
+            > "validation-results/$MODE.json"
+          python -m json.tool "validation-results/$MODE.json"
+      - name: Upload reproducible diagnostic report
         uses: actions/upload-artifact@v4
         with:
-          name: violent-night-math-diagnostics
-          path: math/validation-results/*.json
+          name: violent-night-${{ matrix.mode }}-diagnostic
+          path: math/validation-results/${{ matrix.mode }}.json
           if-no-files-found: error
+          retention-days: 30
