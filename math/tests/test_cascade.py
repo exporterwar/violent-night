@@ -43,6 +43,25 @@ class CascadeTests(unittest.TestCase):
         self.assertEqual(result.unique_scatter_count, 45)
         self.assertEqual(result.steps[0].unique_scatter_count, 45)
 
+    def test_per_column_refill_counts_new_scatters_once(self):
+        rows = [["SCATTER"] * 7 for _ in range(7)]
+        rows[0][:5] = ["A"] * 5
+        grid = Grid(rows)
+        calls = []
+
+        def refill(column, count):
+            calls.append((column, count))
+            return ["SCATTER"] * count
+
+        result = resolve_cascades(
+            grid,
+            rules=DEFAULT_RULES,
+            draw_symbols_for_column=refill,
+        )
+        self.assertEqual(result.unique_scatter_count, 49)
+        self.assertTrue(calls)
+        self.assertEqual(result.steps[0].unique_scatter_count, 49)
+
     def test_free_spin_retrigger_scatters_remain_on_board_through_processing(self):
         names = ("A", "K", "Q", "J", "MASK", "RAVEN")
         rows = [[names[(row + col) % len(names)] for col in range(7)] for row in range(7)]
