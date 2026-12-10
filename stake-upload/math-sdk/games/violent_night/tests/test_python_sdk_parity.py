@@ -14,7 +14,7 @@ from violent_night.bonus import BonusState, apply_retrigger
 from violent_night.bonus_features import (
     BonusConnectionTracker, settle_bonus_connections, start_bonus_features,
 )
-from violent_night.cascade import CascadeResult, CascadeStep
+from violent_night.cascade import CascadeResult, CascadeStep, resolve_cascades
 from violent_night.evaluator import Win, evaluate_grid
 from violent_night.grid import Grid, Position
 from violent_night.rules import DEFAULT_RULES, SymbolKind, payout_for
