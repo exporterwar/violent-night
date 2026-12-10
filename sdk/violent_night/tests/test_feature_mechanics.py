@@ -1,5 +1,7 @@
 """SDK adapter tests for approved multiplier progression and Scatter-preserving retriggers."""
+import csv
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from game_config import GameConfig
@@ -178,6 +180,18 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(self.state.special_syms_on_board["scatter"], before_positions)
         self.assertIs(self.state.board[0][0], scatter_a)
         self.assertIs(self.state.board[1][0], scatter_b)
+
+    def test_reel_strips_use_only_approved_internal_symbol_codes(self):
+        allowed = {"A", "K", "Q", "J", "MASK", "RAVEN", "W", "S"}
+        reels_dir = Path(__file__).resolve().parents[1] / "reels"
+        for filename in ("BR0.csv", "FR0.csv"):
+            with (reels_dir / filename).open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.reader(handle))
+            self.assertTrue(rows, filename)
+            self.assertTrue(all(len(row) == 7 for row in rows), filename)
+            found = {symbol for row in rows for symbol in row}
+            self.assertTrue(found.issubset(allowed), f"{filename}: unexpected {found - allowed}")
+            self.assertTrue(found.intersection({"W", "S"}), filename)
 
     def test_natural_base_draw_does_not_reroll_four_scatters(self):
         self.state.gametype = self.state.config.basegame_type
