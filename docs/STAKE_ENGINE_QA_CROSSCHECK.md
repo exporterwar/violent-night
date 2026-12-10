@@ -418,3 +418,28 @@ Expanded the SDK-native generated-round replay assertions for Base (including na
 Validation: The first assertion run exposed only a test-harness symbol-alias normalization mismatch; no game logic was changed for that failure. After normalizing the SDK's internal symbol aliases, Stake Engine SDK Runtime workflow #240 passed on commit `9872b5114888ce50707821dc232dde70fab572b9`. All 57 tests passed in 1.498s, including actual Base / Bonus Buy / Super Free Spins smoke rounds and the expanded deterministic SDK-native replay corpus.
 
 This adds terminal board and event-stream ordering evidence to the deterministic seed corpus. It is not a 10-million-round statistical audit, RNG-stream equivalence proof, weighted-LUT RTP verification, or production certification.
+
+
+## 11. Expanded unweighted Monte Carlo diagnostic — Actions #158
+
+Scaled the reproducible Math Simulation Validation workflow defaults to 100,000 Base rounds and 25,000 rounds for each feature purchase mode. This remains a non-publishing Python reference-engine diagnostic using the canonical provisional BR0/FR0 reel strips; it is not Stake's native SDK book generation or weighted-LUT selection.
+
+Workflow #158 on commit `3bf351418e9a0367cf20170bfb1c77b98f3a0a16` completed successfully for all three jobs. The complete math unit suite passed in each job, and all three JSON diagnostic artifacts were uploaded.
+
+| Mode | Paid rounds | Cost per round | Mean return / round | Unweighted raw RTP | 95% CI for raw RTP | Median return | P99 return | Max observed | Feature observations |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Base | 100,000 | 1x | 54.023114x | 5,402.3114% | 5,095.2091–5,709.4137% | 0.5x | 2,098.321x | 11,643.2x | 2,123 Natural Bonuses; 33,600 FS played |
+| Bonus Buy | 25,000 | 50x | 2,591.731268x | 5,183.462536% | 5,124.6132–5,242.3119% | 2,005.1x | 9,288.981x | 14,794.3x | 25,000 bonus rounds; 397,840 FS played |
+| Super Free Spins | 25,000 | 100x | 2,894.799872x | 2,894.799872% | 2,864.4330–2,925.1667% | 2,352.5x | 9,805.032x | 14,739.4x | 25,000 bonus rounds; 398,895 FS played |
+
+Additional observations:
+- Base Natural Bonus frequency was 2.123% (2,123 / 100,000).
+- Fraction of Base outcomes at or below the 0.965x target return was 68.43%.
+- Fraction of Bonus Buy outcomes at or below its 48.25x target return was 7.52%.
+- Fraction of Super Free Spins outcomes at or below its 96.5x target return was 7.672%.
+- Observed max-win cap hits were zero in all three samples.
+- Feature-mode hit frequency was 99.988% for Bonus Buy and 100% for Super Free Spins in these samples.
+
+Interpretation: all three unweighted distributions remain dramatically above the 96.5% target. This is a material calibration/optimizer-feasibility risk, not proof that a valid weighted LUT is impossible. Stake's optimizer can reweight generated outcome rows, but the supported target and risk constraints must be demonstrated on native SDK books. Do not alter the approved gameplay rules, paytable or reels silently, and do not treat these unweighted results as production RTP.
+
+The full 10,000,000 paid rounds per mode have NOT been run. No production books, LUTs or publishing artifacts were generated. `SDK_RULES_PARITY_VERIFIED` remains false and the publishing gate remains closed.
