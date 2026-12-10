@@ -17,7 +17,7 @@ class BonusRoundTests(unittest.TestCase):
         grid = self.board()
         wins = tuple(Win("A", (Position(0, i),), 5, payout) for i, payout in enumerate(payouts))
         steps = (CascadeStep(1, wins, (), grid, sum(payouts), scatters),) if wins else ()
-        return CascadeResult(grid, steps, sum(payouts), grid, False, scatters, scatters if scatters in (3, 4) else 0)
+        return CascadeResult(grid, steps, sum(payouts), grid, False, scatters, scatters if scatters >= 3 else 0)
 
     def test_connection_multiplier_applied_and_progresses_for_next_spin(self):
         bonus = BonusState(True, "natural_bonus", 2, 10, 0)
@@ -30,25 +30,27 @@ class BonusRoundTests(unittest.TestCase):
         self.assertEqual(out.features.connection_count, 2)
         self.assertEqual(out.bonus.spins_remaining, 1)
 
-    def test_exactly_three_or_four_scatters_retrigger(self):
-        bonus = BonusState(True, "natural_bonus", 1, 10, 0)
-        out = settle_bonus_spin(
-            bonus, BonusFeatureState(1, 0, "natural_bonus"),
-            self.result((), scatters=3), 1,
-        )
-        self.assertTrue(out.bonus.active)
-        self.assertEqual(out.bonus.spins_remaining, 5)
-        self.assertEqual(out.bonus.retriggers, 1)
-        self.assertEqual(out.features.multiplier, 1)
+    def test_three_or_more_scatters_retrigger_and_preserve_natural_multiplier(self):
+        for count in (3, 4, 5, 7, 49):
+            with self.subTest(scatter_count=count):
+                bonus = BonusState(True, "natural_bonus", 1, 10, 0)
+                feature = BonusFeatureState(8, 3, "natural_bonus")
+                out = settle_bonus_spin(bonus, feature, self.result((), scatters=count), 1)
+                self.assertTrue(out.bonus.active)
+                self.assertEqual(out.bonus.spins_remaining, 5)
+                self.assertEqual(out.bonus.retriggers, 1)
+                self.assertEqual(out.features.multiplier, 8)
+                self.assertEqual(out.features.connection_count, 3)
 
-    def test_five_scatters_do_not_retrigger(self):
+    def test_fewer_than_three_scatters_do_not_retrigger(self):
         bonus = BonusState(True, "natural_bonus", 1, 10, 0)
         out = settle_bonus_spin(
-            bonus, BonusFeatureState(1, 0, "natural_bonus"),
-            self.result((), scatters=5), 1,
+            bonus, BonusFeatureState(8, 3, "natural_bonus"),
+            self.result((), scatters=2), 1,
         )
         self.assertFalse(out.bonus.active)
         self.assertEqual(out.bonus.retriggers, 0)
+        self.assertEqual(out.features.multiplier, 8)
 
     def test_super_free_spins_multiplier_carries_on_retrigger(self):
         bonus = BonusState(True, "super_free_spins", 1, 10, 0)

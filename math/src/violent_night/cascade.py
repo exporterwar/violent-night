@@ -114,7 +114,7 @@ def resolve_cascades(
     while True:
         wins = evaluate_grid(current, rules)
         if not wins:
-            if free_spin and unique_scatters in (3, 4):
+            if free_spin and unique_scatters >= 3
                 retrigger_scatter_count = unique_scatters
             break
 

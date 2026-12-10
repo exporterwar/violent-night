@@ -27,13 +27,8 @@ freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
   eventEmitter.broadcast({ type: 'boardFrameGlowShow' });
   eventEmitter.broadcast({ type: 'globalMultiplierShow' });
 
-  const isSuperFreeSpins = stateBet.activeBetModeKey === 'SUPER_FREE_SPINS';
-  if (!isSuperFreeSpins) {
-    await eventEmitter.broadcastAsync({
-      type: 'globalMultiplierUpdate',
-      multiplier: 1,
-    });
-  }
+  // Owner-approved Q15/Q17: retriggers award spins but never reset progression.
+  // Preserve the existing multiplier and connection count for every bonus mode.
 
   eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
   eventEmitter.broadcast({

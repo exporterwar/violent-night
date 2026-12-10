@@ -88,7 +88,7 @@ class GameExecutables(GameCalculations):
         unique_scatters = self.count_unique_scatter_symbols()
         if self.gametype == self.config.basegame_type:
             return unique_scatters >= 4
-        return unique_scatters in (3, 4) and self.bonus_retriggers < 3
+        return unique_scatters >= 3 and self.bonus_retriggers < 3
 
     def check_freespin_entry(self, scatter_key: str = "scatter") -> bool:
         """Honor SDK forced-freegame distributions with cascade-wide Scatter count."""
@@ -126,16 +126,9 @@ class GameExecutables(GameCalculations):
     def update_fs_retrigger_amt(self, scatter_key: str = "scatter") -> None:
         """Award +5 after the spin cascade; triggering Scatters stay on board."""
         count = self.count_unique_scatter_symbols()
-        if count not in (3, 4) or self.bonus_retriggers >= 3:
+        if count < 3 or self.bonus_retriggers >= 3:
             return
         self.tot_fs += 5
         self.bonus_spins_awarded += 5
         self.bonus_retriggers += 1
-        if self.betmode != "super_free_spins":
-            self.bonus_multiplier = 1
-            self.bonus_connection_count = 0
-            # Keep the frontend's displayed multiplier synchronized with the
-            # reset progression before the next Free Spin begins.
-            self.global_multiplier = 1
-            update_global_mult_event(self)
         self.emit_scatter_feature_event(basegame_trigger=False, freegame_trigger=True)

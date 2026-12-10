@@ -23,12 +23,12 @@ class BonusTests(unittest.TestCase):
     def test_below_threshold_does_not_trigger(self):
         self.assertFalse(detect_bonus_trigger(3).triggered)
 
-    def test_retrigger_only_exactly_three_or_four(self):
+    def test_retrigger_accepts_three_or_more_unique_scatters(self):
         state = enter_bonus(detect_bonus_trigger(4))
-        for count in (3, 4):
+        for count in (3, 4, 5, 6, 7, 49):
             updated = apply_retrigger(state, count)
             self.assertEqual(updated.spins_remaining, 15)
-        for count in (0, 2, 5, 6, 9):
+        for count in (0, 1, 2):
             self.assertEqual(apply_retrigger(state, count), state)
 
     def test_maximum_three_retriggers_per_bonus_round(self):
@@ -44,9 +44,11 @@ class BonusTests(unittest.TestCase):
         self.assertEqual(ended.spins_remaining, 0)
         self.assertIsNone(ended.mode)
 
-    def test_invalid_config_rejected(self):
-        with self.assertRaises(ValueError):
-            BonusConfig(retrigger_scatter_counts=(3, 5)).validate()
+    def test_retrigger_threshold_is_fixed_at_three_or_more(self):
+        for threshold in (2, 4):
+            with self.subTest(threshold=threshold):
+                with self.assertRaises(ValueError):
+                    BonusConfig(retrigger_min_scatter_count=threshold).validate()
 
 
 if __name__ == "__main__":

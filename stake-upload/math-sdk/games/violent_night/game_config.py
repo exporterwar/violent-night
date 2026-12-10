@@ -71,7 +71,7 @@ class GameConfig(Config):
         self.freespin_triggers = {
             self.basegame_type: {count: 10 for count in range(4, 50)},
             self.freegame_type: {
-                count: (5 if count in (3, 4) else 0)
+                count: (5 if count >= 3 else 0)
                 for count in range(3, 50)
             },
         }

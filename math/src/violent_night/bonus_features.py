@@ -101,7 +101,5 @@ def reset_after_retrigger(
     bonus: BonusState,
     feature: BonusFeatureState,
 ) -> BonusFeatureState:
-    """Natural and regular Bonus Buy reset; Super Free Spins carries state."""
-    if bonus.retriggers <= 0 or feature.mode == "super_free_spins":
-        return feature
-    return BonusFeatureState(1, 0, feature.mode)
+    """Preserve multiplier and connection progression through every retrigger."""
+    return feature

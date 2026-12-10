@@ -182,27 +182,47 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.assertEqual(wins[0]["meta"]["globalMult"], 512)
         self.assertEqual(self.state.bonus_multiplier, 512)
 
-    def test_exact_three_or_four_scatters_award_five_spins(self):
-        for count in (3, 4):
-            self.state.tot_fs = 10
-            self.state.bonus_spins_awarded = 10
+    def test_three_or_more_scatters_award_five_spins(self):
+        for count in (3, 4, 5, 6, 7, 49):
+            with self.subTest(scatter_count=count):
+                self.state.tot_fs = 10
+                self.state.bonus_spins_awarded = 10
+                self.state.bonus_retriggers = 0
+                self.state._seen_scatter_ids = set(range(count))
+                self.state.special_syms_on_board = {"scatter": [{"reel": i % 7, "row": i // 7} for i in range(count)]}
+                with patch("game_executables.fs_trigger_event") as event:
+                    self.state.update_fs_retrigger_amt()
+                self.assertEqual(self.state.tot_fs, 15)
+                self.assertEqual(self.state.bonus_spins_awarded, 15)
+                self.assertEqual(self.state.bonus_retriggers, 1)
+                event.assert_called_once_with(self.state, basegame_trigger=False, freegame_trigger=True)
+
+    def test_fewer_than_three_scatters_do_not_retrigger(self):
+        for count in (0, 1, 2):
             self.state.bonus_retriggers = 0
             self.state._seen_scatter_ids = set(range(count))
             self.state.special_syms_on_board = {"scatter": [{"reel": i, "row": 2} for i in range(count)]}
             with patch("game_executables.fs_trigger_event") as event:
                 self.state.update_fs_retrigger_amt()
-            self.assertEqual(self.state.tot_fs, 15)
-            self.assertEqual(self.state.bonus_spins_awarded, 15)
-            self.assertEqual(self.state.bonus_retriggers, 1)
-            event.assert_called_once_with(self.state, basegame_trigger=False, freegame_trigger=True)
-
-    def test_five_or_more_scatters_do_not_retrigger(self):
-        for count in (5, 6, 9):
-            self.state.bonus_retriggers = 0
-            self.state._seen_scatter_ids = set(range(count))
-            with patch("game_executables.fs_trigger_event") as event:
-                self.state.update_fs_retrigger_amt()
             event.assert_not_called()
+
+    def test_retrigger_preserves_multiplier_and_connection_count_in_all_modes(self):
+        for mode in ("base", "bonus_buy", "super_free_spins"):
+            with self.subTest(mode=mode):
+                self.state.betmode = mode
+                self.state.tot_fs = 10
+                self.state.bonus_spins_awarded = 10
+                self.state.bonus_retriggers = 0
+                self.state.bonus_multiplier = 8
+                self.state.bonus_connection_count = 3
+                self.state._seen_scatter_ids = {1, 2, 3, 4, 5}
+                self.state.special_syms_on_board = {"scatter": [{"reel": i, "row": 2} for i in range(5)]}
+                with patch("game_executables.fs_trigger_event") as event:
+                    self.state.update_fs_retrigger_amt()
+                self.assertEqual(self.state.bonus_multiplier, 8)
+                self.assertEqual(self.state.bonus_connection_count, 3)
+                self.assertEqual(self.state.tot_fs, 15)
+                event.assert_called_once_with(self.state, basegame_trigger=False, freegame_trigger=True)
 
     def test_retrigger_is_limited_to_three_per_bonus_round(self):
         self.state.bonus_retriggers = 3

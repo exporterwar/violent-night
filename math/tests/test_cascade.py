@@ -85,19 +85,20 @@ class CascadeTests(unittest.TestCase):
         for row, col in scatter_positions:
             self.assertEqual(result.final_grid[Position(row, col)], "SCATTER")
 
-    def test_five_scatters_do_not_retrigger_or_move(self):
+    def test_three_or_more_scatters_retrigger_without_moving(self):
         names = ("A", "K", "Q", "J", "MASK", "RAVEN")
-        rows = [[names[(row + col) % len(names)] for col in range(7)] for row in range(7)]
-        scatter_positions = ((0, 0), (1, 2), (3, 3), (5, 4), (6, 6))
-        for row, col in scatter_positions:
-            rows[row][col] = "SCATTER"
-        initial = Grid(rows)
-        result = resolve_cascades(initial, lambda: "A", free_spin=True)
-
-        self.assertEqual(result.retrigger_scatter_count, 0)
-        self.assertEqual(result.unique_scatter_count, 5)
-        self.assertEqual(result.steps, ())
-        self.assertEqual(result.final_grid.rows, initial.rows)
+        for count in (3, 5, 7, 49):
+            with self.subTest(scatter_count=count):
+                rows = [[names[(row + col) % len(names)] for col in range(7)] for row in range(7)]
+                scatter_positions = [(i // 7, i % 7) for i in range(count)]
+                for row, col in scatter_positions:
+                    rows[row][col] = "SCATTER"
+                initial = Grid(rows)
+                result = resolve_cascades(initial, lambda: "A", free_spin=True)
+                self.assertEqual(result.retrigger_scatter_count, count)
+                self.assertEqual(result.unique_scatter_count, count)
+                self.assertEqual(result.steps, ())
+                self.assertEqual(result.final_grid.rows, initial.rows)
 
     def test_base_game_scatters_are_not_cleared_by_free_spin_retrigger_rule(self):
         names = ("A", "K", "Q", "J", "MASK", "RAVEN")

@@ -11,15 +11,15 @@ class BonusConfig:
     scatter_symbol: str = "SCATTER"
     bonus_threshold: int = 4
     base_bonus_spins: int = 10
-    retrigger_scatter_counts: tuple[int, ...] = (3, 4)
+    retrigger_min_scatter_count: int = 3
     retrigger_spins: int = 5
     maximum_retriggers: int = 3
 
     def validate(self) -> None:
         if self.bonus_threshold != 4 or self.base_bonus_spins != 10:
             raise ValueError("V1 Natural Bonus is locked at 4+ Scatters for exactly 10 Free Spins")
-        if self.retrigger_scatter_counts != (3, 4):
-            raise ValueError("V1 retrigger requires exactly 3 or exactly 4 Scatters")
+        if self.retrigger_min_scatter_count != 3:
+            raise ValueError("V1 retrigger threshold is locked at 3 or more unique Scatters")
         if self.retrigger_spins != 5 or self.maximum_retriggers != 3:
             raise ValueError("V1 retrigger is +5 Free Spins, at most 3 times")
 
@@ -80,11 +80,11 @@ def apply_retrigger(
     scatter_count: int,
     config: BonusConfig = DEFAULT_BONUS_CONFIG,
 ) -> BonusState:
-    """Award +5 only for exactly 3 or 4 unique Scatters, maximum three retriggers."""
+    """Award +5 for 3+ unique Scatters, maximum three retriggers."""
     config.validate()
     if (
         not state.active
-        or scatter_count not in config.retrigger_scatter_counts
+        or scatter_count < config.retrigger_min_scatter_count
         or state.retriggers >= config.maximum_retriggers
     ):
         return state
