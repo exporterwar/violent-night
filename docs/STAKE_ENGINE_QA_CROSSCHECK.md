@@ -150,7 +150,9 @@ Project status files report:
 - Uniform candidate pilot Actions #1 completed successfully; candidate artifacts report 15 stops each for A/K/Q/J/MASK/RAVEN and fixed WILD3/SCATTER2. Raw RTP remains 20.4×/36.5×/19.2× for Base/Bonus Buy/Super Free Spins respectively, not 0.965× target.
 - Six-symbol GA/local feasibility search Actions #2 completed: 12 unique candidates evaluated (8 population, 2 generations); best uniform weights yielded screening RTP 1,946.28% / 2,798.73% / 1,601.96% for Base / Bonus Buy / Super Free Spins. This is not exhaustive proof, but all sampled candidates remain far above target.
 - Targeted local refinement Actions #3 completed with 20 candidates. Best observed per-mode RTPs were Base 1,946.28%, Bonus Buy 2,085.83%, Super Free Spins 1,206.12%; all materially above the 96.5% target. Candidate reels were in-memory only and canonical strips unchanged.
-- Next calibration stage: broaden the six-symbol search to include highly skewed compositions and larger integer transfers; the current 20-candidate sample is not sufficient to declare the target unreachable.
+- Expanded search Actions #5 is running with 16 candidates, 3 generations, multi-scale transfers (1/4/12/24 stops), and extreme skewed starting distributions. It remains non-publishing and uses in-memory candidate strips only.
+- Math Engine Tests #181 passed: 99 tests in 1.785s. Math Simulation Validation #154 is still running.
+- The earlier 20-candidate sample is not sufficient to declare the target unreachable; continue broad search and then independently validate the strongest candidates.
 - Structural constraint: 93 of 95 stops (97.8947%) are paying symbols or Wild substitutes; only 2 of 95 are non-paying Scatters. Wild/Scatter are fixed by Q35, so this may materially constrain hit-rate reduction.
 - Weighted-LUT RTP verification: pending.
 - Latest implementation validation: Math Engine Tests #171 PASS (89 tests); SDK Runtime #213 PASS (47 tests); Math Simulation Validation #144 PASS (10,000 Base rounds and 2,500 rounds per paid-feature mode). Diagnostic RTP is far above 96.5%; no 10M-per-mode run has been started.
