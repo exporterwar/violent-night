@@ -10,38 +10,40 @@ Stake Engine precomputes outcomes. The Math SDK produces ordered books, per-mode
 
 ## Current implementation
 
-- Python diagnostic rules and tests have been reconciled on `feat/approved-rules-reconciliation`.
-- SDK adapter has Base, Regular Bonus Buy (50×) and Super Free Spins (100×) mode declarations, plus the template-named optimization entry point and game readme.
-- Bonus Chaser (4×) is intentionally excluded from SDK paid modes pending a verified player-controlled stop mechanism.
-- Reel strips still contain legacy `C` placeholders; paytable/reels/weights remain provisional.
-- SDK scatter accumulation and connection-level multiplier payout are not yet equivalent to the Python rules.
-- No final books/LUTs, Web SDK integration, RGS staging or Studio upload exist.
+- Active working branch: `feat/violent-night-clean-stake-package`.
+- Python diagnostic engine implements the owner-approved rules and has passing unit-test evidence recorded in `stake-upload/VALIDATION_STATUS.md`.
+- Canonical SDK adapter: `stake-upload/math-sdk/games/violent_night/`.
+- Pinned SDK runtime CI run #120 passed: real Base, Regular Bonus Buy and Super Free Spins rounds executed; adapter unit tests and required source/asset checks passed.
+- SDK mode declarations currently contain Base (1×), Regular Bonus Buy (50×) and Super Free Spins (100×).
+- Bonus Chaser (4×) is intentionally excluded pending a verified player-controlled stop mechanism.
+- BR0/FR0 strips contain only the approved eight internal symbol codes; their distributions remain provisional and uncalibrated.
+- SDK adapter implements cascade-wide unique Scatter tracking, Natural Bonus/retrigger timing, Wild single-use allocation, per-connection Free Spin multipliers and cap clipping. Full generated-book/event parity remains pending.
+- No final books/LUTs, complete Web SDK integration, RGS staging or Studio upload exist. SDK `run.py` remains deliberately gated.
 
 ## Work stages
 
 ### Stage 1 — Complete SDK-native gameplay parity
 
-- Rebuild reel strips from an approved symbol distribution; no legacy Chaser symbol.
-- Implement per-spin unique Scatter accumulation across initial board and all cascades.
-- Trigger Natural Bonus only after the full Base spin cascade chain; fixed 10 Free Spins for 4+ Scatters.
-- Implement exact 3/4 Scatter retrigger, +5 spins, maximum 3 per Bonus round.
-- Implement per-winning-connection multiplier progression and reset/carry behavior for each Bonus mode.
-- Map all events to the pinned Web SDK contract.
+- Complete deterministic diagnostic simulation reports and inspect per-mode results.
+- Calibrate reel strips, symbol weights and paytable without copying sample-game math.
+- Verify generated-book parity for unique Scatter accumulation, post-cascade Natural Bonus trigger, exact 3/4 retriggers and connection-level multipliers.
+- Map all emitted events to the pinned Web SDK contract; verify event ordering, retrigger display and Super Free Spins multiplier carry-forward.
 - Resolve whether Chaser player stop can be represented by the precomputed outcome/RGS contract.
 
 ### Stage 2 — Math calibration and publication
 
 - Calibrate each supported paid mode independently to the official RTP acceptance band.
-- Generate all outcomes and optimize integer LUT weights.
+- Generate outcomes and optimize integer LUT weights only after parity is verified.
 - Verify every LUT payout against its corresponding book `payoutMultiplier`.
-- Run official format/statistics checks; calculate exact max-win probability from final book weights.
-- Do not use Monte Carlo alone to claim rare-event probability.
+- Run official format/statistics checks; calculate exact max-win behavior from final book weights.
+- Do not use Monte Carlo alone to claim rare-event probability or RTP certification.
 
 ### Stage 3 — Frontend and RGS
 
-- Replace local demo randomness with authoritative book playback.
+- Build the complete Web SDK app from the pinned source; replace local demo randomness with authoritative book playback.
 - Map every event to pinned Web SDK event handlers.
-- Test authenticate, play, end-round, wallet settlement, replay and reconnect in authorized staging.
+- Resolve the actual provider/Studio bet-mode key.
+- Test authenticate, play, end-round, wallet settlement, replay, interrupted-round recovery and reconnect in authorized staging.
 
 ### Stage 4 — Release
 
@@ -51,4 +53,4 @@ Stake Engine precomputes outcomes. The Math SDK produces ordered books, per-mode
 
 ## Non-negotiable constraints
 
-Never copy sample-game math or fabricate SDK APIs. Never claim RTP certification, SDK compatibility, RGS staging, Studio acceptance or production readiness without reproducible evidence.
+Never copy sample-game math or fabricate SDK APIs. Never bypass the `run.py` generation gate while distributions are provisional. Never claim RTP certification, SDK compatibility, RGS staging, Studio acceptance or production readiness without reproducible evidence.
