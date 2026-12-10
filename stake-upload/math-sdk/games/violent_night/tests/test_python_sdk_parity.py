@@ -478,12 +478,6 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             freegame_trigger=True,
         )
 
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
     @staticmethod
     def _symbol_name(name):
         return {"W": "WILD", "S": "SCATTER"}.get(name, name)
@@ -725,3 +719,7 @@ if __name__ == "__main__":
                     state.criteria = criteria
                     state.run_spin(seed, seed)
                     self._assert_sdk_book_matches_python(state, mode_name)
+
+
+if __name__ == "__main__":
+    unittest.main()
