@@ -17,7 +17,7 @@ npm install
 npm run build
 ```
 
-The Client Build workflow validates compilation only. A successful build must not be interpreted as gameplay integration or RGS readiness.
+The Client Build workflow validates compilation only. The workflow intentionally does not configure npm caching because this directory does not yet contain a committed package-lock.json. A successful build must not be interpreted as gameplay integration or RGS readiness.
 
 ## Integration blockers
 
