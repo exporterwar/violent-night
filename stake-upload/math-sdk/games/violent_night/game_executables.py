@@ -73,17 +73,11 @@ class GameExecutables(GameCalculations):
                 float(win.get("meta", {}).get("winWithoutMult", 0))
                 * float(win.get("meta", {}).get("clusterMult", 1))
             )
-            activation_only = (
-                self.bonus_connection_count == 0
-                and self.betmode != "super_free_spins"
-            )
-            applied_multiplier = 1 if activation_only else self.bonus_multiplier
+            # Natural/Regular Bonus starts at 1x and pays the first
+            # connection. Super Free Spins starts at 2x.
+            applied_multiplier = self.bonus_multiplier
             win["meta"]["globalMult"] = applied_multiplier
-            if activation_only:
-                self._activation_only_cascade_required = True
-            # Approved Natural/Regular Bonus rule: the first connection
-            # activates progression but contributes no payout.
-            win["win"] = 0.0 if activation_only else base_win * applied_multiplier
+            win["win"] = base_win * applied_multiplier
             self.global_multiplier = applied_multiplier
             update_global_mult_event(self)
             self.bonus_connection_count += 1
