@@ -87,6 +87,29 @@ class GameCalculations(Executables):
             self.settle_violent_night_connections(return_data["wins"])
             total_win = sum(win["win"] for win in return_data["wins"])
 
+        # Enforce the overall round cap against the remaining round allowance.
+        # The SDK's stock wincap check stops later tumbles but does not clip a
+        # single simultaneous cluster evaluation before it enters WinManager.
+        remaining_cap = max(
+            0.0,
+            float(self.config.wincap) - float(self.win_manager.running_bet_win),
+        )
+        if total_win > remaining_cap:
+            ordered_for_cap = sorted(
+                return_data["wins"],
+                key=lambda win: (
+                    float(win.get("win", 0)),
+                    win.get("symbol", ""),
+                    tuple((p["reel"], p["row"]) for p in win.get("positions", [])),
+                ),
+            )
+            paid = 0.0
+            for win in ordered_for_cap:
+                allowed = max(0.0, remaining_cap - paid)
+                win["win"] = min(float(win.get("win", 0)), allowed)
+                paid += win["win"]
+            total_win = paid
+
         return_data["totalWin"] = total_win
         self.win_data = return_data
 
