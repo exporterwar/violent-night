@@ -1,24 +1,26 @@
 # Paid-mode Monte Carlo diagnostics
 
-Run from the `math` directory after installing the package:
+Run from the `math` directory in a complete repository checkout:
 
 ```bash
-python -m violent_night.simulation --mode base --rounds 10000000 --seed 20261210
-python -m violent_night.simulation --mode bonus_buy --rounds 1000000 --seed 20261211
-python -m violent_night.simulation --mode super_free_spins --rounds 1000000 --seed 20261212
+python -m violent_night.simulation --mode base --rounds 5000 --seed 20261210
+python -m violent_night.simulation --mode bonus_buy --rounds 1000 --seed 20261211
+python -m violent_night.simulation --mode super_free_spins --rounds 1000 --seed 20261212
 ```
 
-Legacy Super Spin 1/2 diagnostic helpers remain separate and are not aliases for Super Free Spins. Bonus Chaser is not currently simulated as a finite paid mode because its approved stop action is player-controlled.
+The GitHub Actions workflow runs these three approved V1 modes independently and uploads one JSON artifact per mode. Historical Super Spin 1/2 helpers remain separate diagnostics, not aliases for Super Free Spins. Bonus Chaser is excluded because its approved stop action is player-controlled and not yet modeled as a finite static-book paid mode.
 
-The report includes mode cost, total wager/return, observed RTP, confidence interval, hit frequency, variance, maximum round win, cap hits, Free Spins and cascade counts. RTP denominator is the actual paid-mode cost.
+## Sampling model
 
-## Approved mode treatment
+- Base Game starts from an independently stopped BR0 reel on each of the seven columns. Natural Bonus is determined from unique Scatters on the initial board plus all cascade refills. Free Spins then use FR0.
+- Regular Bonus Buy (50×) and Super Free Spins (100×) first reproduce the pinned SDK's forced-Scatter entry board on BR0. The requested initial Scatter count is sampled from the corresponding SDK configuration weights; the entry board's cluster wins are included in the paid round return. The ten Free Spins then use FR0.
+- Every board reveals seven consecutive symbols from each reel after a uniformly selected stop. Tumble refills consume the SDK's top-padding symbol first, then walk backward through that same reel strip. Refill order matches the SDK's prepend behavior.
+- Scatter symbols count once per unique appearance across the initial board and newly generated refills. A surviving Scatter is not counted again. Free Spin retrigger processing does not clear or tumble the Scatter positions.
+- Natural/Regular Bonus connections start at 1×; Super Free Spins starts at 2×. Each winning connection advances the progression, capped at 512×. Natural/Regular retriggers reset; Super Free Spins carries the multiplier.
+- RTP denominator is the actual paid-mode cost (1×, 50× or 100× base bet). The report separately records paid-feature entry-board return.
 
-- Base: 1× paid spin; 4+ unique Scatters across the initial board and all cascades awards 10 Free Spins after the cascade chain.
-- Regular Bonus Buy: 50× cost; direct 10 Free Spins; starts at 1×; first connection pays 1×, second pays 2×, then doubles to 512×.
-- Super Free Spins: 100× cost; direct 10 Free Spins; starts at 2× and first connection pays 2×, then doubles to 512×.
-- Free Spins retrigger: exactly 3 or 4 unique Scatters across one Free Spin and all cascades awards +5 spins, maximum 3 retriggers. Scatter positions remain on the board through retrigger processing and are not removed by the retrigger.
+## Interpretation and limitations
 
-## Limitations
+This simulator mirrors the pinned SDK's reel-stop, forced-entry and tumble sampling mechanics, but it is not the final SDK book/LUT engine. The paytable and reel strips are still provisional calibration inputs. The SDK's stratified outcome books, distribution quotas and integer LUT weighting must be validated separately. Monte Carlo confidence intervals do not certify rare-event probabilities or final discrete-book RTP.
 
-This simulator is diagnostic, not certified math. Symbol weights and paytable values are provisional. It does not prove final discrete-book RTP, exact rare-event probability, SDK parity or Studio acceptance. Production RTP and max-win probability must be calculated from final weighted books/LUTs and verified by the official format checks.
+Do not calibrate production math or open the `run.py` publishing gate solely from a small pilot. First inspect the per-mode reports, compare SDK parity, and then run larger deterministic diagnostics. Final RTP, hit frequency, volatility and max-win probability must be verified from the generated weighted books and official format checks before Studio submission.
