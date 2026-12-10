@@ -14,7 +14,7 @@ from optimization_program.optimization_config import (
 )
 
 
-def _validate_hit_rate_fences(mode_name: str, conditions: dict) -> None:
+def _validate_hit_rate_fences(mode_name: str, conditions: dict, mode_cost: float) -> None:
     """Validate SDK hit-rate inputs as reciprocal odds ("1 in X").
 
     The pinned Rust SDK adds 1 / hr to total probability. Exactly one
@@ -36,7 +36,7 @@ def _validate_hit_rate_fences(mode_name: str, conditions: dict) -> None:
                 raise ValueError(
                     f"{mode_name}/{criterion}: provide hr or positive av_win and rtp"
                 )
-            hit_rate = float(average_win) / (float(rtp) * float(self.game_config.bet_modes[0].get_cost()))
+            hit_rate = float(average_win) / (float(rtp) * float(mode_cost))
         if not isinstance(hit_rate, (int, float)) or hit_rate <= 0:
             raise ValueError(
                 f"{mode_name}/{criterion}: SDK hr must be positive reciprocal odds (1 in X), "
@@ -139,5 +139,12 @@ class OptimizationSetup:
             },
         }
         for mode_name, mode_config in self.game_config.opt_params.items():
-            _validate_hit_rate_fences(mode_name, mode_config["conditions"])
+            mode_cost = next(
+                bet_mode.get_cost()
+                for bet_mode in self.game_config.bet_modes
+                if bet_mode.get_name() == mode_name
+            )
+            _validate_hit_rate_fences(
+                mode_name, mode_config["conditions"], mode_cost
+            )
         verify_optimization_input(self.game_config, self.game_config.opt_params)
