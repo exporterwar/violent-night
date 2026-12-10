@@ -39,29 +39,31 @@ class OptimizationConfigTests(unittest.TestCase):
         conditions = self.config.opt_params["base"]["conditions"]
         x_fences = [name for name, item in conditions.items() if item.get("hr") == "x"]
         self.assertEqual(x_fences, ["basegame"])
-        self.assertAlmostEqual(conditions["freegame"]["hr"], 0.0209)
-        self.assertAlmostEqual(conditions["0"]["hr"], 0.4073)
+        self.assertAlmostEqual(conditions["freegame"]["hr"], 1.0 / 0.0209)
+        self.assertAlmostEqual(conditions["0"]["hr"], 1.0 / 0.4073)
         inferred_wincap_hr = (
-            conditions["wincap"]["rtp"] / conditions["wincap"]["av_win"]
+            conditions["wincap"]["av_win"] / conditions["wincap"]["rtp"]
         )
-        explicit_sum = (
-            conditions["freegame"]["hr"]
-            + conditions["0"]["hr"]
-            + inferred_wincap_hr
+        explicit_probability = (
+            1.0 / conditions["freegame"]["hr"]
+            + 1.0 / conditions["0"]["hr"]
+            + 1.0 / inferred_wincap_hr
         )
-        self.assertAlmostEqual(1.0 - explicit_sum, 0.57179998, places=8)
-        self.assertLessEqual(explicit_sum, 1.0)
+        self.assertAlmostEqual(1.0 - explicit_probability, 0.57179998, places=8)
+        self.assertLessEqual(explicit_probability, 1.0)
 
     def test_hit_rate_fences_reject_reciprocal_odds_and_missing_remainder(self):
-        with self.assertRaisesRegex(ValueError, "probability in"):
+        with self.assertRaisesRegex(ValueError, "sum to"):
             _validate_hit_rate_fences(
                 "bad_mode",
-                {"feature": {"rtp": 0.5, "hr": 2.0}, "other": {"rtp": 0.465, "hr": "x"}},
+                {"feature": {"rtp": 0.5, "hr": 0.5}, "other": {"rtp": 0.465, "hr": "x"}},
+                mode_cost=1.0,
             )
         with self.assertRaisesRegex(ValueError, "exactly one"):
             _validate_hit_rate_fences(
                 "missing_remainder",
                 {"feature": {"rtp": 0.965, "hr": 1.0}},
+                mode_cost=1.0,
             )
 
     def test_all_mode_search_bounds_include_observed_target_to_median_ratios(self):
@@ -75,8 +77,8 @@ class OptimizationConfigTests(unittest.TestCase):
 
     def test_basegame_target_is_not_below_minimum_nonzero_payout(self):
         conditions = self.config.opt_params["base"]["conditions"]
-        freegame_probability = conditions["freegame"]["hr"]
-        zero_probability = conditions["0"]["hr"]
+        freegame_probability = 1.0 / conditions["freegame"]["hr"]
+        zero_probability = 1.0 / conditions["0"]["hr"]
         wincap_probability = conditions["wincap"]["rtp"] / conditions["wincap"]["av_win"]
         basegame_probability = 1.0 - freegame_probability - zero_probability - wincap_probability
         paying_symbols = [
