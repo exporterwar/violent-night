@@ -12,6 +12,7 @@ import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 from game_config import GameConfig
 from game_optimization import OptimizationSetup
@@ -19,12 +20,18 @@ from gamestate import GameState
 from optimization_program.run_script import OptimizationExecution
 from src.state.run_sims import create_books
 from src.write_data.write_configs import generate_configs
-from utils.rgs_verification import execute_all_tests
+from utils.rgs_verification import (
+    execute_all_tests,
+    get_risk_failures,
+    verify_submission_limits,
+)
 
 
 MODES = ("base", "bonus_buy", "super_free_spins")
 ROUNDS_PER_MODE = 100_000
 THREADS = 4
+# Five repeats deliberately exercise the SDK's multi-batch force-key lifecycle.
+# VIOLENT NIGHT's BetMode adapter keeps the pinned SDK's keys mutable between batches.
 BATCH_SIZE = 5_000
 RUST_THREADS = 4
 
@@ -71,6 +78,46 @@ def main() -> None:
     generate_configs(game)
     execute_all_tests(config)
 
+    stats_path = library / "stats_summary.json"
+    stats_data = json.loads(stats_path.read_text(encoding="utf-8"))
+    stats_objects = [
+        SimpleNamespace(name=mode, **stats_data[mode])
+        for mode in MODES
+    ]
+    submission_issues = verify_submission_limits(stats_objects)
+    if submission_issues:
+        raise RuntimeError(
+            "Pinned SDK/RGS submission checks failed: " + "; ".join(submission_issues)
+        )
+
+    for mode in MODES:
+        weighted_rtp = float(stats_data[mode]["rtp"])
+        if not 0.960 <= weighted_rtp <= 0.967:
+            raise RuntimeError(
+                f"{mode} weighted RTP {weighted_rtp:.6%} is outside the "
+                "pinned SDK submission band [96.0%, 96.7%]."
+            )
+        max_win_x = float(stats_data[mode]["max_win"]) / 100.0
+        if max_win_x > config.wincap:
+            raise RuntimeError(
+                f"{mode} weighted LUT max win {max_win_x}x exceeds "
+                f"the approved {config.wincap}x overall cap."
+            )
+
+    index_path = library / "publish_files" / "index.json"
+    index_data = json.loads(index_path.read_text(encoding="utf-8"))
+    index_modes = {item["name"]: item for item in index_data["modes"]}
+    if set(index_modes) != set(MODES):
+        raise RuntimeError(f"index.json mode mismatch: {sorted(index_modes)}")
+    for mode in MODES:
+        for key in ("events", "weights"):
+            if not (index_path.parent / index_modes[mode][key]).is_file():
+                raise RuntimeError(f"{mode} index entry points to missing {key} file")
+
+    risk_failures = {
+        stats.name: get_risk_failures(stats)
+        for stats in stats_objects
+    }
     summary = {
         "classification": "NON_PUBLISHING_DIAGNOSTIC",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -81,6 +128,14 @@ def main() -> None:
         "modes": list(MODES),
         "target_rtp": 0.965,
         "rgs_format_verification": "passed",
+        "submission_issues": submission_issues,
+        "weighted_rtp_by_mode": {
+            mode: stats_data[mode]["rtp"] for mode in MODES
+        },
+        "max_win_x_by_mode": {
+            mode: float(stats_data[mode]["max_win"]) / 100.0 for mode in MODES
+        },
+        "risk_check_failures": risk_failures,
         "production_publish_authorized": False,
         "note": (
             "Generated files are diagnostic artifacts from provisional "
