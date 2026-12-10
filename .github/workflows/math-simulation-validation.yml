@@ -11,12 +11,12 @@ on:
       base_rounds:
         description: "Base-game diagnostic rounds"
         required: true
-        default: "250"
+        default: "1000"
         type: string
       feature_rounds:
         description: "Rounds for each approved paid-feature mode"
         required: true
-        default: "1000"
+        default: "250"
         type: string
 
 permissions:
