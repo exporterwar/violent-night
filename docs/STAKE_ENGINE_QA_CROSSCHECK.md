@@ -387,3 +387,19 @@ Added two SDK lifecycle regression tests:
 2. A Free Spin reaching cap stops before another reveal and does not issue a retrigger, while still closing the Free Spins sequence with `end_freespin()`.
 
 Validation: Stake Engine SDK Runtime workflow #236 passed on commit `a905d3fc38ae36b0cfabd7ce89d34412f3c55791`. The job instantiated the pinned SDK, executed genuine Base / Bonus Buy / Super Free Spins smoke rounds, and ran all 56 tests successfully (1.756s). This closes the specific max-win loop-termination test gap; it does not close full generated-book event parity, weighted-LUT RTP, or production readiness.
+
+
+## 9. Max-win forced-distribution retry correction — 2026-12-11
+
+A deeper review of the pinned SDK `src/state/state.py::check_repeat()` found a lifecycle edge case not covered by the prior cascade/feature-entry checks. When a distribution required `force_freegame=True`, reaching the overall max-win cap prevented feature entry (correctly), but the generic SDK repeat check could then mark the same paid round for retry because `triggered_freegame` remained false. That could discard a capped result and draw another paid outcome for the same simulation.
+
+Corrected `game_override.py::check_repeat()`:
+- If `wincap_triggered` is true, the round is terminal and `repeat` is explicitly kept false.
+- The SDK repeat counter and `check_current_repeat_count()` guard are still advanced exactly once.
+- The normal SDK criteria and forced-feature retry logic remains unchanged for uncapped rounds.
+
+Added regression test `test_sdk_check_repeat_does_not_reroll_after_max_win_cap`, asserting no criteria/forced-feature lookups occur and the repeat guard still runs.
+
+Validation: Stake Engine SDK Runtime workflow #238 passed on commit `b3d5be24ffb9b038f711a605cd959563b540df9d`; genuine Base / Bonus Buy / Super Free Spins smoke rounds passed and all 57 tests passed in 2.263s. The earlier workflow #237 was superseded/cancelled by the newer commit and is not counted as a pass.
+
+This closes the discovered max-win forced-distribution reroll defect. It does not certify final-board/event-sequence parity, weighted-LUT RTP, or production readiness.
