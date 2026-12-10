@@ -5,8 +5,7 @@ settles per-connection bonus multipliers and tracks Scatter object identity
 across a complete spin's cascade chain.
 """
 from game_calculations import GameCalculations
-from game_events import update_global_multiplier_event
-from src.events.events import fs_trigger_event
+from src.events.events import fs_trigger_event, update_global_mult_event
 
 
 class GameExecutables(GameCalculations):
@@ -80,7 +79,7 @@ class GameExecutables(GameCalculations):
             win["meta"]["globalMult"] = applied_multiplier
             win["win"] = base_win * applied_multiplier
             self.global_multiplier = applied_multiplier
-            update_global_multiplier_event(self, applied_multiplier)
+            update_global_mult_event(self)
             self.bonus_connection_count += 1
             self.bonus_multiplier = min(max(2, applied_multiplier * 2), 512)
 

@@ -20,7 +20,7 @@
 
 ## Static review notes
 - Corrected the regular-bonus test's expected multipliers to match the method's intentional low-to-high settlement while preserving the caller's original wins-list order. The input list is not reordered; its first entry therefore receives 2× and its second entry receives the activation-only 1× in that test.
-- SDK documentation confirms `Book.add_event(event)` is the event append API and that game-specific hooks belong in `game_executables.py` / `game_calculations.py`. This supports the helper's append mechanism at a documentation level only; pinned-revision runtime compatibility and event playback remain unverified.
+- Replaced the custom multiplier-event helper with the pinned Math SDK's own `update_global_mult_event(gamestate)` function. The pinned source defines the `updateGlobalMult` payload and appends it through `Book.add_event`; runtime playback is still unverified.
 - `run.py` remains deliberately gated; do not generate books from provisional strips/paytable.
 
 ## Next gates
