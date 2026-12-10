@@ -1,13 +1,15 @@
 """VIOLENT NIGHT book-event helpers.
 
-Event names and payloads remain provisional until mapped to pinned Web SDK
-book-event types and handlers.
+Only emit event types understood by the pinned Web SDK. The global multiplier
+event is emitted once per winning connection so the UI can replay progression.
 """
-
-
-def add_bonus_multiplier_event(gamestate, multiplier: int) -> None:
+def update_global_multiplier_event(gamestate, multiplier: int) -> None:
+    """Emit the pinned Web SDK updateGlobalMult event."""
+    multiplier = int(multiplier)
+    if multiplier < 1:
+        raise ValueError("global multiplier must be >= 1")
     gamestate.book.add_event({
         "index": len(gamestate.book.events),
-        "type": "violentNightBonusMultiplier",
-        "multiplier": multiplier,
+        "type": "updateGlobalMult",
+        "globalMult": multiplier,
     })

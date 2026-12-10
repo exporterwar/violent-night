@@ -5,6 +5,7 @@ settles per-connection bonus multipliers and tracks Scatter object identity
 across a complete spin's cascade chain.
 """
 from game_calculations import GameCalculations
+from game_events import update_global_multiplier_event
 from src.events.events import fs_trigger_event
 
 
@@ -34,8 +35,6 @@ class GameExecutables(GameCalculations):
                     identity = id(symbol)
                     if identity not in self._seen_scatter_ids:
                         self._seen_scatter_ids.add(identity)
-                        # Retain a strong reference so Python cannot recycle id()
-                        # for a newly-refilled Scatter later in this same spin.
                         self._seen_scatter_objects[identity] = symbol
                         self._scatter_positions_seen.append({"reel": reel, "row": row})
 
@@ -54,7 +53,12 @@ class GameExecutables(GameCalculations):
         self.bonus_spins_awarded = self.tot_fs
 
     def settle_violent_night_connections(self, wins):
-        """Apply feature multiplier once per winning cluster, low payout first."""
+        """Apply progression in low-to-high base payout order.
+
+        Each connection emits the standard updateGlobalMult event supported by
+        the pinned Web SDK. The frontend must override its default retrigger
+        reset for Super Free Spins, whose progression persists by approved rule.
+        """
         ordered = sorted(
             wins,
             key=lambda win: (
@@ -75,6 +79,8 @@ class GameExecutables(GameCalculations):
                 applied_multiplier = self.bonus_multiplier
             win["meta"]["globalMult"] = applied_multiplier
             win["win"] = base_win * applied_multiplier
+            self.global_multiplier = applied_multiplier
+            update_global_multiplier_event(self, applied_multiplier)
             self.bonus_connection_count += 1
             self.bonus_multiplier = min(max(2, applied_multiplier * 2), 512)
 
@@ -87,17 +93,10 @@ class GameExecutables(GameCalculations):
 
     def check_freespin_entry(self, scatter_key: str = "scatter") -> bool:
         """Honor SDK forced-freegame distributions with cascade-wide Scatter count."""
-        # Natural bonuses are valid in ordinary Base Game distributions too;
-        # forced-freegame distributions cover the paid Bonus Buy modes.
         return self.count_unique_scatter_symbols() >= 4
 
     def emit_scatter_feature_event(self, *, basegame_trigger: bool, freegame_trigger: bool) -> None:
-        """Emit padded Scatter positions without mutating SDK board metadata.
-
-        The pinned SDK event helper increments row values in-place when padding
-        is enabled. Pass detached position dictionaries so repeated retriggers
-        cannot progressively shift the stored Scatter coordinates.
-        """
+        """Emit padded Scatter positions without mutating SDK board metadata."""
         original_positions = self.special_syms_on_board.get("scatter", [])
         self.special_syms_on_board["scatter"] = [dict(position) for position in original_positions]
         try:
@@ -117,25 +116,14 @@ class GameExecutables(GameCalculations):
         self.emit_scatter_feature_event(basegame_trigger=True, freegame_trigger=False)
 
     def update_fs_retrigger_amt(self, scatter_key: str = "scatter") -> None:
-        """Award +5 after the spin cascade; triggering Scatters stay on board.
-
-        The SDK tumble removes only symbols marked by winning clusters.
-        Scatters do not form paying clusters, so they remain in place while
-        winning connections disappear and refill. This hook runs after the
-        full cascade chain has finished.
-        """
+        """Award +5 after the spin cascade; triggering Scatters stay on board."""
         count = self.count_unique_scatter_symbols()
         if count not in (3, 4) or self.bonus_retriggers >= 3:
             return
-
         self.tot_fs += 5
         self.bonus_spins_awarded += 5
         self.bonus_retriggers += 1
-
-        # Regular Bonus restarts progression; Super Free Spins preserves it.
         if self.betmode != "super_free_spins":
             self.bonus_multiplier = 1
             self.bonus_connection_count = 0
-
-        # The triggering Scatters are still visible on the current board.
         self.emit_scatter_feature_event(basegame_trigger=False, freegame_trigger=True)
