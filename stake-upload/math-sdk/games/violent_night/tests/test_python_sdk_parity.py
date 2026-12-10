@@ -394,7 +394,12 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         state.bottom_symbols = [state.create_symbol("Q") for _ in range(7)]
         state.reset_scatter_spin()
         state.observe_scatter_symbols()
-        self.assertEqual(state.count_unique_scatter_symbols(), 4)
+        state.observe_scatter_symbols()
+        self.assertEqual(
+            state.count_unique_scatter_symbols(),
+            4,
+            "Repeated scans of the same SDK Scatter objects must not double-count identities",
+        )
 
         # Let the pinned SDK discover and mark the actual winning cells, then
         # compare its win/tumble event payloads and execute its real tumble code.
@@ -439,6 +444,12 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(
             state.count_unique_scatter_symbols(),
             python_result.unique_scatter_count,
+        )
+        state.observe_scatter_symbols()
+        self.assertEqual(
+            state.count_unique_scatter_symbols(),
+            python_result.unique_scatter_count,
+            "A surviving Scatter object must remain counted exactly once after tumble",
         )
         self.assertEqual(state.book.events[-1]["type"], "tumbleBoard")
 
