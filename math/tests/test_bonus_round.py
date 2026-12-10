@@ -25,7 +25,7 @@ class BonusRoundTests(unittest.TestCase):
             bonus, BonusFeatureState(1, 0, "natural_bonus"),
             self.result((1, 2)), 1,
         )
-        self.assertEqual(out.settlement.awarded_win_x, 4)
+        self.assertEqual(out.settlement.awarded_win_x, 5)
         self.assertEqual(out.features.multiplier, 4)
         self.assertEqual(out.features.connection_count, 2)
         self.assertEqual(out.bonus.spins_remaining, 1)

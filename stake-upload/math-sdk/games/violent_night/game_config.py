@@ -127,7 +127,11 @@ class GameConfig(Config):
                         criteria="basegame",
                         quota=0.499,
                         conditions={
-                            "reel_weights": {self.basegame_type: {"BR0": 1}},
+                            "reel_weights": {
+                                self.basegame_type: {"BR0": 1},
+                                # The SDK retains the active criteria during Free Spins.
+                                self.freegame_type: {"FR0": 1},
+                            },
                             "force_wincap": False,
                             "force_freegame": False,
                         },
