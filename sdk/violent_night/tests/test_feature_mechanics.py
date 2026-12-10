@@ -108,6 +108,39 @@ class FeatureMechanicsTests(unittest.TestCase):
             2.0,
         )
 
+    def test_win_info_display_includes_cluster_multiplier_in_base_game(self):
+        self.state.config.wincap = 1000.0
+        self.state.win_manager.running_bet_win = 0.0
+        self.state.board = []
+        self.state.gametype = self.state.config.basegame_type
+        self.state.global_multiplier = 1
+        self.state.config.paytable = {(5, "A"): 5.0}
+        self.state.win_manager.update_spinwin = lambda amount: None
+        self.state.win_manager.tumble_win = 0
+        self.state.get_clusters_with_ordered_single_use_wilds = lambda: {"A": [[(0, 0)] * 5]}
+
+        class FakeSymbol:
+            explode = False
+            def check_attribute(self, key):
+                return False
+
+        self.state.board = [[FakeSymbol()]]
+        with patch("game_calculations.Cluster.evaluate_clusters") as evaluate:
+            evaluate.return_value = (
+                self.state.board,
+                {"totalWin": 10.0, "wins": [
+                    {"symbol": "A", "clusterSize": 5, "win": 10.0, "positions": [],
+                     "meta": {"winWithoutMult": 5.0, "clusterMult": 2, "globalMult": 1}},
+                ]},
+                10.0,
+            )
+            self.state.get_clusters_update_wins()
+
+        win = self.state.win_data["wins"][0]
+        self.assertEqual(win["win"], 10.0)
+        self.assertEqual(win["meta"]["winWithoutMult"] * win["meta"]["globalMult"], 10.0)
+        self.assertEqual(win["meta"]["clusterMult"], 2)
+
     def test_connection_multiplier_caps_at_512(self):
         self.state.bonus_multiplier = 512
         self.state.bonus_connection_count = 1
