@@ -256,3 +256,23 @@ This is useful fixture and component parity coverage, but it is **not full gener
 5. Run the complete parity suite in CI and retain deterministic failing seeds/traces as artifacts.
 
 Until these checks pass, `SDK_RULES_PARITY_VERIFIED=False` must remain unchanged. No production books/LUTs/index or Studio upload.
+
+
+### Implemented seeded SDK-round replay check
+
+Added `test_sdk_native_seeded_paid_rounds_replay_against_python_reference` to the parity suite. It calls the actual pinned-SDK `GameState.run_spin(sim, simulation_seed)` entry point for deterministic Base, Regular Bonus Buy and Super Free Spins samples. It then replays the exact reveal/tumble boards emitted by the SDK through the Python evaluator and compares:
+- Every winning cluster's symbol, size, normalized positions and settled payout.
+- Per-connection multiplier assignments and emitted `updateGlobalMult` sequence.
+- Board-level win totals and the final book payout.
+- Bonus entry/retrigger event thresholds, awarded-spin totals and the pinned SDK's pre-increment `updateFreeSpin` event counter semantics.
+
+The first run exposed a test expectation error: the pinned SDK emits `updateFreeSpin.amount` before incrementing its internal counter, so the first event is 0. The assertion was corrected to match the actual pinned SDK lifecycle; no production game logic was changed for this correction.
+
+CI run #222 on commit `46493be0a199fcecca81e83ab66ec8f9ba725bd9` completed successfully: **49 tests passed**.
+
+### Remaining limitations
+
+- Current generated-round replay is a deterministic smoke sample (five Base seeds, one Bonus Buy seed, one Super Free Spins seed), not a 10M-round parity proof.
+- The Python replay consumes the SDK-emitted boards and refill events. It validates evaluation, settlement and lifecycle parity for those outcomes; it does not independently prove RNG stream equivalence or the distribution of SDK-generated outcomes.
+- Expand the deterministic seed corpus, explicitly ensure a Natural Bonus Base round is covered, and retain per-seed traces before changing `SDK_RULES_PARITY_VERIFIED`.
+- Production books/LUTs/index and Studio upload remain blocked.
