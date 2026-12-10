@@ -1,0 +1,63 @@
+name: Non-Publishing Rust Optimizer Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: violent-night-optimizer-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  optimizer-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout VIOLENT NIGHT
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Stake Engine Math SDK
+        uses: actions/checkout@v4
+        with:
+          repository: engineio/math-sdk
+          ref: 141b4e89065ac4400769709a919259a923430c4d
+          path: .vendor/math-sdk
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install pinned SDK dependencies
+        working-directory: .vendor/math-sdk
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+
+      - name: Install VIOLENT NIGHT game into pinned SDK checkout
+        run: cp -R stake-upload/math-sdk/games/violent_night .vendor/math-sdk/games/violent_night
+
+      - name: Compile pinned Rust optimizer
+        working-directory: .vendor/math-sdk/optimization_program
+        run: cargo build --release --locked
+
+      - name: Run non-publishing book generation and Rust optimization
+        working-directory: .vendor/math-sdk
+        env:
+          PYTHONPATH: .:games/violent_night
+          RAYON_NUM_THREADS: "4"
+        run: python games/violent_night/optimizer_diagnostic.py
+
+      - name: Upload diagnostic-only generated math and verification summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: violent-night-non-publishing-optimizer-diagnostic
+          path: .vendor/math-sdk/games/violent_night/library/
+          if-no-files-found: error
+          retention-days: 30
