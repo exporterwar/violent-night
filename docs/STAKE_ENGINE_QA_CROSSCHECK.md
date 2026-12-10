@@ -302,3 +302,15 @@ Added three pinned-SDK adapter tests:
 Pinned SDK Runtime Compatibility run #226 for commit `b75e7e0f6f07d9c9bda81183cecd48ec315c6dd8` passed: **52 tests passed**.
 
 These cap/multiplier/retrigger edge cases exercise actual SDK adapter methods and state, but the constructed edge fixtures are not naturally generated complete `run_spin` outcomes. The seeded full-round replay corpus remains a separate smoke sample. The Scatter object-identity test likewise exercises the SDK's real tumble and object tracking using a controlled deterministic board. No claim of full RNG-distribution parity is made.
+
+
+### Scatter identity repeat-scan assertion — CI run #227
+
+Strengthened the real pinned-SDK tumble fixture to scan the same active board twice before tumble and again after tumble. It verifies:
+- The four initial Scatter objects remain counted as four after repeated scans (no double-counting).
+- A newly refilled Scatter object increases the unique count to five.
+- Re-scanning the post-tumble board leaves the count at five.
+
+Pinned SDK Runtime Compatibility run #227 for commit `f40b2119ca743654375470d5bc604e73c0895fc7` passed: **52 tests passed**.
+
+Current edge coverage therefore includes controlled real-SDK Scatter identity/tumble, actual adapter retrigger and multiplier limits, and actual SDK cluster-settlement cap clipping. It remains fixture-level validation for those edge cases; no full natural-RNG occurrence proof for 512× or the 50,000× cap is claimed.
