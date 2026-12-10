@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - "math/**"
+      - "stake-upload/math-sdk/games/violent_night/reels/**"
       - ".github/workflows/math-tests.yml"
 
 concurrency:
