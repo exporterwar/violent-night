@@ -50,9 +50,9 @@ def settle_bonus_connections(
     """Return multiplier-adjusted payout and the next connection state.
 
     Clusters from each board evaluation are ordered by ascending base payout.
-    Natural/regular Bonus Buy: connection 1 activates only; connection 2 pays
-    2x; later connections double to 512x. Super Free Spins starts by paying
-    connection 1 at 2x and doubles after each winning connection.
+    Natural/regular Bonus Buy starts at 1x and pays connection 1; each
+    subsequent connection doubles up to 512x. Super Free Spins starts by
+    paying connection 1 at 2x and doubles after each winning connection.
     """
     config.validate()
     multiplier = feature.multiplier
@@ -65,9 +65,6 @@ def settle_bonus_connections(
             if feature.mode == "super_free_spins":
                 total += win.payout_x * multiplier
                 multiplier = min(multiplier * 2, config.multiplier_cap)
-            elif connection_count == 1:
-                # Activation-only connection.
-                multiplier = 2
             else:
                 total += win.payout_x * multiplier
                 multiplier = min(multiplier * 2, config.multiplier_cap)
