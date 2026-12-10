@@ -56,11 +56,44 @@ class BonusFeatureTests(unittest.TestCase):
 
         step_payout, should_stop = tracker.settle_step((win,))
 
-        self.assertEqual(step_payout, 102.4)
+        self.assertEqual(step_payout, 50.0)
         self.assertTrue(should_stop)
-        self.assertEqual(tracker.total_adjusted_payout_x, 102.4)
+        self.assertEqual(tracker.total_adjusted_payout_x, 50.0)
         self.assertEqual(tracker.feature.multiplier, 512)
         self.assertEqual(tracker.feature.connection_count, 10)
+
+    def test_tracker_clips_only_final_simultaneous_connection_to_remaining_cap(self):
+        feature = BonusFeatureState(512, 9, "super_free_spins")
+        tracker = BonusConnectionTracker(feature, payout_cap_x=150.0)
+        wins = (
+            Win("K", (Position(0, 1),), 5, 0.20),
+            Win("A", (Position(0, 0),), 5, 0.20),
+        )
+
+        step_payout, should_stop = tracker.settle_step(wins)
+
+        # Stable low-to-high ordering pays A first (102.4x), then clips K
+        # to the remaining 47.6x. Both simultaneous connections advance state.
+        self.assertAlmostEqual(step_payout, 150.0)
+        self.assertTrue(should_stop)
+        self.assertAlmostEqual(tracker.total_adjusted_payout_x, 150.0)
+        self.assertEqual(tracker.feature.multiplier, 512)
+        self.assertEqual(tracker.feature.connection_count, 11)
+
+    def test_tracker_with_remaining_cap_below_first_connection_clips_first(self):
+        tracker = BonusConnectionTracker(
+            BonusFeatureState(4, 2, "natural_bonus"),
+            payout_cap_x=3.0,
+        )
+        win = Win("A", (Position(0, 0),), 5, 1.0)
+
+        step_payout, should_stop = tracker.settle_step((win,))
+
+        self.assertEqual(step_payout, 3.0)
+        self.assertTrue(should_stop)
+        self.assertEqual(tracker.total_adjusted_payout_x, 3.0)
+        self.assertEqual(tracker.feature.multiplier, 8)
+        self.assertEqual(tracker.feature.connection_count, 3)
 
 
 if __name__ == "__main__":
