@@ -833,7 +833,10 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         self.assertEqual(final_win_indices[0], len(events) - 1)
         self.assertIsNotNone(current_grid, "A paid SDK round must contain a reveal")
         terminal_sdk_grid = Grid([
-            [state.board[column][row].name for column in range(7)]
+            [
+                self._symbol_name(state.board[column][row].name)
+                for column in range(7)
+            ]
             for row in range(7)
         ])
         self.assertEqual(
