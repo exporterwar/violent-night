@@ -58,6 +58,19 @@ Validation before this paytable can be used in production:
 - SCATTER has no payout entry; no WILD or CHASER payout entry exists.
 - This paytable decision does not approve BR0/FR0 distributions or strip ordering, and does not certify 96.5% RTP.
 
+## 2A. Stake SDK compatibility blocker — do not bypass
+
+The exact owner-approved reference paytable above is **not fully compatible with the pinned Math SDK's current RGS pre-upload verifier**.
+
+Pinned source: `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d`, `utils/rgs_verification.py`, function `verify_lookup_format`. It asserts that every non-zero payout is an integer and that every payout is divisible by 10. The file format stores payouts in hundredths of base bet, but this pinned verifier accepts only 0.10× increments.
+
+At the $0.20 reference bet, 12 of the 77 approved symbol/cluster entries normalize to 0.25×, 0.75×, 1.25× or 1.75× and would fail that verifier. The other 65 entries satisfy the 0.10× increment check. This is a real conflict between the exact copied reference values and the pinned SDK validation—not a reason to silently round or alter the table.
+
+**Owner decision required before implementation/calibration:**
+- Option A: preserve the exact copied table, accepting that the pinned SDK verifier will reject affected payouts unless an officially supported alternative is confirmed.
+- Option B: approve a revised table with every multiplier in 0.10× increments. This changes the reference payouts and must be explicitly approved by the owner.
+- Do not edit the paytable, patch/bypass the SDK verifier, generate production books/LUTs, or reopen calibration until this conflict is resolved. The 96.5% RTP target remains unverified.
+
 ## 3. BR0 starting reel-stop counts — owner input required
 
 Provide integer counts for each of the eight approved symbols on each of seven reels. The count total for each reel defines that reel's strip length. A zero count must be explicitly approved if a symbol is intentionally absent from that reel.
