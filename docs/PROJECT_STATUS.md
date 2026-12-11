@@ -28,7 +28,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 |---|---|
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine | Rules/evaluator migrated to the eight-symbol V1 inventory; WILD is rejected and SKULL winning clusters fail closed. The repository reels remain legacy and the simulator now rejects them, so no V1 paid-mode simulation can run yet. |
-| Python math tests | Actions run `48788284329` passed all 96 unit tests on commit `c603cff8a9a45ea2fe938bc5c421a13f1bbf626e`. Tests cover the no-WILD V1 inventory, same-symbol cluster evaluation, SKULL fail-closed behavior and rejection of legacy reels. This is not full Python/SDK runtime parity. |
+| Python math tests | Actions run `48789103605` passed all 105 unit tests on commit `a0f889e266ca7f0e883dadc7b6e01765e35472f7`. Includes no-WILD inventory, SKULL fail-closed behavior, legacy-reel rejection and 9 independent exact-LUT audit tests. This is not full Python/SDK runtime parity. |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | STALE: canonical strips still contain legacy WILD (`W`) and do not contain SKULL. Do not use for V1 math or publishing. |
@@ -61,11 +61,12 @@ Those figures describe the legacy WILD-era candidate strips and must not be used
 ## V1 calibration tooling update
 
 - Added `docs/MATH_CALIBRATION_PLAN.md` with separate reel-distribution and RGS LUT-weight calibration stages, the exact integer 96.5% RTP equation, and release gates.
+- Added `math/src/violent_night/lut_audit.py`, an independent integer-arithmetic verifier for final LUT/book row IDs, payout equality, uint64 limits and exact per-mode RTP. Its 9 synthetic tests pass; no production books/LUTs exist yet.
 - Replaced the old six-paying-symbol reel builder with a structural builder that requires explicit counts for all seven paying symbols plus Scatter. It does not supply defaults or approve any count vector.
 - Disabled the old six-symbol pilot and search because they fixed WILD=3 and SCATTER=2.
 - Marked the SDK SKULL paytable as an unapproved placeholder; its numeric values remain unchanged and must not be used for calibration.
 - Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved; Actions #167 passed all three jobs with simulation steps skipped.
-- Actions run `48788284329` passed 96 unit tests after the Python V1 inventory/evaluator migration. Actions run `48788284335` passed all three mode jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics because approved numeric calibration inputs and Python/SDK parity are still missing.
+- Actions run `48789103605` passed 105 unit tests. Actions run `48789103583` passed all three mode jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics because approved numeric calibration inputs and Python/SDK parity are still missing. The new independent `violent_night.lut_audit` checker verifies row-by-row book/LUT IDs and payouts, uint64 bounds, and exact 96.5% RTP using integer arithmetic. Synthetic tests are not production LUT evidence.
 
 ## Optimization configuration
 

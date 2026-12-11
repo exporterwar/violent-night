@@ -11,9 +11,9 @@ import csv
 import json
 import re
 from dataclasses import dataclass
-from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
-from typing import Iterable, TextIO
+from typing import Iterable
 
 
 UINT64_MAX = (1 << 64) - 1
@@ -49,8 +49,6 @@ class ExactRtpAudit:
     positive_payout_weight: int
 
     def to_dict(self) -> dict:
-        from fractions import Fraction
-
         return {
             "mode_cost": self.mode_cost,
             "row_count": self.row_count,
@@ -172,8 +170,6 @@ def audit_rows(
     book_rows: tuple[BookRow, ...],
     mode_cost: int,
 ) -> ExactRtpAudit:
-    from fractions import Fraction
-
     if isinstance(mode_cost, bool) or not isinstance(mode_cost, int) or mode_cost <= 0:
         raise ValueError("mode_cost must be a positive integer")
     if len(lut_rows) != len(book_rows):

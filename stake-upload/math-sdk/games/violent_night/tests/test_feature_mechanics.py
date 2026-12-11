@@ -97,7 +97,7 @@ class FeatureMechanicsTests(unittest.TestCase):
                 self.assertEqual(self.state.fs, 0)
                 self.assertEqual(self.state.gametype, self.state.config.freegame_type)
 
-    def test_same_symbol_clusters_do_not_use_wild_substitution(self):
+    def test_clusters_require_same_symbol_without_substitution(self):
         class FakeSymbol:
             def __init__(self, name):
                 self.name = name

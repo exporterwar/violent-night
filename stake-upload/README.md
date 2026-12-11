@@ -17,7 +17,7 @@ The owner-approved ruleset explicitly leaves SKULL's numeric paytable tiers and 
 
 - **Latest recorded pinned SDK runtime:** Actions #247 failed. The real Base Game round fails during board generation with `ValueError: Symbol 'W' is not registered`.
 - Earlier Actions #245 reproduced the same legacy WILD symbol failure.
-- Python Math Engine Tests run `48788284329` passed 96 unit tests after the Python inventory/evaluator migration. Math Simulation Validation run `48788284335` passed all three jobs with the actual diagnostic steps skipped by the explicit calibration gate. Earlier Actions #196 passed against pre-amendment Wild-era SDK code and is not valid runtime evidence for amended V1.
+- Python Math Engine Tests run `48789103605` passed 105 unit tests, including 9 synthetic exact-LUT audit tests. Math Simulation Validation run `48789103583` passed all three jobs with the actual diagnostic steps skipped by the explicit calibration gate. The new independent audit tool is ready to check future LUT/book files; no production math artifacts exist yet. Earlier Actions #196 passed against pre-amendment Wild-era SDK code and is not valid runtime evidence for amended V1.
 - Current BR0 and FR0 are legacy 95-stop strips. Each reel has A=10, K=12, Q=14, J=16, MASK=18, RAVEN=20, W=3, S=2, SKULL=0. They are incompatible with V1.
 - Python rules/evaluator now enforce the approved seven-paying-symbol plus Scatter inventory; WILD is rejected, and SKULL winning clusters fail closed until numeric tiers are approved. Python reel loading rejects the legacy BR0/FR0 strips. The canonical SDK package still contains legacy strips and an unapproved numeric SKULL placeholder.
 - No current V1 production books, optimized LUTs or `index.json` have been generated and verified.

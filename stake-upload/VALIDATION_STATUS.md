@@ -16,7 +16,7 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Python Math Engine Tests | PASS — 96 unit tests | Actions run `48788284329`, commit `c603cff8a9a45ea2fe938bc5c421a13f1bbf626e`; covers the eight-symbol V1 inventory, no-WILD cluster evaluation, SKULL fail-closed behavior and legacy-reel rejection. This is not full Python/SDK runtime parity. |
+| Python Math Engine Tests | PASS — 105 unit tests | Actions run `48789103605`, commit `a0f889e266ca7f0e883dadc7b6e01765e35472f7`; covers the eight-symbol V1 inventory, no-WILD cluster evaluation, SKULL fail-closed behavior, legacy-reel rejection and 9 synthetic exact-LUT audit tests. This is not full Python/SDK runtime parity. |
 | Math Simulation Validation | GATED — no current V1 simulation evidence | Legacy Actions #139 used WILD-era rules/strips and is not valid V1 evidence. Workflow #167 completed successfully across all three mode jobs; each job passed the unit suite and explicitly skipped Monte Carlo diagnostics because numeric V1 calibration inputs and Python/SDK parity are not approved. |
 | Pinned Stake Engine SDK Runtime | FAIL — latest inspected run | Actions #247 on commit `9be875dd62faab35260e30a468561433d273ac32` reproduced the real Base Game round failure: `ValueError: Symbol 'W' is not registered`. Configuration/compile/state/repeat checks passed; the actual Base round failed. Actions #245 also failed for the same missing symbol. Earlier Actions #196 PASS applies to older pre-amendment code only. |
 | SDK adapter / optimization / parity tests | PASS | Actions #196; 42 tests, including 3+ Scatter, all-mode multiplier preservation and 10M configuration. |
@@ -29,10 +29,11 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 ## V1 calibration tooling update — 2026-12-11
 
 - Added `docs/MATH_CALIBRATION_PLAN.md`; it separates reel-strip symbol probabilities from Stake RGS lookup-table outcome weights and defines the exact integer 96.5% RTP condition for each paid mode.
+- Added `math/src/violent_night/lut_audit.py`, an independent exact-integer audit for final LUT and JSONL/Zstandard book row alignment, uint64 bounds and per-mode 96.5% RTP. Compressed-book support is an optional `audit` dependency (`zstandard==0.23.0`).
 - The structural candidate-strip builder now requires an explicit complete vector for A, K, Q, J, MASK, RAVEN, SKULL and S. It supplies no production counts or assumed strip length.
 - The old six-paying-symbol pilot and search are disabled because they hard-coded WILD=3 and SCATTER=2.
 - The SDK's numeric SKULL paytable values remain in source as a placeholder but are now explicitly marked UNAPPROVED. They are not authorized for math generation.
-- Math Engine Tests run `48788284329` passed 96 unit tests after Python rules/evaluator migration to seven paying symbols plus Scatter. WILD is rejected; SKULL winning clusters fail closed until numeric tiers are approved.
+- Math Engine Tests run `48789103605` passed 105 unit tests. The new independent exact-LUT audit tests verify integer RTP arithmetic and row-by-row book/LUT payout alignment on synthetic fixtures. Math Simulation Validation run `48789103583` passed all three jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics. No Monte Carlo or weighted-LUT RTP is claimed.
 - The Math Simulation Validation workflow is gated off for future runs. No current V1 Monte Carlo or weighted-LUT RTP is claimed.
 
 ## Exact RTP calculation
