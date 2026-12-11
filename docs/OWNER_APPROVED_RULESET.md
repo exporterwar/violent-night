@@ -27,7 +27,7 @@ Exactly eight symbol types:
 - SCATTER does not pay.
 - No CHASER symbol exists. Bonus Chaser is deferred to V2 and is not part of V1.
 - Scatters are generated as part of the weighted symbol distribution; there is no fixed number per 7×7 board.
-- SKULL's paytable rank/tiers relative to RAVEN and its provisional starting weight are not yet specified. Do not infer either from the removed WILD's weight or from another symbol. They must be explicitly approved/calibrated before math implementation and simulation.
+- SKULL is the highest-paying symbol and must rank above RAVEN in the paytable. The exact payout multipliers/cluster-size tiers and provisional starting weight are not yet specified; do not invent numeric values or copy the removed WILD's weight. Numeric paytable and weight calibration must be completed before math implementation and simulation.
 - Existing six-symbol paytable and all WILD-era reel weights/strips are stale for the amended inventory and must be rebuilt.
 
 ## 3. Natural Bonus
