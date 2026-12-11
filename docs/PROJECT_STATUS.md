@@ -36,7 +36,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Pinned SDK runtime | FAIL on runs #245 and #247; run #247 independently reproduced `ValueError: Symbol 'W' is not registered` on the real Base round. Config/compile/state checks pass; board generation fails. Actions #196 PASS was on older pre-amendment code. |
 | SDK adapter and optimization-config tests | Actions #196 passed 42 tests on older Wild-era code; current amended V1 migration and runtime remain unverified. |
 | Per-mode optimization configuration | Structurally validated in Actions #196; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
-| Raw diagnostic simulations | Actions #139 is a legacy WILD-era diagnostic only; not valid V1 evidence. The current simulation workflow is now gated off until numeric V1 calibration inputs and Python/SDK parity are approved. |
+| Raw diagnostic simulations | Actions #139 is a legacy WILD-era diagnostic only; not valid V1 evidence. Math Simulation Validation Actions #167 passed all three jobs after running the unit suite; its diagnostic simulation step was explicitly skipped in every mode because numeric V1 calibration inputs and Python/SDK parity are not approved. |
 | Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
 | Generated-book event parity | Pending |
 | Bonus Chaser | Deferred to V2; excluded from all V1 implementation and publishing |
@@ -64,7 +64,7 @@ Those figures describe the legacy WILD-era candidate strips and must not be used
 - Replaced the old six-paying-symbol reel builder with a structural builder that requires explicit counts for all seven paying symbols plus Scatter. It does not supply defaults or approve any count vector.
 - Disabled the old six-symbol pilot and search because they fixed WILD=3 and SCATTER=2.
 - Marked the SDK SKULL paytable as an unapproved placeholder; its numeric values remain unchanged and must not be used for calibration.
-- Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved.
+- Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved; Actions #167 passed all three jobs with simulation steps skipped.
 - Actions #192 passed 99 unit tests. This validates the updated structural builder and its tests, not the unfinished V1 game implementation.
 
 ## Optimization configuration
