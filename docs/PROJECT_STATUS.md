@@ -1,6 +1,6 @@
 # VIOLENT NIGHT — Project Status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes precedence over all older provisional notes. The 2026-12-11 SKULL amendment supersedes earlier WILD inventory statements.
 
@@ -27,14 +27,14 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Area | Status |
 |---|---|
 | Authoritative owner-approved rules | Complete |
-| Python diagnostic engine: grid, clusters, Wild allocation, cascades, Scatter accounting, bonus/retrigger state, paid modes and settlement | Implemented |
-| Python math tests | PASS: Actions #166, 89 tests, including 3+ Scatter, Natural/Regular multiplier preservation and 10M-per-mode configuration regression |
+| Python diagnostic engine | Exists, but its Wild-era symbol/paytable/reel assumptions are stale for amended V1; must be migrated and revalidated before use. |
+| Python math tests | Actions #166 passed 89 tests on the pre-amendment implementation; these results do not validate the SKULL/no-WILD V1 inventory. |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
-| BR0/FR0 candidate strips | Randomized per reel; per-reel symbol counts match shared provisional weights; circular same-symbol runs ≤3; Scatter stops ≥7 positions apart |
-| Canonical Stake Math SDK candidate | Implemented at stake-upload/math-sdk/games/violent_night/ |
-| Pinned SDK runtime and actual Base/Bonus Buy/Super Free Spins smoke tests | PASS: Actions #196, 42 adapter/config/parity tests |
-| SDK adapter and optimization-config tests | PASS: 42 tests in Actions #196, including 3+ Scatter retriggers, all-mode multiplier preservation and 10M-per-mode config, plus fixed-board and seeded-random-board cluster, Wild, paytable, routing and payout-increment checks |
+| BR0/FR0 candidate strips | STALE: canonical strips still contain legacy WILD (`W`) and do not contain SKULL. Do not use for V1 math or publishing. |
+| Canonical Stake Math SDK candidate | Scaffold exists at `stake-upload/math-sdk/games/violent_night/`; not currently runtime-compatible with the amended V1 symbol inventory. |
+| Pinned SDK runtime | FAIL on latest inspected run #245 / commit `dc48e420df4cfd16f0548495dc1f2817d7b65081`: real Base round fails with `ValueError: Symbol 'W' is not registered`. Actions #196 PASS was on an older pre-amendment commit. |
+| SDK adapter and optimization-config tests | Actions #196 passed 42 tests on older Wild-era code; current amended V1 migration and runtime remain unverified. |
 | Per-mode optimization configuration | Structurally validated in Actions #196; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
 | Raw diagnostic simulations | PASS: Actions #139; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; post-Q15/Q23 raw results reviewed below; unweighted and not final RTP |
 | Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
@@ -75,7 +75,7 @@ The pinned SDK's verify_optimization_input accepts these configurations in CI. R
 2. Run the pinned SDK optimizer in a controlled non-publishing validation after parity is proven; verify integer LUT weights, target RTP and distribution quotas for every mode.
 3. Generate books/LUT/index only after parity and optimization succeed; compare every LUT payout multiplier to its book row.
 4. Build the complete pinned Web SDK app and replay all generated event sequences.
-5. Resolve Bonus Chaser's player-controlled stop with the provider/RGS or keep it out of V1.
+5. Keep Bonus Chaser excluded from V1; it is deferred to V2 by the owner-approved ruleset.
 6. Confirm provider/Studio bet-mode key; test wallet settlement, interrupted-round recovery and reconnect in authorized staging.
 7. Complete Studio validation and owner sign-off.
 
