@@ -78,7 +78,7 @@ Official RGS source: https://stake-engine.com/docs/rgs
 - Balance display need not exceed two decimals; in-game wins must show exact amounts.
 - API amounts are integer six-decimal units.
 
-OWNER DECISION CONFLICT — the current VIOLENT NIGHT owner-approved minimum bet is $0.20. This does not meet the published small-denomination expectation. Do not silently change the approved minimum. Obtain an explicit owner decision and verify the applicable Studio bet-level template before final submission.
+OWNER DECISION RESOLVED — the owner explicitly approved a $0.10 USD minimum base bet on 2026-12-11. This aligns with the documented small-denomination expectation at the $0.10 level. The final Studio/operator bet-level template, minBet, maxBet and stepBet still require verification; do not assume the live configuration from this owner decision alone.
 
 ## 6. Math publication package
 
@@ -177,7 +177,7 @@ Verified from the working branch:
 
 ## 10. Ordered remaining work / release gates
 
-1. Resolve owner decision on $0.20 minimum versus Stake small-denomination expectation.
+1. Verify that the Studio/operator bet-level template and live RGS minBet/maxBet/stepBet support the owner-approved $0.10 USD minimum.
 2. Finish integer-exact payout, multiplier, cumulative-cap and serialization pipeline with regression tests.
 3. Obtain Stake precision compatibility answer for fractional hundredths.
 4. Complete V1 Python-to-pinned-SDK parity without modifying vendor SDK.
