@@ -6,6 +6,9 @@ from violent_night.grid import Grid, Position
 from violent_night.rules import DEFAULT_RULES
 
 
+TEST_RULES = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
+
+
 class CascadeTests(unittest.TestCase):
     def test_tumble_applies_gravity_and_refills_top(self):
         grid = Grid([
@@ -28,7 +31,7 @@ class CascadeTests(unittest.TestCase):
         rows = [["SCATTER"] * 7 for _ in range(7)]
         rows[0][:5] = ["A"] * 5
         grid = Grid(rows)
-        result = resolve_cascades(grid, lambda: "SCATTER")
+        result = resolve_cascades(grid, lambda: "SCATTER", TEST_RULES)
         self.assertEqual(len(result.steps), 1)
         self.assertEqual(result.steps[0].payout_x, 0.20)
         self.assertEqual(result.total_payout_x, 0.20)
@@ -39,7 +42,7 @@ class CascadeTests(unittest.TestCase):
         rows = [["SCATTER"] * 7 for _ in range(7)]
         rows[0][:5] = ["A"] * 5
         draws = iter(["SCATTER", "A", "A", "A", "A"])
-        result = resolve_cascades(Grid(rows), lambda: next(draws))
+        result = resolve_cascades(Grid(rows), lambda: next(draws), TEST_RULES)
         self.assertEqual(result.unique_scatter_count, 45)
         self.assertEqual(result.steps[0].unique_scatter_count, 45)
 
@@ -55,7 +58,7 @@ class CascadeTests(unittest.TestCase):
 
         result = resolve_cascades(
             grid,
-            rules=DEFAULT_RULES,
+            rules=TEST_RULES,
             draw_symbols_for_column=refill,
         )
         self.assertEqual(result.unique_scatter_count, 49)
@@ -120,7 +123,7 @@ class CascadeTests(unittest.TestCase):
         self.assertEqual(calls, [])
 
     def test_reports_limit_only_if_board_still_wins(self):
-        limited = replace(DEFAULT_RULES, cascade_limit=1)
+        limited = replace(TEST_RULES, cascade_limit=1)
         rows = [["SCATTER"] * 7 for _ in range(7)]
         rows[0][:5] = ["A"] * 5
         result = resolve_cascades(Grid(rows), lambda: "A", limited)
@@ -140,6 +143,7 @@ class CascadeTests(unittest.TestCase):
             lambda: draw_calls.append("draw") or "K",
             free_spin=True,
             payout_cap_x=0.01,
+            rules=TEST_RULES,
         )
 
         self.assertTrue(result.stopped_by_cap)
