@@ -29,10 +29,10 @@ DEFAULT_BONUS_FEATURE_CONFIG = BonusFeatureConfig()
 DEFAULT_BONUS_FEATURE_CONFIG.validate()
 
 
-def connection_order_key(win: Win) -> tuple[float, tuple[int, ...]]:
+def connection_order_key(win: Win) -> tuple[int, tuple[int, ...]]:
     """Owner-approved order: base payout, then sorted 0-based row-major cells."""
     return (
-        win.payout_x,
+        win.payout_hundredths,
         tuple(sorted(
             position.row * DEFAULT_RULES.columns + position.column
             for position in win.positions
