@@ -36,7 +36,7 @@ class ChaserTests(unittest.TestCase):
         self.assertEqual(state.connection_count, 0)
 
     def test_player_disable_happens_after_settlement_and_preserves_progress(self):
-        paid, state = settle_chaser_connections(self.cascades((1, 2)), start_chaser())
+        paid, state = settle_chaser_connections(self.cascades((100, 200)), start_chaser())
         stopped = disable_chaser_after_settlement(state)
         self.assertEqual(paid, 4)
         self.assertFalse(stopped.active)
@@ -60,7 +60,7 @@ class ChaserTests(unittest.TestCase):
 
     def test_inactive_chaser_cannot_settle_more_connections(self):
         with self.assertRaises(ValueError):
-            settle_chaser_connections(self.cascades((1,)), ChaserState(active=False))
+            settle_chaser_connections(self.cascades((100,)), ChaserState(active=False))
 
 
 if __name__ == "__main__":
