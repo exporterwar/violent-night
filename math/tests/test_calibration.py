@@ -78,13 +78,12 @@ class V1SymbolCalibrationStructureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_symbol_counts(TEST_COUNTS, stops_per_reel=95)
 
-    def test_optional_reel_order_constraints_are_enforced(self):
-        with self.assertRaises(RuntimeError):
+    def test_invalid_optional_reel_order_constraint_is_rejected(self):
+        with self.assertRaises(ValueError):
             build_candidate_reel_sets(
                 TEST_COUNTS,
                 seed=7,
-                max_identical_run=1,
-                max_attempts_per_reel=1,
+                max_identical_run=0,
             )
 
 
