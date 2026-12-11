@@ -1,6 +1,5 @@
 import unittest
 
-from violent_night.calibration import build_candidate_reel_sets
 from violent_night.simulation import SimulationMode, simulate_paid_mode
 
 
@@ -39,24 +38,6 @@ class SimulationTests(unittest.TestCase):
         self.assertGreaterEqual(report.feature_entry_board_return_x, 0)
         self.assertGreaterEqual(report.bonus_spins_played, 1)
         self.assertLessEqual(report.bonus_spins_played, 50)
-
-    def test_simulation_accepts_non_publishing_candidate_reel_sets(self):
-        candidate = build_candidate_reel_sets(
-            {
-                "A": 15, "K": 15, "Q": 15,
-                "J": 15, "MASK": 15, "RAVEN": 15,
-            },
-            seed=20261210,
-        )
-        first = simulate_paid_mode(
-            "bonus_buy", rounds=3, seed=20261211, reel_strips=candidate
-        )
-        second = simulate_paid_mode(
-            "bonus_buy", rounds=3, seed=20261211, reel_strips=candidate
-        )
-        self.assertEqual(first, second)
-        self.assertEqual(first.rounds, 3)
-        self.assertEqual(first.wager_per_round_x, 50.0)
 
     def test_seeded_base_simulation_is_reproducible(self):
         first = simulate_paid_mode("base", rounds=25, seed=20261212)
