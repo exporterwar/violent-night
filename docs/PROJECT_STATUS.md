@@ -2,13 +2,13 @@
 
 Last updated: 2026-12-10
 
-The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes precedence over all older provisional notes.
+The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes precedence over all older provisional notes. The 2026-12-11 SKULL amendment supersedes earlier WILD inventory statements.
 
 ## Approved product rules
 
 - 7×7 Cluster Pays; minimum cluster 5; orthogonal adjacency only.
-- Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, WILD, SCATTER. There is no Chaser symbol.
-- Wild substitutes for six paying symbols, never Scatter; each Wild can be used in at most one winning cluster per board evaluation.
+- Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, SKULL, SCATTER. WILD has been removed; SKULL is a normal paying symbol with no substitution behavior. There is no Chaser symbol.
+- SKULL paytable rank/tiers and starting weight are awaiting explicit owner approval/calibration; old WILD-era weights and reel strips are stale.
 - Evaluate all winning clusters on a board, remove winning positions simultaneously, apply gravity/refill, and cascade until no wins remain. No arbitrary cascade cap.
 - Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins.
 - Regular Bonus Buy: 50× base bet → 10 Free Spins.
@@ -21,6 +21,8 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 - Overall max win: 50,000× base bet. RTP target: 96.5%, not certified.
 
 ## Implementation and validation
+
+- Symbol-inventory amendment (WILD removed; SKULL added as ordinary paying symbol): owner-approved 2026-12-11; code/reels/paytable migration pending.
 
 | Area | Status |
 |---|---|
