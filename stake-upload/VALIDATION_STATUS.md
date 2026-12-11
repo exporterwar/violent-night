@@ -17,7 +17,7 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 | Gate | Result | Evidence |
 |---|---|---|
 | Python Math Engine Tests | PASS — unit suite only | Actions #192, commit `84e00f67dcdbf64234ae673c567d1a5078e159a9`; 99 tests, including eight-symbol structural calibration tests. Core gameplay evaluator/rules still contain WILD-era assumptions, so this is not full V1 parity. |
-| Math Simulation Validation | GATED — no current V1 simulation evidence | Legacy Actions #139 used WILD-era rules/strips and is not valid V1 evidence. Workflow #167 now skips diagnostics until numeric V1 calibration inputs and Python/SDK parity are approved. |
+| Math Simulation Validation | GATED — no current V1 simulation evidence | Legacy Actions #139 used WILD-era rules/strips and is not valid V1 evidence. Workflow #167 completed successfully across all three mode jobs; each job passed the unit suite and explicitly skipped Monte Carlo diagnostics because numeric V1 calibration inputs and Python/SDK parity are not approved. |
 | Pinned Stake Engine SDK Runtime | FAIL — latest inspected run | Actions #247 on commit `9be875dd62faab35260e30a468561433d273ac32` reproduced the real Base Game round failure: `ValueError: Symbol 'W' is not registered`. Configuration/compile/state/repeat checks passed; the actual Base round failed. Actions #245 also failed for the same missing symbol. Earlier Actions #196 PASS applies to older pre-amendment code only. |
 | SDK adapter / optimization / parity tests | PASS | Actions #196; 42 tests, including 3+ Scatter, all-mode multiplier preservation and 10M configuration. |
 | Client visual demo build | PASS — not RGS integration | Actions #8; compilation only. |
