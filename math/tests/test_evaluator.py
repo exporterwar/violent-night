@@ -6,7 +6,7 @@ from violent_night.grid import Grid
 from violent_night.rules import DEFAULT_RULES
 
 
-TEST_RULES = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
+TEST_RULES = replace(DEFAULT_RULES, paytable=(("A", ((5, 20),)),))
 
 
 class EvaluatorTests(unittest.TestCase):
@@ -19,12 +19,14 @@ class EvaluatorTests(unittest.TestCase):
             TEST_RULES,
         )
         self.assertEqual(len(wins), 1)
-        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_x), ("A", 5, .20))
+        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_hundredths), ("A", 5, 20))
+        self.assertEqual(wins[0].payout_x, .20)
 
     def test_default_rules_pay_owner_approved_a_cluster(self):
         wins = evaluate_grid(self.board(["A"] * 5 + ["SCATTER", "SCATTER"]))
         self.assertEqual(len(wins), 1)
-        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_x), ("A", 5, .20))
+        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_hundredths), ("A", 5, 20))
+        self.assertEqual(wins[0].payout_x, .20)
 
     def test_no_cross_symbol_substitution(self):
         wins = evaluate_grid(self.board(["A", "A", "SKULL", "A", "A", "SCATTER", "SCATTER"]))
@@ -33,7 +35,8 @@ class EvaluatorTests(unittest.TestCase):
     def test_default_rules_pay_owner_approved_skull_cluster(self):
         wins = evaluate_grid(self.board(["SKULL"] * 5 + ["SCATTER", "SCATTER"]))
         self.assertEqual(len(wins), 1)
-        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_x), ("SKULL", 5, 1.0))
+        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_hundredths), ("SKULL", 5, 100))
+        self.assertEqual(wins[0].payout_x, 1.0)
 
     def test_wild_is_not_a_registered_v1_symbol(self):
         with self.assertRaisesRegex(ValueError, "unknown symbols"):
