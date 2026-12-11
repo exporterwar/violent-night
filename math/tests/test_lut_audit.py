@@ -70,10 +70,19 @@ class ExactLutAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "row-count mismatch"):
             audit_rows((LutRow(1, 1, 100),), (), 1)
 
-    def test_lut_reader_rejects_non_tenth_payout(self):
-        path = self._lut([(1, 1, 101)])
-        with self.assertRaisesRegex(ValueError, "0.10x increment"):
-            read_lut_csv(path)
+    def test_lut_reader_accepts_exact_integer_hundredths(self):
+        path = self._lut([(1, 1, 25), (2, 1, 75), (3, 1, 125)])
+        self.assertEqual(
+            tuple(row.payout_hundredths for row in read_lut_csv(path)),
+            (25, 75, 125),
+        )
+
+    def test_book_reader_accepts_exact_integer_hundredths(self):
+        path = self._book([(1, 25), (2, 75), (3, 125)])
+        self.assertEqual(
+            tuple(row.payout_hundredths for row in read_book_jsonl(path)),
+            (25, 75, 125),
+        )
 
     def test_lut_reader_rejects_uint64_total_overflow(self):
         path = self._lut([(1, (1 << 64) - 1, 0), (2, 1, 0)])
