@@ -6,6 +6,8 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 ## Approved product rules
 
+- Minimum base bet: **$0.10 USD**, explicitly approved by the owner on 2026-12-11. The numeric paytable remains normalized to its $0.20 reference denomination; at a $0.10 wager, the same multipliers produce half the corresponding $0.20-reference dollar payouts. Final operator minBet/maxBet/stepBet must still be confirmed from the launched RGS configuration.
+
 - 7×7 Cluster Pays; minimum cluster 5; orthogonal adjacency only.
 - Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, SKULL, SCATTER. WILD has been removed; SKULL is a normal paying symbol with no substitution behavior. There is no Chaser symbol.
 - SKULL is owner-approved as the highest-paying symbol, above RAVEN (2026-12-11). The exact 77-entry numeric paytable is owner-approved in `docs/OWNER_MATH_INPUTS.md` Section 2; reel-stop counts, starting weights, strip order and seed remain pending. Old WILD-era weights and reel strips are stale.
