@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status: NOT PUBLISHABLE.** The owner-approved V1 rules are in `docs/OWNER_APPROVED_RULESET.md`. The SKULL/no-WILD amendment is authoritative, but the Python math, canonical SDK adapter, paytable and reel strips have not completed migration. The latest inspected Stake Engine runtime workflow (#245, commit `dc48e420df4cfd16f0548495dc1f2817d7b65081`) failed on the first Base Game round with `ValueError: Symbol 'W' is not registered`: the canonical reels still contain legacy WILD code. The 96.5% RTP remains a target, not a verified result. No final weighted LUT/books, production RGS integration, Studio upload or acceptance is claimed.
+> **Current status: NOT PUBLISHABLE.** The owner-approved V1 rules are in `docs/OWNER_APPROVED_RULESET.md`. The SKULL/no-WILD amendment is authoritative, but the Python math, canonical SDK adapter, paytable and reel strips have not completed migration. The latest inspected Stake Engine runtime workflows (#245 and #247; #247 commit `9be875dd62faab35260e30a468561433d273ac32`) failed on the first Base Game round with `ValueError: Symbol 'W' is not registered`: the canonical reels still contain legacy WILD code. The 96.5% RTP remains a target, not a verified result. No final weighted LUT/books, production RGS integration, Studio upload or acceptance is claimed.
 
 ## Approved V1 gameplay parameters
 
