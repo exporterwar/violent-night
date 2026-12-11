@@ -1,15 +1,15 @@
 # SDK Mapping — VIOLENT NIGHT
 
-Checked: 2026-12-10. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; Web SDK 1843d60cedb94b390e641b563f32ad64353bec5e. Product rules: OWNER_APPROVED_RULESET.md.
+Checked: 2026-12-11. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; Web SDK 1843d60cedb94b390e641b563f32ad64353bec5e. Product rules: OWNER_APPROVED_RULESET.md.
 
 | Requirement | Stake Engine contract / project mapping | Status |
 |---|---|---|
 | Static weighted outcomes | index.json, per-mode LUT CSV and JSONL/JSONL.ZST books; row order matches; payout multiplier must match exactly | Official format reviewed; project outputs not generated |
 | Mode costs | BetMode.cost and index.json cost; player debit is base bet × mode cost | Base 1×, Bonus Buy 50× and Super Free Spins 100× configured; generated modes not yet verified |
 | 7×7 board | GameConfig.num_reels=7, num_rows=[7]*7 | Configured; pinned SDK runtime smoke test passed |
-| Symbols | 6 pay + WILD + SCATTER; no Chaser symbol | Config and BR0/FR0 use approved internal codes; candidate strip counts match provisional symbol weights |
+| Symbols | Exactly 7 paying symbols (SKULL, RAVEN, MASK, J, Q, K, A) + non-paying SCATTER; no WILD or Chaser | Python rules enforce inventory; canonical SDK config and BR0/FR0 strips are stale (legacy W, no SKULL) |
 | Cluster rules | SDK cluster calculation hooks | Python diagnostic uses 5+ orthogonal clusters; adapter uses pinned SDK cluster evaluation |
-| Single-use Wild | Each Wild belongs to at most one winning cluster per board evaluation | Python and SDK adapter logic implemented; fixed-board cluster, Wild, full-paytable and multiplier progression parity tests passed |
+| Wild behavior | No Wild symbol or substitution in V1 | Python evaluator follows no-Wild rules; canonical SDK runtime is blocked by legacy W in BR0/FR0 |
 | Cascade | Evaluate, simultaneous remove, gravity/refill, repeat without arbitrary limit | Python implemented; SDK runtime and adapter tests passed; generated-book parity pending |
 | Natural Bonus | 4+ unique Scatters across initial board and cascades; 10 FS after cascade completion | Cascade-wide identity tracking and post-cascade trigger implemented; adapter tests passed |
 | FS retrigger | 3+ unique Scatters across full FS and cascades; +5, max 3 retriggers | Python and SDK adapter now accept 3+; tests pass; Scatter positions preserved; generated-book/event parity pending |
@@ -21,7 +21,7 @@ Checked: 2026-12-10. Pins: Math SDK 141b4e89065ac4400769709a919259a923430c4d; We
 | Event playback | Pinned Web SDK event types include freeSpinTrigger, freeSpinRetrigger, winInfo, tumbleBoard, updateFreeSpin, freeSpinEnd | Retrigger handler patch preserves the current multiplier for all modes; initial trigger sets mode-specific 1×/2×. Pinned Web SDK build and end-to-end generated-book playback pending |
 | RGS lifecycle | Authenticate, play, end-round, replay/reconnect and wallet settlement | No authorized staging test |
 
-## Official publication contract
+## Paytable authority and compatibility blocker\n\n`docs/OWNER_MATH_INPUTS.md` Section 2 is the exact owner-approved 77-entry paytable at the $0.20 reference bet. The Python `DEFAULT_RULES` paytable is still empty, and the SDK `game_config.py` still contains an unapproved legacy/provisional table and SKULL placeholder. Neither implementation is currently aligned to that approved table. Do not treat the SDK placeholder as approved.\n\nThe approved table includes 0.25×, 0.75×, 1.25× and 1.75× entries. The pinned SDK pre-upload verifier requires positive payout integers divisible by 10 (0.10× increments), despite the public file-format description of integer hundredths. Preserve the exact approved table; do not round it or bypass/patch the SDK. Stake Studio/RGS acceptance remains unconfirmed.\n\n## Official publication contract
 
 Stake Engine Math File Format requires index.json with mode name, cost, event-book filename and LUT filename. Each LUT is headerless CSV with unsigned integer simulation_id,weight,payout_multiplier; payout is in hundredths of base bet. Each book line contains id, events and integer payoutMultiplier. The LUT payout and book payout must match exactly. RTP is weighted expected payout divided by mode cost.
 
