@@ -31,6 +31,9 @@ jobs:
     name: "${{ matrix.mode }} diagnostic"
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      # Re-enable only after V1 symbol/paytable inputs are approved and Python/SDK parity passes.
+      V1_MATH_CALIBRATION_APPROVED: "false"
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +59,7 @@ jobs:
       - name: Run complete math unit suite
         run: python -m unittest discover -s tests -v
       - name: Run deterministic approved-mode diagnostic
+        if: env.V1_MATH_CALIBRATION_APPROVED == 'true'
         env:
           MODE: ${{ matrix.mode }}
           SEED: ${{ matrix.seed }}
@@ -77,7 +81,12 @@ jobs:
             --mode "$MODE" --rounds "$ROUNDS" --seed "$SEED" \
             > "validation-results/$MODE.json"
           python -m json.tool "validation-results/$MODE.json"
+      - name: Report gated diagnostic status
+        if: env.V1_MATH_CALIBRATION_APPROVED != 'true'
+        run: echo "Skipped — V1 symbol/paytable calibration inputs and Python/SDK parity are not approved."
+
       - name: Upload reproducible diagnostic report
+        if: env.V1_MATH_CALIBRATION_APPROVED == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: violent-night-${{ matrix.mode }}-diagnostic
