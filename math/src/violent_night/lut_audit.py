@@ -17,9 +17,6 @@ from typing import Iterable
 
 
 UINT64_MAX = (1 << 64) - 1
-RTP_MIN = Decimal("0.960")
-RTP_MAX = Decimal("0.967")
-
 
 @dataclass(frozen=True, slots=True)
 class LutRow:
