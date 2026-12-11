@@ -1,39 +1,65 @@
 # Stake Engine upload workspace
 
-**Current state: NOT PUBLISHABLE.** The canonical Math SDK candidate is stake-upload/math-sdk/games/violent_night/. Latest verified evidence: Python Math Engine Tests #166 passed 89 tests; Math Simulation Validation #139 passed all three diagnostic jobs; pinned SDK Runtime #196 passed with 42 adapter/config/parity tests. Q15/Q23 are implemented: all bonus retriggers preserve multiplier progression, and 3+ unique Scatters award +5 Free Spins, up to three retriggers.
+<badge>NOT PUBLISHABLE</badge>
 
-The gated run.py configuration now assigns 10 million paid rounds to each of Base, Regular Bonus Buy and Super Free Spins. SDK_RULES_PARITY_VERIFIED remains False, so the 10M simulations and book generation have not started.
+This workspace is the canonical Stake Engine upload candidate for VIOLENT NIGHT V1. Current branch: `feat/violent-night-clean-stake-package`. Pinned Math SDK: `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d`; pinned Web SDK: `engineio/web-sdk@1843d60cedb94b390e641b563f32ad64353bec5e`.
 
-## RTP
+## Current owner-approved V1 inventory
 
-Exact theoretical mode RTP is the weighted mean payout from the final integer LUT divided by mode cost:
+Exactly eight symbol types:
+- Paying: A, K, Q, J, MASK, RAVEN, SKULL.
+- Feature only: S / SCATTER (non-paying).
+- WILD is removed. Bonus Chaser is deferred to V2.
 
-    RTP(mode) = (sum(weight_i * payout_i_in_base_bet_units) / sum(weight_i)) / mode_cost
+The owner-approved ruleset explicitly leaves SKULL's numeric paytable tiers and starting reel weight unspecified. Existing numeric SKULL values in `game_config.py` are an unapproved placeholder, not a design decision. Do not use them for calibrated simulation or publishing.
 
-The RGS debit is base bet × mode cost. At 96.5% target, expected weighted payout is 0.965× for Base, 48.25× for a 50× Bonus Buy and 96.5× for a 100× Super Free Spins purchase. Do not multiply payout by mode cost again.
+## Current validation status
 
-## Latest raw diagnostics — not final RTP
+- **Latest recorded pinned SDK runtime:** Actions #247 failed. The real Base Game round fails during board generation with `ValueError: Symbol 'W' is not registered`.
+- Earlier Actions #245 reproduced the same legacy WILD symbol failure.
+- Earlier Actions #196 passed against pre-amendment Wild-era code and is not valid evidence for the current eight-symbol V1 rules.
+- Current BR0 and FR0 are legacy 95-stop strips. Each reel has A=10, K=12, Q=14, J=16, MASK=18, RAVEN=20, W=3, S=2, SKULL=0. They are incompatible with V1.
+- Python rules still encode WILD and omit SKULL. SDK parity tests still include Wild-specific fixtures and methods.
+- No current V1 production books, optimized LUTs or `index.json` have been generated and verified.
+- Target RTP is 96.5%; no mode currently has a verified final weighted RTP. Do not claim RTP certification or publishing readiness.
 
-Math Simulation Validation #139 used Base 10,000 rounds, Bonus Buy 2,500 and Super Free Spins 2,500:
-- Base: 5,081.112% raw RTP; average payout 50.81112× base bet; median 0.5×; raw mean/median 101.62.
-- Regular Bonus Buy: 5,410.101% raw RTP; average payout 2,705.05028× base bet; median 2,088×; raw mean/median 1.30.
-- Super Free Spins: 2,982.004% raw RTP; average payout 2,982.00428× base bet; median 2,440.95×; raw mean/median 1.22.
+## RTP and Stake Engine file contract
 
-These are unweighted diagnostic samples, not final RTP or final volatility. The optimizer must reshape outcome weights and pass the pinned verifier.
+Stake Engine's final mode RTP is the weighted expected payout divided by the mode cost. For each mode:
 
-## Publishing contract
+```
+RTP = sum(weight_i * payout_i_in_hundredths)
+      / (100 * mode_cost * sum(weight_i))
+```
 
-The Math SDK generates index.json, per-mode LUT CSVs and JSONL/Zstandard-compressed book files. Do not hand-author outcomes. LUT payouts must match each book's payoutMultiplier exactly.
+The target condition for exact 96.5% is checked with integer arithmetic:
 
-## Remaining blockers
+```
+2 * sum(weight_i * payout_i_in_hundredths)
+    == 193 * mode_cost * sum(weight_i)
+```
 
-- Complete generated-book/event parity and Q28 canonical grid-index tie-break.
-- Reconcile RAVEN strip count 22 versus owner ruleset count 20 before symbol calibration.
-- Separate reel-symbol calibration from the native SDK LUT outcome-weight optimizer.
-- Define numeric Low/Medium/Very High volatility constraints per mode and pass all SDK/Studio risk checks.
-- Full Web SDK/RGS frontend, /bet/event recovery, wallet settlement and reconnect tests.
-- Implement 95% overall / 100% critical test coverage and reproducibility manifest.
-- Bonus Chaser is deferred to V2 and excluded from V1.
-- No final weighted RTP, books/LUT/index, RGS staging or Studio acceptance.
+Mode costs and target expected payouts:
+- Base: cost 1×; expected payout 0.965× base bet.
+- Regular Bonus Buy: cost 50×; expected payout 48.25× base bet.
+- Super Free Spins: cost 100×; expected payout 96.5× base bet.
 
-Pinned dependencies: Math SDK 141b4e89065ac4400769709a919259a923430c4d; Web SDK 1843d60cedb94b390e641b563f32ad64353bec5e.
+The LUT selection weights are separate from reel-strip symbol weights. They determine the RGS probability of selecting each complete precomputed outcome. The book's `payoutMultiplier` must exactly match the corresponding LUT payout, row-for-row. Payout values are integer hundredths of base bet; the publishing verifier requires 0.10× increments. Weight sums must fit uint64.
+
+Stake Engine's documented RTP acceptance interval is 96.0%–96.7% per mode. All three modes must be independently checked. Exact LUT RTP does not by itself prove that the simulated books faithfully represent the intended reel game; symbol inventory, Python/SDK parity and generation reproducibility are separate gates.
+
+## Calibration and generation gate
+
+See `docs/MATH_CALIBRATION_PLAN.md` for the detailed, source-grounded calibration procedure and exact integer RTP constraints.
+
+The intended 10,000,000 paid-round book-generation configuration per mode remains gated. Do not enable simulation/book generation or optimization until:
+1. Owner-approved SKULL paytable tiers and BR0/FR0 symbol counts exist.
+2. All reels contain only the eight V1 symbols; no WILD remains.
+3. Python and pinned SDK gameplay/parity tests pass.
+4. Scatter lifecycle, multiplier ordering, retriggers and max-win behavior pass edge-case and seeded parity tests.
+
+## Publishing artifacts
+
+The Math SDK generates `index.json`, one lookup-table CSV per mode and JSONL/Zstandard-compressed book files. Do not hand-author outcomes. Run the pinned SDK format verifier and independently check the weighted integer RTP equation and exact book/LUT payout equality before any upload.
+
+No books, optimized LUTs, RGS staging, wallet-settlement acceptance or Studio approval are currently evidenced.
