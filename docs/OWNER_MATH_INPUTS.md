@@ -49,7 +49,7 @@ Paytable-only scope:
 - Copy the payout table and symbol mapping above, nothing else from Sugar Rush.
 - Do not copy its multiplier-spots feature, Super Scatter, free-spin awards, special bets, bonus-buy prices, or any other mechanic.
 - Keep all already-approved VIOLENT NIGHT gameplay rules unchanged.
-- The $0.20 reference bet is the denomination used to transcribe/normalize this table; the user's minimum base bet is $0.20.
+- The $0.20 reference bet is the denomination used to transcribe/normalize this table. The owner separately approved a $0.10 USD minimum base bet on 2026-12-11. The paytable multipliers remain anchored to the $0.20 reference denomination and scale proportionally with the selected base bet; at a $0.10 bet, the dollar payout for the same multiplier is half the $0.20 reference payout.
 
 Validation before this paytable can be used in production:
 - Each symbol has exactly 11 payout tiers: sizes 5–14 and 15+.
@@ -129,6 +129,7 @@ No scatter spacing or adjacency rule is assumed by this sheet.
 - Approver: **PENDING**
 - Approval date (UTC): **PENDING**
 - Approved paytable version / identifier: **V1-SUGAR-RUSH-PAYTABLE-COPY-0.20 — approved in this sheet**
+- Minimum base bet: **$0.10 USD — explicitly approved by owner on 2026-12-11**
 - Approved BR0 distribution version / identifier: **PENDING**
 - Approved FR0 distribution version / identifier: **PENDING**
 - Explicit approval statement covering Section 2 (paytable only): **APPROVED**
@@ -147,4 +148,4 @@ After explicit approval, and not before:
 7. Independently verify each final weighted LUT with integer arithmetic against its mode cost and the 96.5% target.
 8. Preserve all source hashes, SDK pin, seeds, run parameters, books, LUTs, optimizer logs, and audit outputs.
 
-**Current decision:** Section 2 paytable and symbol mapping are approved as an exact copy of the user-supplied reference at a $0.20 base bet. BR0/FR0 counts and strip-ordering inputs remain unapproved. The calibration gate must remain closed.
+**Current decision:** Section 2 paytable and symbol mapping are approved as an exact copy of the user-supplied reference at a $0.20 reference bet. The minimum base bet is separately approved at $0.10 USD (2026-12-11); this does not change the paytable multipliers or reference payout values. BR0/FR0 counts and strip-ordering inputs remain unapproved. The calibration gate must remain closed.
