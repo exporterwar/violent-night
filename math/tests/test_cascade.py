@@ -6,7 +6,7 @@ from violent_night.grid import Grid, Position
 from violent_night.rules import DEFAULT_RULES
 
 
-TEST_RULES = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
+TEST_RULES = replace(DEFAULT_RULES, paytable=(("A", ((5, 20),)),))
 
 
 class CascadeTests(unittest.TestCase):
