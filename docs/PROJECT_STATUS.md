@@ -8,7 +8,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 - 7×7 Cluster Pays; minimum cluster 5; orthogonal adjacency only.
 - Exactly 8 symbol types: A, K, Q, J, MASK, RAVEN, SKULL, SCATTER. WILD has been removed; SKULL is a normal paying symbol with no substitution behavior. There is no Chaser symbol.
-- SKULL is owner-approved as the highest-paying symbol, above RAVEN (2026-12-11); exact numeric payout tiers and starting weight remain uncalibrated. Old WILD-era weights and reel strips are stale.
+- SKULL is owner-approved as the highest-paying symbol, above RAVEN (2026-12-11). The exact 77-entry numeric paytable is owner-approved in `docs/OWNER_MATH_INPUTS.md` Section 2; reel-stop counts, starting weights, strip order and seed remain pending. Old WILD-era weights and reel strips are stale.
 - Evaluate all winning clusters on a board, remove winning positions simultaneously, apply gravity/refill, and cascade until no wins remain. No arbitrary cascade cap.
 - Natural Bonus: 4+ unique Scatters accumulated across one Base Game spin's initial board and cascades → exactly 10 Free Spins.
 - Regular Bonus Buy: 50× base bet → 10 Free Spins.
@@ -22,12 +22,12 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 ## Implementation and validation
 
-- Symbol-inventory amendment (WILD removed; SKULL added as ordinary paying symbol): owner-approved 2026-12-11. Python rules/evaluator now enforce seven paying symbols plus Scatter and reject WILD. SKULL winning clusters fail closed until numeric tiers are approved; reel/paytable migration remains pending.
+- Symbol-inventory amendment (WILD removed; SKULL added as ordinary paying symbol): owner-approved 2026-12-11. Python rules/evaluator now enforce seven paying symbols plus Scatter and reject WILD. SKULL winning clusters fail closed because the approved paytable has not yet been wired into Python; reel migration remains pending.
 
 | Area | Status |
 |---|---|
 | Authoritative owner-approved rules | Complete |
-| Python diagnostic engine | Rules/evaluator enforce the eight-symbol V1 inventory, reject WILD and fail closed on every winning paying cluster because no V1 numeric paytable is approved. Reel loading rejects legacy strips. Bonus Chaser and legacy Super Spin modes have been removed from V1 paid-mode and simulation code. |
+| Python diagnostic engine | Rules/evaluator enforce the eight-symbol V1 inventory, reject WILD and fail closed on every winning paying cluster because the approved V1 numeric paytable has not yet been wired into Python. Reel loading rejects legacy strips. Bonus Chaser and legacy Super Spin modes have been removed from V1 paid-mode and simulation code. |
 | Python math tests | Actions run `48789103605` passed all 105 unit tests on commit `a0f889e266ca7f0e883dadc7b6e01765e35472f7`. Includes no-WILD inventory, SKULL fail-closed behavior, legacy-reel rejection and 9 independent exact-LUT audit tests. This is not full Python/SDK runtime parity. |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
@@ -46,7 +46,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 ## Raw diagnostic results — not final RTP
 
-The raw Monte Carlo RTP is unweighted and must not be confused with final LUT-weighted RTP. #139 reflects the Q15/Q23 rules and is diagnostic only. The provisional paytable remains uncalibrated; no weighted LUT has been accepted.
+The raw Monte Carlo RTP is unweighted and must not be confused with final LUT-weighted RTP. #139 reflects the Q15/Q23 rules and is diagnostic only. The exact owner-approved paytable is recorded in `docs/OWNER_MATH_INPUTS.md`; Python still has an empty default paytable and the SDK config still has a provisional table. No weighted LUT has been accepted.
 
 | Mode | Raw observed RTP | 95% CI | Sample |
 |---|---:|---:|---:|
@@ -64,7 +64,7 @@ Those figures describe the legacy WILD-era candidate strips and must not be used
 - Added `math/src/violent_night/lut_audit.py`, an independent integer-arithmetic verifier for final LUT/book row IDs, payout equality, uint64 limits and exact per-mode RTP. Its 9 synthetic tests pass; no production books/LUTs exist yet.
 - Replaced the old six-paying-symbol reel builder with a structural builder that requires explicit counts for all seven paying symbols plus Scatter. It does not supply defaults or approve any count vector.
 - Disabled the old six-symbol pilot and search because they fixed WILD=3 and SCATTER=2.
-- Marked the SDK's existing six-symbol payout tiers and SKULL tiers as unapproved; none may be used for calibration. Python `DEFAULT_RULES` now has an empty paytable and raises on any winning paying cluster until approved tiers are supplied.
+- Marked the SDK's existing six-symbol payout tiers and SKULL tiers as unapproved; none may be used for calibration. Python `DEFAULT_RULES` still has an empty paytable and raises on any winning paying cluster; it must be wired to the already-approved exact table before diagnostic simulations.
 - Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved; Actions #167 passed all three jobs with simulation steps skipped.
 - Actions run `48789103605` passed 105 unit tests. Actions run `48789103583` passed all three mode jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics because approved numeric calibration inputs and Python/SDK parity are still missing. The new independent `violent_night.lut_audit` checker verifies row-by-row book/LUT IDs and payouts, uint64 bounds, and exact 96.5% RTP using integer arithmetic. Synthetic tests are not production LUT evidence.
 
@@ -77,7 +77,7 @@ stake-upload/math-sdk/games/violent_night/game_optimization.py now declares:
 - Regular Bonus Buy: 0.965 freegame target.
 - Super Free Spins: 0.965 freegame target.
 
-The pinned SDK's verify_optimization_input accepts these configurations in CI. Regression tests prove the Base remainder-fence average is not below the minimum nonzero cluster payout, and the provisional Python/SDK paytables use the pinned RGS 0.10× payout increment. A non-publishing Rust optimizer workflow has been added; its corrected run is queued. No completed weighted-book RTP proof exists and no production books/LUTs have been committed or uploaded.
+The pinned SDK's verify_optimization_input accepts these configurations in CI. Regression tests prove the Base remainder-fence average is not below the minimum nonzero cluster payout, and the older Python/SDK provisional paytables used the pinned RGS 0.10× payout increment; this is incompatible with 12 exact owner-approved entries. The SDK precision blocker remains unresolved. A non-publishing Rust optimizer workflow has been added; its corrected run is queued. No completed weighted-book RTP proof exists and no production books/LUTs have been committed or uploaded.
 
 ## Critical release gates
 
