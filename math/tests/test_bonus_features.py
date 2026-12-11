@@ -15,22 +15,22 @@ class BonusFeatureTests(unittest.TestCase):
     def cascades(self, payouts):
         grid = self.grid()
         wins = tuple(Win("A", (Position(0, i),), 5, payout) for i, payout in enumerate(payouts))
-        step = CascadeStep(1, wins, (), grid, sum(payouts))
-        return CascadeResult(grid, (step,), sum(payouts), grid, False, 0)
+        step = CascadeStep(1, wins, (), grid, sum(payouts) / 100.0)
+        return CascadeResult(grid, (step,), sum(payouts) / 100.0, grid, False, 0)
 
     def test_natural_bonus_starts_blank_one_x(self):
         self.assertEqual(start_bonus_features("natural_bonus").multiplier, 1)
 
     def test_first_connection_pays_one_x_and_second_pays_two_x(self):
         feature = start_bonus_features("natural_bonus")
-        paid, updated = settle_bonus_connections(self.cascades((1, 2)), feature)
+        paid, updated = settle_bonus_connections(self.cascades((100, 200)), feature)
         self.assertEqual(paid, 5)
         self.assertEqual(updated.multiplier, 4)
         self.assertEqual(updated.connection_count, 2)
 
     def test_multiple_connections_sorted_lowest_payout_first(self):
         paid, updated = settle_bonus_connections(
-            self.cascades((4, 1, 2)), start_bonus_features("bonus_buy")
+            self.cascades((400, 100, 200)), start_bonus_features("bonus_buy")
         )
         # Connections pay in ascending base-payout order: 1x, 2x, then 4x.
         self.assertEqual(paid, 21)
@@ -45,14 +45,14 @@ class BonusFeatureTests(unittest.TestCase):
 
     def test_multiplier_stops_at_512(self):
         feature = BonusFeatureState(512, 7, "natural_bonus")
-        _, updated = settle_bonus_connections(self.cascades((1, 1)), feature)
+        _, updated = settle_bonus_connections(self.cascades((100, 100)), feature)
         self.assertEqual(updated.multiplier, 512)
 
 
     def test_tracker_stops_after_multiplier_adjusted_cap(self):
         feature = BonusFeatureState(512, 9, "super_free_spins")
         tracker = BonusConnectionTracker(feature, payout_cap_x=50.0)
-        win = Win("A", (Position(0, 0),), 5, 0.20)
+        win = Win("A", (Position(0, 0),), 5, 20)
 
         step_payout, should_stop = tracker.settle_step((win,))
 
