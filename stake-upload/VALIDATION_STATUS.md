@@ -62,7 +62,7 @@ Artifacts:
 
 ## Symbol inventory amendment — migration required
 
-Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11. Current code, paytable, reel strips and prior simulation artifacts still represent the old WILD inventory and are therefore stale for the amended game. SKULL paytable rank/tiers and starting weight remain unspecified; no symbol migration, new simulations, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
+Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11; SKULL must be the highest-paying symbol, above RAVEN. Exact numeric payout tiers and starting weight remain uncalibrated. Current code, paytable, reel strips and prior simulation artifacts still represent the old WILD inventory and are therefore stale for the amended game. No symbol migration, new simulations, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
 
 ## Implemented owner decisions
 
