@@ -28,7 +28,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 |---|---|
 | Authoritative owner-approved rules | Complete |
 | Python diagnostic engine | Exists, but its Wild-era symbol/paytable/reel assumptions are stale for amended V1; must be migrated and revalidated before use. |
-| Python math tests | Actions #166 passed 89 tests on the pre-amendment implementation; these results do not validate the SKULL/no-WILD V1 inventory. |
+| Python math tests | Actions #192 passed 99 tests on commit `84e00f67dcdbf64234ae673c567d1a5078e159a9`, including eight-symbol calibration-structure tests and guards against legacy calibration tools. The core Python evaluator/rules and many gameplay tests still contain WILD-era assumptions, so this is not full V1 gameplay validation. |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | STALE: canonical strips still contain legacy WILD (`W`) and do not contain SKULL. Do not use for V1 math or publishing. |
@@ -36,7 +36,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Pinned SDK runtime | FAIL on runs #245 and #247; run #247 independently reproduced `ValueError: Symbol 'W' is not registered` on the real Base round. Config/compile/state checks pass; board generation fails. Actions #196 PASS was on older pre-amendment code. |
 | SDK adapter and optimization-config tests | Actions #196 passed 42 tests on older Wild-era code; current amended V1 migration and runtime remain unverified. |
 | Per-mode optimization configuration | Structurally validated in Actions #196; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
-| Raw diagnostic simulations | PASS: Actions #139; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; post-Q15/Q23 raw results reviewed below; unweighted and not final RTP |
+| Raw diagnostic simulations | Actions #139 is a legacy WILD-era diagnostic only; not valid V1 evidence. The current simulation workflow is now gated off until numeric V1 calibration inputs and Python/SDK parity are approved. |
 | Weighted-book RTP / integer LUT verification | Pending; non-publishing Rust optimizer diagnostic is queued; no completed weighted-LUT verification yet |
 | Generated-book event parity | Pending |
 | Bonus Chaser | Deferred to V2; excluded from all V1 implementation and publishing |
@@ -56,7 +56,16 @@ The raw Monte Carlo RTP is unweighted and must not be confused with final LUT-we
 
 The outcome distributions contain sampled payouts at or below each mode's 96.5% target return threshold: Base 68.57%, Regular Bonus Buy 6.60%, Super Free Spins 7.92%. Raw sample mean/median ratios are Base 101.62, Regular Bonus Buy 1.30 and Super Free Spins 1.22. This does not prove that valid integer LUT weights can meet RTP, volatility and distribution quotas.
 
-The old block-ordered strip pilot was pathological (very long same-symbol runs and repeated cap hits). Current randomized candidate strips produced average cascades of 1.0777 Base, 13.1568 Regular Bonus Buy and 13.1412 Super Free Spins per paid round, with zero 50,000× cap hits in #139.
+Those figures describe the legacy WILD-era candidate strips and must not be used to select or approve V1 symbol counts.
+
+## V1 calibration tooling update
+
+- Added `docs/MATH_CALIBRATION_PLAN.md` with separate reel-distribution and RGS LUT-weight calibration stages, the exact integer 96.5% RTP equation, and release gates.
+- Replaced the old six-paying-symbol reel builder with a structural builder that requires explicit counts for all seven paying symbols plus Scatter. It does not supply defaults or approve any count vector.
+- Disabled the old six-symbol pilot and search because they fixed WILD=3 and SCATTER=2.
+- Marked the SDK SKULL paytable as an unapproved placeholder; its numeric values remain unchanged and must not be used for calibration.
+- Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved.
+- Actions #192 passed 99 unit tests. This validates the updated structural builder and its tests, not the unfinished V1 game implementation.
 
 ## Optimization configuration
 
