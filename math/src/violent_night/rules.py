@@ -36,7 +36,7 @@ class Rules:
     bonus_spins: int
     bonus_multiplier_cap: int
     symbols: tuple[Symbol, ...]
-    paytable: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
+    paytable: tuple[tuple[str, tuple[tuple[int, int], ...]], ...]
     calibration_approved: bool = False
 
     def validate(self) -> None:
@@ -74,13 +74,13 @@ class Rules:
                 raise ValueError("Paytable may contain only paying symbols with nonempty tiers")
             if tuple(sorted(tiers)) != tiers:
                 raise ValueError("Paytable tiers must be ascending")
-            if any(size < self.minimum_cluster or amount < 0 for size, amount in tiers):
-                raise ValueError("Invalid paytable tier")
             if any(
-                abs(amount * 100 - round(amount * 100)) > 1e-8
+                isinstance(amount, bool) or not isinstance(amount, int) or amount < 0
                 for _, amount in tiers
             ):
-                raise ValueError("Paytable payouts must be exactly representable in integer hundredths")
+                raise ValueError("Paytable payouts must be nonnegative integer hundredths")
+            if any(size < self.minimum_cluster for size, _ in tiers):
+                raise ValueError("Invalid paytable tier")
         if self.calibration_approved and set(paytable_symbols) != {
             symbol.id for symbol in self.symbols if symbol.kind is SymbolKind.PAY
         }:
@@ -91,13 +91,13 @@ class Rules:
 # Values are payout multipliers; integer hundredths are the canonical representation.
 # The 15+ tier applies to every cluster size from 15 through 49.
 _APPROVED_PAYTABLE = (
-    ("SKULL", ((5,1.00),(6,1.50),(7,1.75),(8,2.00),(9,2.50),(10,5.00),(11,7.50),(12,15.00),(13,35.00),(14,70.00),(15,150.00))),
-    ("RAVEN", ((5,.75),(6,1.00),(7,1.25),(8,1.50),(9,2.00),(10,4.00),(11,6.00),(12,12.50),(13,30.00),(14,60.00),(15,100.00))),
-    ("MASK", ((5,.50),(6,.75),(7,1.00),(8,1.25),(9,1.50),(10,3.00),(11,4.50),(12,10.00),(13,20.00),(14,40.00),(15,60.00))),
-    ("J", ((5,.40),(6,.50),(7,.75),(8,1.00),(9,1.25),(10,2.00),(11,3.00),(12,5.00),(13,10.00),(14,20.00),(15,40.00))),
-    ("Q", ((5,.30),(6,.40),(7,.50),(8,.75),(9,1.00),(10,1.50),(11,2.50),(12,3.50),(13,8.00),(14,15.00),(15,30.00))),
-    ("K", ((5,.25),(6,.30),(7,.40),(8,.50),(9,.75),(10,1.25),(11,2.00),(12,3.00),(13,6.00),(14,12.00),(15,25.00))),
-    ("A", ((5,.20),(6,.25),(7,.30),(8,.40),(9,.50),(10,1.00),(11,1.50),(12,2.50),(13,5.00),(14,10.00),(15,20.00))),
+    ("SKULL", ((5,100),(6,150),(7,175),(8,200),(9,250),(10,500),(11,750),(12,1500),(13,3500),(14,7000),(15,15000))),
+    ("RAVEN", ((5,75),(6,100),(7,125),(8,150),(9,200),(10,400),(11,600),(12,1250),(13,3000),(14,6000),(15,10000))),
+    ("MASK", ((5,50),(6,75),(7,100),(8,125),(9,150),(10,300),(11,450),(12,1000),(13,2000),(14,4000),(15,6000))),
+    ("J", ((5,40),(6,50),(7,75),(8,100),(9,125),(10,200),(11,300),(12,500),(13,1000),(14,2000),(15,4000))),
+    ("Q", ((5,30),(6,40),(7,50),(8,75),(9,100),(10,150),(11,250),(12,350),(13,800),(14,1500),(15,3000))),
+    ("K", ((5,25),(6,30),(7,40),(8,50),(9,75),(10,125),(11,200),(12,300),(13,600),(14,1200),(15,2500))),
+    ("A", ((5,20),(6,25),(7,30),(8,40),(9,50),(10,100),(11,150),(12,250),(13,500),(14,1000),(15,2000))),
 )
 
 DEFAULT_RULES = Rules(
@@ -119,19 +119,27 @@ DEFAULT_RULES = Rules(
 DEFAULT_RULES.validate()
 
 
-def payout_for(symbol_id: str, cluster_size: int, rules: Rules = DEFAULT_RULES) -> float:
+def payout_hundredths_for(
+    symbol_id: str, cluster_size: int, rules: Rules = DEFAULT_RULES
+) -> int:
+    """Return the approved payout multiplier as integer hundredths (100 = 1x)."""
     if cluster_size < rules.minimum_cluster:
-        return 0.0
+        return 0
     symbols = {symbol.id: symbol for symbol in rules.symbols}
     symbol = symbols.get(symbol_id)
     if symbol is None:
         raise ValueError(f"Unknown symbol: {symbol_id}")
-    if symbol.kind is not SymbolKind.PAY:
-        return 0.0
+    if symbol.kind is SymbolKind.SCATTER:
+        return 0
     tiers = dict(rules.paytable).get(symbol_id, ())
     if not tiers:
         raise RuntimeError(
             f"{symbol_id} has no owner-approved numeric paytable; refusing to simulate this winning cluster"
         )
     eligible = [amount for size, amount in tiers if size <= cluster_size]
-    return eligible[-1] if eligible else 0.0
+    return eligible[-1] if eligible else 0
+
+
+def payout_for(symbol_id: str, cluster_size: int, rules: Rules = DEFAULT_RULES) -> float:
+    """Compatibility adapter; canonical internal payout is integer hundredths."""
+    return payout_hundredths_for(symbol_id, cluster_size, rules) / 100.0
