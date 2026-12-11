@@ -10,13 +10,13 @@ class PaidModeSimulationTests(unittest.TestCase):
             {"base", "bonus_buy", "super_free_spins"},
         )
 
-    def test_all_v1_paid_modes_fail_closed_on_legacy_wild_reels(self):
+    def test_all_v1_paid_modes_are_blocked_until_calibration_approval(self):
         for mode in SimulationMode:
             with self.subTest(mode=mode):
-                with self.assertRaisesRegex(ValueError, "unknown symbols.*WILD"):
+                with self.assertRaisesRegex(RuntimeError, "all seven numeric paytables"):
                     simulate_paid_mode(mode, 1, 456)
 
-    def test_invalid_round_count(self):
+    def test_invalid_round_count_is_rejected_before_calibration_gate(self):
         with self.assertRaises(ValueError):
             simulate_paid_mode("base", 0, 1)
 

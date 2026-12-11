@@ -18,11 +18,11 @@ class RngTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approved symbol weights are not configured"):
             generate_grid(random.Random(1))
 
-    def test_paid_simulation_fails_closed_on_legacy_wild_reels(self):
-        with self.assertRaisesRegex(ValueError, "unknown symbols.*WILD"):
+    def test_paid_simulation_is_blocked_until_numeric_calibration_is_approved(self):
+        with self.assertRaisesRegex(RuntimeError, "all seven numeric paytables"):
             simulate_base_game(100, 987)
 
-    def test_invalid_spin_count_rejected_before_reel_loading(self):
+    def test_invalid_spin_count_rejected_before_calibration_gate(self):
         with self.assertRaises(ValueError):
             simulate_base_game(0, 1)
 
