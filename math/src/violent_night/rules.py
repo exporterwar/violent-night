@@ -1,8 +1,7 @@
 """Owner-approved VIOLENT NIGHT V1 rules.
 
-The symbol inventory and gameplay structure are approved. Numeric paytable
-tiers and reel-stop distributions are not approved, so defaults are deliberately
-uncalibrated and fail closed when a paying cluster is evaluated.
+The exact numeric paytable is owner-approved. Reel-stop distributions remain
+unapproved, so calibration_approved stays false and simulation remains gated.
 """
 from __future__ import annotations
 
@@ -78,20 +77,31 @@ class Rules:
             if any(size < self.minimum_cluster or amount < 0 for size, amount in tiers):
                 raise ValueError("Invalid paytable tier")
             if any(
-                round(amount * 100) % 10 != 0
-                or abs(amount * 100 - round(amount * 100)) > 1e-8
+                abs(amount * 100 - round(amount * 100)) > 1e-8
                 for _, amount in tiers
             ):
-                raise ValueError("Stake SDK/RGS payouts must use 0.10x increments in hundredths")
+                raise ValueError("Paytable payouts must be exactly representable in integer hundredths")
         if self.calibration_approved and set(paytable_symbols) != {
             symbol.id for symbol in self.symbols if symbol.kind is SymbolKind.PAY
         }:
             raise ValueError("approved calibration requires numeric tiers for all seven paying symbols")
 
 
-# No V1 numeric paytable or symbol weights are approved yet.
+# Exact owner-approved reference paytable at $0.20 base bet.
+# Values are payout multipliers; integer hundredths are the canonical representation.
+# The 15+ tier applies to every cluster size from 15 through 49.
+_APPROVED_PAYTABLE = (
+    ("SKULL", ((5,1.00),(6,1.50),(7,1.75),(8,2.00),(9,2.50),(10,5.00),(11,7.50),(12,15.00),(13,35.00),(14,70.00),(15,150.00))),
+    ("RAVEN", ((5,.75),(6,1.00),(7,1.25),(8,1.50),(9,2.00),(10,4.00),(11,6.00),(12,12.50),(13,30.00),(14,60.00),(15,100.00))),
+    ("MASK", ((5,.50),(6,.75),(7,1.00),(8,1.25),(9,1.50),(10,3.00),(11,4.50),(12,10.00),(13,20.00),(14,40.00),(15,60.00))),
+    ("J", ((5,.40),(6,.50),(7,.75),(8,1.00),(9,1.25),(10,2.00),(11,3.00),(12,5.00),(13,10.00),(14,20.00),(15,40.00))),
+    ("Q", ((5,.30),(6,.40),(7,.50),(8,.75),(9,1.00),(10,1.50),(11,2.50),(12,3.50),(13,8.00),(14,15.00),(15,30.00))),
+    ("K", ((5,.25),(6,.30),(7,.40),(8,.50),(9,.75),(10,1.25),(11,2.00),(12,3.00),(13,6.00),(14,12.00),(15,25.00))),
+    ("A", ((5,.20),(6,.25),(7,.30),(8,.40),(9,.50),(10,1.00),(11,1.50),(12,2.50),(13,5.00),(14,10.00),(15,20.00))),
+)
+
 DEFAULT_RULES = Rules(
-    version="v1-owner-approved-2026-12-11-uncalibrated",
+    version="v1-owner-approved-paytable-2026-12-11-reels-uncalibrated",
     rows=7, columns=7, minimum_cluster=5, cascade_limit=None,
     max_win_x=50_000, target_rtp=0.965,
     bonus_entry_multiplier=1, bonus_buy_cost_x=50,
@@ -103,7 +113,8 @@ DEFAULT_RULES = Rules(
         Symbol("MASK", SymbolKind.PAY), Symbol("RAVEN", SymbolKind.PAY),
         Symbol("SKULL", SymbolKind.PAY), Symbol("SCATTER", SymbolKind.SCATTER),
     ),
-    paytable=(),
+    paytable=_APPROVED_PAYTABLE,
+    calibration_approved=False,
 )
 DEFAULT_RULES.validate()
 
