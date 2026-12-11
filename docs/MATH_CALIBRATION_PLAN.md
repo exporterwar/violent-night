@@ -105,8 +105,9 @@ A Monte Carlo confidence interval is a diagnostic of the candidate generation pr
 - Owner-approved SKULL paytable tiers do not exist yet.
 - Owner-approved SKULL starting stop counts / weights do not exist yet.
 - Current BR0/FR0 are legacy WILD-era strips and contain no SKULL.
-- Python rules still encode WILD and omit SKULL.
-- SDK config currently contains a numeric SKULL table marked incorrectly as an approved baseline; that numeric table is not owner-approved.
+- Python rules and the primary simulation engine still encode WILD and omit SKULL.
+- The old six-symbol calibration pilot/search were disabled because they hard-coded WILD=3, SCATTER=2 and six paying symbols. The replacement structural reel builder now requires explicit counts for all eight V1 symbols, but it does not approve or recommend any count vector.
+- SDK config still contains numeric SKULL placeholder values; its comment now explicitly marks them unapproved. They must not be used for calibrated simulation, LUT generation or publishing.
 - The latest recorded pinned SDK runtime failure is the unregistered legacy symbol `W` during Base Game board generation.
 - No current V1 weighted LUTs or verified 96.5% mode results exist.
 
