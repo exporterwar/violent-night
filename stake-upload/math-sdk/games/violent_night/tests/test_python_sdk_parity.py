@@ -29,7 +29,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             self.explode = False
 
         def check_attribute(self, key):
-            return key == "wild" and self.name == "WILD"
+            return False
 
     def test_full_sdk_paytable_matches_python_rule_tiers(self):
         config = GameConfig()
@@ -111,80 +111,38 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             self.assertEqual(state.bonus_connection_count, python_next.connection_count)
             self.assertEqual(python_next.connection_count, 3)
 
-    def test_wild_assignment_and_cluster_payouts_match_python_engine(self):
+    def test_same_symbol_cluster_payouts_match_python_engine(self):
         config = GameConfig()
         state = GameState(config)
-
-        # The Wild at reel 3 / row 3 touches both the A and K components.
-        # A has priority in the owner-approved symbol order and claims it.
-        sdk_board = [
-            [self.FakeSymbol("SCATTER") for _ in range(7)]
-            for _ in range(7)
-        ]
-        sdk_board[3][3] = self.FakeSymbol("WILD")
+        sdk_board = [[self.FakeSymbol("SCATTER") for _ in range(7)] for _ in range(7)]
         for reel, row in ((2, 3), (1, 3), (0, 3), (2, 2), (2, 4)):
             sdk_board[reel][row] = self.FakeSymbol("A")
         for reel, row in ((4, 3), (5, 3), (6, 3), (4, 2), (4, 4)):
             sdk_board[reel][row] = self.FakeSymbol("K")
-
         state.board = sdk_board
-
-        # Convert SDK reel-major [reel][row] layout to Python row-major grid.
-        python_grid = Grid([
-            [sdk_board[reel][row].name for reel in range(7)]
-            for row in range(7)
-        ])
-
+        python_grid = Grid([[sdk_board[reel][row].name for reel in range(7)] for row in range(7)])
         python_wins = evaluate_grid(python_grid, DEFAULT_RULES)
-        sdk_clusters = state.get_clusters_with_ordered_single_use_wilds()
-
-        python_order = [
-            symbol.id for symbol in DEFAULT_RULES.symbols
-            if symbol.kind is SymbolKind.PAY
-        ]
-        sdk_order = list(dict.fromkeys(symbol for _, symbol in config.paytable))
-        self.assertEqual(sdk_order, python_order)
-
+        sdk_clusters = state.get_clusters_by_symbol_orthogonal()
         python_by_symbol = {win.symbol_id: win for win in python_wins}
-        python_positions_by_symbol = {
-            win.symbol_id: {
-                (position.column, position.row) for position in win.positions
-            }
-            for win in python_wins
-        }
-        sdk_by_symbol = {
-            symbol: [
-                {(reel, row) for reel, row in cluster}
-                for cluster in clusters
-                if (len(cluster), symbol) in config.paytable
-            ]
-            for symbol, clusters in sdk_clusters.items()
-        }
-
+        sdk_by_symbol = {symbol: [set(cluster) for cluster in clusters if (len(cluster), symbol) in config.paytable]
+                         for symbol, clusters in sdk_clusters.items()}
         self.assertEqual(set(python_by_symbol), set(sdk_by_symbol))
-        for symbol, python_win in python_by_symbol.items():
+        for symbol, win in python_by_symbol.items():
             self.assertEqual(len(sdk_by_symbol[symbol]), 1)
-            self.assertEqual(sdk_by_symbol[symbol][0], python_positions_by_symbol[symbol])
-            sdk_payout = config.paytable[(python_win.cluster_size, symbol)]
-            self.assertAlmostEqual(sdk_payout, python_win.payout_x)
-
-        self.assertIn("A", python_by_symbol)
-        self.assertIn("K", python_by_symbol)
-        self.assertEqual(python_by_symbol["A"].cluster_size, 6)
+            self.assertEqual(sdk_by_symbol[symbol][0], {(p.column, p.row) for p in win.positions})
+            self.assertAlmostEqual(config.paytable[(win.cluster_size, symbol)], win.payout_x)
+        self.assertEqual(python_by_symbol["A"].cluster_size, 5)
         self.assertEqual(python_by_symbol["K"].cluster_size, 5)
-        self.assertIn((3, 3), python_positions_by_symbol["A"])
-        self.assertNotIn((3, 3), python_positions_by_symbol["K"])
-
 
     def test_seeded_random_boards_match_python_sdk_cluster_positions_and_payouts(self):
         rng = random.Random(20261210)
         config = GameConfig()
         state = GameState(config)
-        symbols = ["A", "K", "Q", "J", "MASK", "RAVEN", "WILD", "SCATTER"]
+        symbols = ["A", "K", "Q", "J", "MASK", "RAVEN", "SCATTER"]
 
         for board_index in range(250):
             sdk_board = [
-                [self.FakeSymbol(rng.choices(symbols, weights=[10, 12, 14, 16, 18, 20, 3, 2])[0])
+                [self.FakeSymbol(rng.choices(symbols, weights=[10, 12, 14, 16, 18, 20, 2])[0])
                  for _ in range(7)]
                 for _ in range(7)
             ]
@@ -195,7 +153,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
             state.board = sdk_board
 
             python_wins = evaluate_grid(python_grid, DEFAULT_RULES)
-            sdk_clusters = state.get_clusters_with_ordered_single_use_wilds()
+            sdk_clusters = state.get_clusters_by_symbol_orthogonal()
 
             expected = {}
             for win in python_wins:
@@ -298,7 +256,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
                 self.explode = False
 
             def check_attribute(self, key):
-                return key == "wild" and self.name == "WILD"
+                return False
 
         state.board = [
             [Symbol("SCATTER") for _ in range(7)]
@@ -370,8 +328,8 @@ class PythonSdkClusterParityTests(unittest.TestCase):
         state.betmode = "base"
         state.gametype = config.basegame_type
         state.global_multiplier = 1
-        python_to_sdk_symbol = {"SCATTER": "S", "WILD": "W"}
-        sdk_to_python_symbol = {"S": "SCATTER", "W": "WILD"}
+        python_to_sdk_symbol = {"SCATTER": "S"}
+        sdk_to_python_symbol = {"S": "SCATTER"}
         state.board = [
             [
                 state.create_symbol(
@@ -597,7 +555,7 @@ class PythonSdkClusterParityTests(unittest.TestCase):
 
     @staticmethod
     def _symbol_name(name):
-        return {"W": "WILD", "S": "SCATTER"}.get(name, name)
+        return {"S": "SCATTER"}.get(name, name)
 
     @classmethod
     def _grid_from_sdk_reveal(cls, event):

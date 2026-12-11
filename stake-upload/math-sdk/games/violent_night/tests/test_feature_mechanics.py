@@ -97,30 +97,22 @@ class FeatureMechanicsTests(unittest.TestCase):
                 self.assertEqual(self.state.fs, 0)
                 self.assertEqual(self.state.gametype, self.state.config.freegame_type)
 
-    def test_wild_is_assigned_once_in_configured_symbol_order(self):
+    def test_same_symbol_clusters_do_not_use_wild_substitution(self):
         class FakeSymbol:
-            def __init__(self, name, wild=False):
+            def __init__(self, name):
                 self.name = name
-                self.wild = wild
                 self.explode = False
-            def check_attribute(self, key):
-                return key == "wild" and self.wild
+            def check_attribute(self, _key):
+                return False
 
-        self.state.board = [
-            [FakeSymbol(f"X{r}-{c}") for c in range(7)]
-            for r in range(7)
-        ]
-        self.state.board[3][3] = FakeSymbol("W", wild=True)
+        self.state.board = [[FakeSymbol("SCATTER") for _ in range(7)] for _ in range(7)]
         for r, c in ((2, 3), (1, 3), (0, 3), (2, 2), (2, 4)):
             self.state.board[r][c] = FakeSymbol("A")
         for r, c in ((4, 3), (5, 3), (6, 3), (4, 2), (4, 4)):
             self.state.board[r][c] = FakeSymbol("K")
-
-        clusters = self.state.get_clusters_with_ordered_single_use_wilds()
-        self.assertEqual(len(clusters["A"][0]), 6)
+        clusters = self.state.get_clusters_by_symbol_orthogonal()
+        self.assertEqual(len(clusters["A"][0]), 5)
         self.assertEqual(len(clusters["K"][0]), 5)
-        self.assertIn((3, 3), clusters["A"][0])
-        self.assertNotIn((3, 3), clusters["K"][0])
 
     def test_overall_win_cap_clips_simultaneous_cluster_payout(self):
         self.state.config.wincap = 10.0
@@ -131,7 +123,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.config.paytable = {(5, "A"): 5.0, (5, "K"): 8.0}
         self.state.win_manager.update_spinwin = lambda amount: None
         self.state.win_manager.tumble_win = 0
-        self.state.get_clusters_with_ordered_single_use_wilds = lambda: {
+        self.state.get_clusters_by_symbol_orthogonal = lambda: {
             "A": [[(0, 0)] * 5],
             "K": [[(0, 1)] * 5],
         }
@@ -169,7 +161,7 @@ class FeatureMechanicsTests(unittest.TestCase):
         self.state.config.paytable = {(5, "A"): 5.0}
         self.state.win_manager.update_spinwin = lambda amount: None
         self.state.win_manager.tumble_win = 0
-        self.state.get_clusters_with_ordered_single_use_wilds = lambda: {"A": [[(0, 0)] * 5]}
+        self.state.get_clusters_by_symbol_orthogonal = lambda: {"A": [[(0, 0)] * 5]}
 
         class FakeSymbol:
             explode = False
@@ -426,9 +418,9 @@ class FeatureMechanicsTests(unittest.TestCase):
         mode.add_force_key("scatter")
         mode.lock_force_keys()
         self.assertIsInstance(mode.get_force_keys(), list)
-        mode.add_force_key("wild")
+        mode.add_force_key("skull")
         mode.lock_force_keys()
-        self.assertEqual(mode.get_force_keys(), ["scatter", "wild"])
+        self.assertEqual(mode.get_force_keys(), ["scatter", "skull"])
 
     def test_sdk_paytable_uses_rgs_tenth_unit_payout_increments(self):
         for (cluster_size, symbol), payout in self.state.config.paytable.items():
