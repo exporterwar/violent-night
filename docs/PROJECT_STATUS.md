@@ -27,7 +27,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Area | Status |
 |---|---|
 | Authoritative owner-approved rules | Complete |
-| Python diagnostic engine | Rules/evaluator migrated to the eight-symbol V1 inventory; WILD is rejected and SKULL winning clusters fail closed. The repository reels remain legacy and the simulator now rejects them, so no V1 paid-mode simulation can run yet. |
+| Python diagnostic engine | Rules/evaluator enforce the eight-symbol V1 inventory, reject WILD and fail closed on every winning paying cluster because no V1 numeric paytable is approved. Reel loading rejects legacy strips. Bonus Chaser and legacy Super Spin modes have been removed from V1 paid-mode and simulation code. |
 | Python math tests | Actions run `48789103605` passed all 105 unit tests on commit `a0f889e266ca7f0e883dadc7b6e01765e35472f7`. Includes no-WILD inventory, SKULL fail-closed behavior, legacy-reel rejection and 9 independent exact-LUT audit tests. This is not full Python/SDK runtime parity. |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
@@ -64,7 +64,7 @@ Those figures describe the legacy WILD-era candidate strips and must not be used
 - Added `math/src/violent_night/lut_audit.py`, an independent integer-arithmetic verifier for final LUT/book row IDs, payout equality, uint64 limits and exact per-mode RTP. Its 9 synthetic tests pass; no production books/LUTs exist yet.
 - Replaced the old six-paying-symbol reel builder with a structural builder that requires explicit counts for all seven paying symbols plus Scatter. It does not supply defaults or approve any count vector.
 - Disabled the old six-symbol pilot and search because they fixed WILD=3 and SCATTER=2.
-- Marked the SDK SKULL paytable as an unapproved placeholder; its numeric values remain unchanged and must not be used for calibration.
+- Marked the SDK's existing six-symbol payout tiers and SKULL tiers as unapproved; none may be used for calibration. Python `DEFAULT_RULES` now has an empty paytable and raises on any winning paying cluster until approved tiers are supplied.
 - Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved; Actions #167 passed all three jobs with simulation steps skipped.
 - Actions run `48789103605` passed 105 unit tests. Actions run `48789103583` passed all three mode jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics because approved numeric calibration inputs and Python/SDK parity are still missing. The new independent `violent_night.lut_audit` checker verifies row-by-row book/LUT IDs and payouts, uint64 bounds, and exact 96.5% RTP using integer arithmetic. Synthetic tests are not production LUT evidence.
 

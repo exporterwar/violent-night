@@ -78,7 +78,7 @@ The target is within Stake Engine's documented 96.0%–96.7% mode RTP acceptance
 ## 4. Required calibration sequence
 
 1. **Freeze the rules and inventory.** Confirm all eight symbol codes in Python, SDK config, reels, event payloads and frontend configuration. Remove every WILD-era fixture and behavior. Verify SCATTER never pays and SKULL never substitutes.
-2. **Resolve numeric design inputs.** Obtain owner approval for SKULL cluster payout tiers and BR0/FR0 starting stop counts. Confirm whether the existing six-symbol payout tiers remain provisional candidates or need redesign. No production math generation before these inputs are approved.
+2. **Resolve numeric design inputs.** Obtain owner approval for all seven paying-symbol cluster payout tiers, with SKULL ranked above RAVEN, and BR0/FR0 starting stop counts. The existing six-symbol tiers and the current SKULL placeholder are stale/unapproved and must not be carried forward without explicit approval. No production math generation before these inputs are approved.
 3. **Build candidate strips.** Generate deterministic BR0 and FR0 strips from approved integer count vectors. Record the count vector, strip length, seed/version and ordered strip hash. Validate all symbols, exact counts, seven reels, stop boundaries and circular adjacency.
 4. **Align Python and pinned SDK.** Match cluster membership, row-major ordering, simultaneous removal, gravity/refill, unique Scatter lifecycle, connection ordering, multiplier progression, retriggers and max-win stopping. Run fixed edge cases plus seeded random-board parity. No Wild code paths or fixtures remain in V1 tests.
 5. **Validate book semantics.** For every mode, inspect complete generated book events and payoutMultiplier. Verify mode cost is charged once, the 50×/100× buys award exactly ten Free Spins, and no forced-distribution quota is mistaken for natural probability.
@@ -102,14 +102,14 @@ A Monte Carlo confidence interval is a diagnostic of the candidate generation pr
 
 ## 6. Current blockers — do not bypass
 
-- Owner-approved SKULL paytable tiers do not exist yet.
+- Owner-approved numeric payout tiers for all seven paying symbols do not exist yet; all existing tiers are stale/unapproved.
 - Owner-approved SKULL starting stop counts / weights do not exist yet.
 - Current BR0/FR0 are legacy WILD-era strips and contain no SKULL.
-- Python rules/evaluator now enforce seven paying symbols plus Scatter, reject WILD and fail closed on a winning SKULL cluster until numeric tiers are approved. The Python simulator rejects the current legacy BR0/FR0 strips, which still contain WILD and omit SKULL.
+- Python rules/evaluator enforce seven paying symbols plus Scatter, reject WILD and fail closed on every winning paying cluster until numeric tiers are approved. The Python simulator rejects legacy BR0/FR0 strips, which still contain WILD and omit SKULL. Bonus Chaser and legacy Super Spin modes have been removed from V1 paid-mode/simulation code.
 - The old six-symbol calibration pilot/search remain disabled because they hard-coded WILD=3, SCATTER=2 and six paying symbols. The replacement structural reel builder requires explicit counts for all eight V1 symbols, but it does not approve or recommend any count vector. The Python engine migration has passed 96 unit tests; this does not yet establish SDK runtime parity.
-- SDK config still contains numeric SKULL placeholder values; its comment now explicitly marks them unapproved. They must not be used for calibrated simulation, LUT generation or publishing.
+- SDK config still contains legacy numeric tiers for the six original symbols and a numeric SKULL placeholder; none are owner-approved and none may be used for calibrated simulation, LUT generation or publishing. Python `DEFAULT_RULES.paytable` is now empty and every winning paying cluster fails closed.
 - The latest recorded pinned SDK runtime failure is the unregistered legacy symbol `W` during Base Game board generation.
-- No current V1 weighted LUTs or verified 96.5% mode results exist. Math Simulation Validation run `48789103583` passed its three jobs with diagnostics explicitly skipped; this is not an RTP result. The independent exact book/LUT audit tool passed its 9 synthetic integer-arithmetic and row-alignment tests in Math Engine Tests run `48789103605` (105 total unit tests).
+- No current V1 weighted LUTs or verified 96.5% mode results exist. Math Simulation Validation run `48790336417` passed its three jobs with diagnostics explicitly skipped; this is not an RTP result. The independent exact book/LUT audit tool's synthetic integer-arithmetic and row-alignment tests remain included in the 102 passing unit tests from Math Engine Tests run `48790336353`.
 
 Do not change strips by replacing W with SKULL, do not treat the existing 2×-RAVEN SKULL table as approved, and do not generate/publish books or LUTs until the owner-approved numeric inputs and parity gates are complete.
 
