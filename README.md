@@ -2,7 +2,7 @@
 
 A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 
-> **Current status: NOT PUBLISHABLE.** The owner-approved V1 rules are in `docs/OWNER_APPROVED_RULESET.md`. The SKULL/no-WILD amendment is authoritative, but the Python math, canonical SDK adapter, paytable and reel strips have not completed migration. The latest inspected Stake Engine runtime workflows (#245 and #247; #247 commit `9be875dd62faab35260e30a468561433d273ac32`) failed on the first Base Game round with `ValueError: Symbol 'W' is not registered`: the canonical reels still contain legacy WILD code. The 96.5% RTP remains a target, not a verified result. No final weighted LUT/books, production RGS integration, Studio upload or acceptance is claimed.
+> **Current status: NOT PUBLISHABLE.** The owner-approved V1 rules are in `docs/OWNER_APPROVED_RULESET.md`. The exact paytable is recorded in `docs/OWNER_MATH_INPUTS.md`; the Python math, canonical SDK adapter and reel strips have not completed migration. The latest inspected Stake Engine runtime workflows (#245 and #247; #247 commit `9be875dd62faab35260e30a468561433d273ac32`) failed on the first Base Game round with `ValueError: Symbol 'W' is not registered`: the canonical reels still contain legacy WILD code. The 96.5% RTP remains a target, not a verified result. No final weighted LUT/books, production RGS integration, Studio upload or acceptance is claimed.
 
 ## Approved V1 gameplay parameters
 
@@ -13,7 +13,7 @@ A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 | Paying symbols | A, K, Q, J, MASK, RAVEN, SKULL |
 | Feature symbol | SCATTER only; non-paying |
 | WILD | Removed from V1; no substitution behavior |
-| SKULL | Ordinary paying symbol; highest-paying, above RAVEN; exact numeric tiers and starting weight remain uncalibrated |
+| SKULL | Ordinary paying symbol; highest-paying, above RAVEN; exact approved tiers are recorded in `docs/OWNER_MATH_INPUTS.md`; reel weight remains uncalibrated |
 | Cascades | Evaluate all qualifying clusters together; remove winning positions simultaneously; gravity/refill; repeat until no win |
 | Natural Bonus | 4+ unique Scatters across one Base spin and its cascades → 10 Free Spins |
 | Regular Bonus Buy | 50× base bet → 10 Free Spins |
@@ -28,7 +28,7 @@ A 7×7 Cluster Pays slot-game project targeting Stake Engine.
 ## Current blockers
 
 1. **Symbol migration:** canonical BR0/FR0 strips still contain legacy `W` and do not contain SKULL. They are stale and must not be used for V1 math or publishing.
-2. **Paytable and weights:** SKULL payout tiers and starting weight are unspecified. Do not invent values or copy the removed WILD weight.
+2. **Paytable and weights:** exact 77-entry paytable is owner-approved in `docs/OWNER_MATH_INPUTS.md`; preserve it exactly. BR0/FR0 symbol counts and reel weights remain pending. Do not copy the removed WILD weight.
 3. **Runtime:** latest inspected SDK runtime failed before completing a real Base Game round; see `stake-upload/VALIDATION_STATUS.md`.
 4. **Python↔SDK parity:** cluster ordering, cascade lifecycle, Scatter identity/counting, multiplier progression and event metadata require deterministic parity tests.
 5. **RTP:** no accepted weighted LUT exists. Monte Carlo diagnostics are not proof of theoretical RTP. Each paid mode must independently meet the 96.5% target using final integer LUT weights.
