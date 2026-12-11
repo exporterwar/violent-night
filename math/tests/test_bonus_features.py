@@ -38,7 +38,7 @@ class BonusFeatureTests(unittest.TestCase):
 
     def test_super_free_spins_starts_at_two_x_and_first_connection_pays(self):
         paid, updated = settle_bonus_connections(
-            self.cascades((1, 2)), start_bonus_features("super_free_spins")
+            self.cascades((100, 200)), start_bonus_features("super_free_spins")
         )
         self.assertEqual(paid, 10)
         self.assertEqual(updated.multiplier, 8)
@@ -66,8 +66,8 @@ class BonusFeatureTests(unittest.TestCase):
         feature = BonusFeatureState(512, 9, "super_free_spins")
         tracker = BonusConnectionTracker(feature, payout_cap_x=150.0)
         wins = (
-            Win("K", (Position(0, 1),), 5, 0.20),
-            Win("A", (Position(0, 0),), 5, 0.20),
+            Win("K", (Position(0, 1),), 5, 20),
+            Win("A", (Position(0, 0),), 5, 20),
         )
 
         step_payout, should_stop = tracker.settle_step(wins)
@@ -85,7 +85,7 @@ class BonusFeatureTests(unittest.TestCase):
             BonusFeatureState(4, 2, "natural_bonus"),
             payout_cap_x=3.0,
         )
-        win = Win("A", (Position(0, 0),), 5, 1.0)
+        win = Win("A", (Position(0, 0),), 5, 100)
 
         step_payout, should_stop = tracker.settle_step((win,))
 
