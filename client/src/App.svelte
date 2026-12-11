@@ -5,14 +5,14 @@
   let isSpinning = false;
   // V1 display inventory only; this visual demo is not connected to RGS math.
   const symbols = [
-    { id: 'SKULL', icon: '☠', name: 'Skull', tone: 'bone' },
-    { id: 'RAVEN', icon: '🩸', name: 'Raven', tone: 'crimson' },
-    { id: 'MASK', icon: '🎭', name: 'Mask', tone: 'violet' },
+    { id: 'SKULL', icon: '☠', name: 'Skull', tone: 'skull' },
+    { id: 'RAVEN', icon: '🐦‍⬛', name: 'Raven', tone: 'raven' },
+    { id: 'MASK', icon: '🎭', name: 'Mask', tone: 'mask' },
     { id: 'J', icon: '✦', name: 'J', tone: 'gold' },
     { id: 'Q', icon: '🐻', name: 'Q', tone: 'steel' },
     { id: 'K', icon: '♜', name: 'K', tone: 'ember' },
     { id: 'A', icon: '𖤐', name: 'A', tone: 'ice' },
-    { id: 'SCATTER', icon: '☄', name: 'Scatter', tone: 'crimson' }
+    { id: 'SCATTER', icon: '☄', name: 'Scatter', tone: 'scatter' }
   ];
   let board = Array.from({ length: 49 }, (_, i) => symbols[(i * 5 + Math.floor(i / 7) * 3 + 1) % symbols.length]);
   const initialBoard = [...board];
