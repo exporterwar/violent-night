@@ -16,8 +16,8 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Python Math Engine Tests | PASS | Actions #166, commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f; 89 tests. |
-| Math Simulation Validation | PASS — diagnostic only | Actions #139, same commit; Base, Bonus Buy and Super Free Spins jobs all passed. Samples: 10,000 / 2,500 / 2,500. |
+| Python Math Engine Tests | PASS — unit suite only | Actions #192, commit `84e00f67dcdbf64234ae673c567d1a5078e159a9`; 99 tests, including eight-symbol structural calibration tests. Core gameplay evaluator/rules still contain WILD-era assumptions, so this is not full V1 parity. |
+| Math Simulation Validation | GATED — no current V1 simulation evidence | Legacy Actions #139 used WILD-era rules/strips and is not valid V1 evidence. Workflow #167 now skips diagnostics until numeric V1 calibration inputs and Python/SDK parity are approved. |
 | Pinned Stake Engine SDK Runtime | FAIL — latest inspected run | Actions #247 on commit `9be875dd62faab35260e30a468561433d273ac32` reproduced the real Base Game round failure: `ValueError: Symbol 'W' is not registered`. Configuration/compile/state/repeat checks passed; the actual Base round failed. Actions #245 also failed for the same missing symbol. Earlier Actions #196 PASS applies to older pre-amendment code only. |
 | SDK adapter / optimization / parity tests | PASS | Actions #196; 42 tests, including 3+ Scatter, all-mode multiplier preservation and 10M configuration. |
 | Client visual demo build | PASS — not RGS integration | Actions #8; compilation only. |
@@ -25,6 +25,15 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 | Full generated-book/event parity | PENDING | Fixed/seeded board tests are partial; full lifecycle and event metadata parity are not proven. |
 | RGS staging / wallet / reconnect | PENDING | Not validated in provider staging. |
 | Studio upload/acceptance | NOT DONE | No final package uploaded. |
+
+## V1 calibration tooling update — 2026-12-11
+
+- Added `docs/MATH_CALIBRATION_PLAN.md`; it separates reel-strip symbol probabilities from Stake RGS lookup-table outcome weights and defines the exact integer 96.5% RTP condition for each paid mode.
+- The structural candidate-strip builder now requires an explicit complete vector for A, K, Q, J, MASK, RAVEN, SKULL and S. It supplies no production counts or assumed strip length.
+- The old six-paying-symbol pilot and search are disabled because they hard-coded WILD=3 and SCATTER=2.
+- The SDK's numeric SKULL paytable values remain in source as a placeholder but are now explicitly marked UNAPPROVED. They are not authorized for math generation.
+- Math Engine Tests #192 passed 99 tests. This is limited unit-test evidence; the gameplay engine itself is not yet migrated to no-WILD/SKULL V1.
+- The Math Simulation Validation workflow is gated off for future runs. No current V1 Monte Carlo or weighted-LUT RTP is claimed.
 
 ## Exact RTP calculation
 
