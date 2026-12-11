@@ -42,7 +42,7 @@ class RulesTests(unittest.TestCase):
         ))
 
     def test_rules_reject_float_paytable_amounts(self):
-        invalid = replace(DEFAULT_RULES, paytable=(("A", ((5, 20),)),))
+        invalid = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
         with self.assertRaisesRegex(ValueError, "integer hundredths"):
             invalid.validate()
 
@@ -57,7 +57,7 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(payout_for("SCATTER", 20), 0)
 
     def test_custom_test_paytable_can_exercise_payout_function(self):
-        test_rules = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
+        test_rules = replace(DEFAULT_RULES, paytable=(("A", ((5, 20),)),))
         self.assertEqual(payout_hundredths_for("A", 5, test_rules), 20)
         self.assertEqual(payout_for("A", 5, test_rules), .20)
         self.assertEqual(payout_for("A", 4, test_rules), 0)
