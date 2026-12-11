@@ -88,10 +88,6 @@ def read_lut_csv(path: str | Path) -> tuple[LutRow, ...]:
             if simulation_id in seen_ids:
                 raise ValueError(f"duplicate simulation id in LUT: {simulation_id}")
             seen_ids.add(simulation_id)
-            if payout % 10 != 0:
-                raise ValueError(
-                    f"LUT line {line_number} payout must be a 0.10x increment in hundredths"
-                )
             rows.append(LutRow(simulation_id, weight, payout))
     if not rows:
         raise ValueError("LUT contains no outcome rows")
@@ -149,8 +145,6 @@ def read_book_jsonl(path: str | Path) -> tuple[BookRow, ...]:
             raise ValueError(f"book line {line_number} id is outside uint64")
         if not 0 <= payout <= UINT64_MAX:
             raise ValueError(f"book line {line_number} payoutMultiplier is outside uint64")
-        if payout % 10 != 0:
-            raise ValueError(f"book line {line_number} payoutMultiplier is not a 0.10x increment")
         if not isinstance(record["events"], list):
             raise ValueError(f"book line {line_number} events must be a list")
         if simulation_id in seen_ids:
