@@ -1,6 +1,6 @@
 # VIOLENT NIGHT V1 — Owner math-input approval sheet
 
-Status: **PENDING OWNER INPUT — NOT APPROVED FOR CALIBRATION**
+Status: **PAYTABLE APPROVED; REEL DISTRIBUTION AND STRIP INPUTS PENDING — NOT APPROVED FOR CALIBRATION**
 Authority: `docs/OWNER_APPROVED_RULESET.md`
 Scope: numeric paytable and reel-strip distribution inputs only. This sheet does not alter the approved gameplay rules and does not certify RTP.
 
@@ -10,31 +10,53 @@ Scope: numeric paytable and reel-strip distribution inputs only. This sheet does
 - Do not infer SKULL values from RAVEN, symbol rank, or the removed WILD.
 - Do not infer reel counts from the old 95-stop strips.
 - A blank, placeholder, or "TBD" is not an approval.
+- The owner has approved the exact reference-derived paytable in Section 2 only; this does not approve Sections 3–5.
 - No production strip generation, simulation, book generation, LUT optimization, or publishing is authorized until every required input below is completed and explicitly approved.
 - Any later change to an approved value requires a new dated approval and a new calibration run.
 
-## 2. Numeric cluster paytable — owner input required
+## 2. Numeric cluster paytable — COPIED FROM USER-SUPPLIED SUGAR RUSH REFERENCE
 
-Gameplay rules already approved: seven paying symbols; minimum cluster size 5; SKULL ranks above RAVEN; SCATTER does not pay; no WILD substitution.
+**Paytable decision: APPROVED BY OWNER for VIOLENT NIGHT V1.** Copy only the reference paytable values; do not copy any other Sugar Rush feature or gameplay rule.
 
-For each paying symbol, supply a complete tier schedule covering every cluster size from 5 through 49 without gaps or overlaps. Each tier must specify an inclusive minimum size, inclusive maximum size, and payout in base-bet multiples. The Stake publishing format requires payouts in 0.10× increments; confirm values are representable in that format.
+Reference denomination: **$0.20 base bet**. The dollar amounts below are the exact displayed payouts at that bet. The corresponding payout multipliers are calculated as displayed payout / $0.20. Store the multipliers in Stake's hundredths-of-base-bet representation (0.01× precision); do not round them to 0.10× increments.
 
-| Paying symbol | Tier schedule (cluster-size range → payout ×) | Owner approval |
-|---|---|---|
-| A | PENDING | PENDING |
-| K | PENDING | PENDING |
-| Q | PENDING | PENDING |
-| J | PENDING | PENDING |
-| MASK | PENDING | PENDING |
-| RAVEN | PENDING | PENDING |
-| SKULL | PENDING — must rank above RAVEN | PENDING |
+Symbol mapping, in descending payout order:
+- Pink orb → SKULL
+- Orange heart → RAVEN
+- Purple jelly → MASK
+- Green star → J
+- Red bear → Q
+- Purple bear → K
+- Orange bear → A
 
-Required validation before acceptance:
-- Every cluster size 5–49 maps to exactly one payout for each paying symbol.
-- Payouts are non-negative and valid in Stake's integer-hundredths representation.
-- The SKULL schedule ranks above RAVEN as specified by the owner; do not assume a particular numeric ratio.
-- SCATTER has no payout entry.
-- No WILD or CHASER payout entry exists.
+| Cluster size | SKULL | RAVEN | MASK | J | Q | K | A |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | $0.20 (1.00×) | $0.15 (0.75×) | $0.10 (0.50×) | $0.08 (0.40×) | $0.06 (0.30×) | $0.05 (0.25×) | $0.04 (0.20×) |
+| 6 | $0.30 (1.50×) | $0.20 (1.00×) | $0.15 (0.75×) | $0.10 (0.50×) | $0.08 (0.40×) | $0.06 (0.30×) | $0.05 (0.25×) |
+| 7 | $0.35 (1.75×) | $0.25 (1.25×) | $0.20 (1.00×) | $0.15 (0.75×) | $0.10 (0.50×) | $0.08 (0.40×) | $0.06 (0.30×) |
+| 8 | $0.40 (2.00×) | $0.30 (1.50×) | $0.25 (1.25×) | $0.20 (1.00×) | $0.15 (0.75×) | $0.10 (0.50×) | $0.08 (0.40×) |
+| 9 | $0.50 (2.50×) | $0.40 (2.00×) | $0.30 (1.50×) | $0.25 (1.25×) | $0.20 (1.00×) | $0.15 (0.75×) | $0.10 (0.50×) |
+| 10 | $1.00 (5.00×) | $0.80 (4.00×) | $0.60 (3.00×) | $0.40 (2.00×) | $0.30 (1.50×) | $0.25 (1.25×) | $0.20 (1.00×) |
+| 11 | $1.50 (7.50×) | $1.20 (6.00×) | $0.90 (4.50×) | $0.60 (3.00×) | $0.50 (2.50×) | $0.40 (2.00×) | $0.30 (1.50×) |
+| 12 | $3.00 (15.00×) | $2.50 (12.50×) | $2.00 (10.00×) | $1.00 (5.00×) | $0.70 (3.50×) | $0.60 (3.00×) | $0.50 (2.50×) |
+| 13 | $7.00 (35.00×) | $6.00 (30.00×) | $4.00 (20.00×) | $2.00 (10.00×) | $1.60 (8.00×) | $1.20 (6.00×) | $1.00 (5.00×) |
+| 14 | $14.00 (70.00×) | $12.00 (60.00×) | $8.00 (40.00×) | $4.00 (20.00×) | $3.00 (15.00×) | $2.40 (12.00×) | $2.00 (10.00×) |
+| 15+ | $30.00 (150.00×) | $20.00 (100.00×) | $12.00 (60.00×) | $8.00 (40.00×) | $6.00 (30.00×) | $5.00 (25.00×) | $4.00 (20.00×) |
+
+All cluster sizes 15 through 49 use the single 15+ tier. No interpolation or extra tiers are permitted.
+
+Paytable-only scope:
+- Copy the payout table and symbol mapping above, nothing else from Sugar Rush.
+- Do not copy its multiplier-spots feature, Super Scatter, free-spin awards, special bets, bonus-buy prices, or any other mechanic.
+- Keep all already-approved VIOLENT NIGHT gameplay rules unchanged.
+- The $0.20 reference bet is the denomination used to transcribe/normalize this table; the user's minimum base bet is $0.20.
+
+Validation before this paytable can be used in production:
+- Each symbol has exactly 11 payout tiers: sizes 5–14 and 15+.
+- Each multiplier equals the displayed USD payout divided by $0.20 and is exactly representable to two decimal places.
+- SKULL payout is above RAVEN, followed by MASK, J, Q, K, A.
+- SCATTER has no payout entry; no WILD or CHASER payout entry exists.
+- This paytable decision does not approve BR0/FR0 distributions or strip ordering, and does not certify 96.5% RTP.
 
 ## 3. BR0 starting reel-stop counts — owner input required
 
@@ -80,10 +102,11 @@ No scatter spacing or adjacency rule is assumed by this sheet.
 
 - Approver: **PENDING**
 - Approval date (UTC): **PENDING**
-- Approved paytable version / identifier: **PENDING**
+- Approved paytable version / identifier: **V1-SUGAR-RUSH-PAYTABLE-COPY-0.20 — approved in this sheet**
 - Approved BR0 distribution version / identifier: **PENDING**
 - Approved FR0 distribution version / identifier: **PENDING**
-- Explicit approval statement covering Sections 2–5: **PENDING**
+- Explicit approval statement covering Section 2 (paytable only): **APPROVED**
+- Explicit approval statement covering Sections 3–5 (BR0/FR0 counts and strip construction): **PENDING**
 
 ## 7. Post-approval validation gates
 
@@ -98,4 +121,4 @@ After explicit approval, and not before:
 7. Independently verify each final weighted LUT with integer arithmetic against its mode cost and the 96.5% target.
 8. Preserve all source hashes, SDK pin, seeds, run parameters, books, LUTs, optimizer logs, and audit outputs.
 
-**Current decision:** all numeric paytable tiers, BR0/FR0 counts, and strip-ordering inputs remain unapproved. The calibration gate must remain closed.
+**Current decision:** Section 2 paytable and symbol mapping are approved as an exact copy of the user-supplied reference at a $0.20 base bet. BR0/FR0 counts and strip-ordering inputs remain unapproved. The calibration gate must remain closed.
