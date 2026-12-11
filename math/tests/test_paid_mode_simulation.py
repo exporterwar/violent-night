@@ -4,24 +4,15 @@ from violent_night.simulation import SimulationMode, simulate_paid_mode
 
 
 class PaidModeSimulationTests(unittest.TestCase):
-    def test_base_mode_reproducible(self):
-        first = simulate_paid_mode(SimulationMode.BASE, 100, 456)
-        second = simulate_paid_mode(SimulationMode.BASE, 100, 456)
-        self.assertEqual(first, second)
-        self.assertEqual(first.total_wager_x, 100)
-        self.assertGreaterEqual(first.ci95_high, first.ci95_low)
-
-    def test_bonus_buy_uses_50x_denominator(self):
-        report = simulate_paid_mode("bonus_buy", 20, 789)
-        self.assertEqual(report.wager_per_round_x, 50)
-        self.assertEqual(report.total_wager_x, 1000)
-        self.assertEqual(report.bonus_rounds_triggered, 20)
-
-    def test_super_free_spins_uses_100x_denominator(self):
-        report = simulate_paid_mode("super_free_spins", 20, 790)
-        self.assertEqual(report.wager_per_round_x, 100)
-        self.assertEqual(report.total_wager_x, 2000)
-        self.assertEqual(report.bonus_rounds_triggered, 20)
+    def test_all_approved_modes_fail_closed_on_legacy_wild_reels(self):
+        for mode in (
+            SimulationMode.BASE,
+            SimulationMode.BONUS_BUY,
+            SimulationMode.SUPER_FREE_SPINS,
+        ):
+            with self.subTest(mode=mode):
+                with self.assertRaisesRegex(ValueError, "unknown symbols.*WILD"):
+                    simulate_paid_mode(mode, 1, 456)
 
     def test_legacy_super_spin_helpers_remain_separate(self):
         from violent_night.paid_modes import start_super_spin
