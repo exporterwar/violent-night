@@ -24,18 +24,26 @@ class RulesTests(unittest.TestCase):
         self.assertTrue(all(symbol.weight is None for symbol in DEFAULT_RULES.symbols))
         self.assertFalse(DEFAULT_RULES.calibration_approved)
 
-    def test_default_paytable_is_empty_until_owner_approval(self):
-        self.assertEqual(DEFAULT_RULES.paytable, ())
-        for symbol in ("A", "K", "Q", "J", "MASK", "RAVEN", "SKULL"):
-            with self.subTest(symbol=symbol):
-                with self.assertRaisesRegex(RuntimeError, "no owner-approved numeric paytable"):
-                    payout_for(symbol, 5)
+    def test_owner_approved_paytable_has_all_77_exact_entries(self):
+        self.assertEqual(len(DEFAULT_RULES.paytable), 7)
+        self.assertEqual(sum(len(tiers) for _, tiers in DEFAULT_RULES.paytable), 77)
+        self.assertEqual(payout_for("RAVEN", 5), .75)
+        self.assertEqual(payout_for("K", 5), .25)
+        self.assertEqual(payout_for("SKULL", 7), 1.75)
+        self.assertEqual(payout_for("A", 49), 20.0)
+        self.assertEqual(payout_for("SKULL", 49), 150.0)
+
+    def test_paytable_has_no_scatter_or_wild_entry(self):
+        symbols = {symbol_id for symbol_id, _ in DEFAULT_RULES.paytable}
+        self.assertEqual(symbols, {"A", "K", "Q", "J", "MASK", "RAVEN", "SKULL"})
+        self.assertNotIn("SCATTER", symbols)
+        self.assertNotIn("WILD", symbols)
 
     def test_nonwinning_cluster_and_scatter_return_zero(self):
         self.assertEqual(payout_for("A", 4), 0)
         self.assertEqual(payout_for("SCATTER", 20), 0)
 
-    def test_test_only_paytable_can_exercise_payout_function(self):
+    def test_custom_test_paytable_can_exercise_payout_function(self):
         test_rules = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
         self.assertEqual(payout_for("A", 5, test_rules), .20)
         self.assertEqual(payout_for("A", 4, test_rules), 0)
