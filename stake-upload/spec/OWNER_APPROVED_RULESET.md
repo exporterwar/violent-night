@@ -1,6 +1,6 @@
 # VIOLENT NIGHT — Owner-approved V1 ruleset
 
-Status: owner-approved gameplay decisions consolidated on 2026-12-10.
+Status: owner-approved gameplay decisions consolidated on 2026-12-10; symbol-inventory amendment recorded 2026-12-11.
 Scope: gameplay specification only. This document is authoritative over older provisional notes where they conflict. It does not certify math, RTP, SDK compatibility, or publishing readiness.
 
 ## 1. Game and board
@@ -14,19 +14,21 @@ Scope: gameplay specification only. This document is authoritative over older pr
 - Continue cascades until the board has no winning cluster. No arbitrary cascade-count cap.
 - Calculate payouts from the board before removal.
 - Multiple clusters in one evaluation are separate connection events for multiplier progression; process their connection payouts from lowest base payout to highest, while removing all winning positions simultaneously.
+- Deterministic connection tie-break uses the canonical row-major grid index (0-based: row × 7 + column); sort each connection's positions by this index before lexicographical comparison.
 - Free Spins use the same cascade mechanics.
 
 ## 2. Symbol inventory
 
 Exactly eight symbol types:
-- Paying: A, K, Q, J, MASK, RAVEN.
-- Feature: WILD, SCATTER.
+- Paying: A, K, Q, J, MASK, RAVEN, SKULL.
+- Feature: SCATTER only.
+- WILD is removed from V1 and must not appear in gameplay, reels, paytables, math files, books, LUTs or frontend controls.
+- SKULL is a normal paying symbol; it does not substitute for other symbols and has no Wild behavior.
+- SCATTER does not pay.
 - No CHASER symbol exists. Bonus Chaser is deferred to V2 and is not part of V1.
-- WILD substitutes for all six paying symbols, but never Scatter; it has no standalone payout.
-- A Wild position may contribute to only one winning cluster in a board evaluation.
-- Scatter does not pay and is not substituted by Wild.
 - Scatters are generated as part of the weighted symbol distribution; there is no fixed number per 7×7 board.
-- Provisional starting weights: A 10, K 12, Q 14, J 16, MASK 18, RAVEN 20, WILD 3, SCATTER 2 (sum 95). These are not RTP-calibrated or final certified probabilities.
+- SKULL is the highest-paying symbol and must rank above RAVEN in the paytable. The exact payout multipliers/cluster-size tiers and provisional starting weight are not yet specified; do not invent numeric values or copy the removed WILD's weight. Numeric paytable and weight calibration must be completed before math implementation and simulation.
+- Existing six-symbol paytable and all WILD-era reel weights/strips are stale for the amended inventory and must be rebuilt.
 
 ## 3. Natural Bonus
 
