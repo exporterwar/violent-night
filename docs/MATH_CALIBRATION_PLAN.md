@@ -1,6 +1,6 @@
 # VIOLENT NIGHT V1 — Math calibration and exact-RTP plan
 
-Status: design specification only. No production paytable, symbol weights, optimized LUTs, or RTP result are approved by this document.
+Status: design specification only. Exact V1 paytable is owner-approved in `docs/OWNER_MATH_INPUTS.md`; BR0/FR0 distributions and strip-order inputs remain unapproved. No production symbol weights, optimized LUTs, or RTP result are approved.
 Authority: `docs/OWNER_APPROVED_RULESET.md`.
 Pinned Math SDK: `engineio/math-sdk` commit `141b4e89065ac4400769709a919259a923430c4d`.
 Canonical game package: `stake-upload/math-sdk/games/violent_night/`.
@@ -30,7 +30,7 @@ For each reel (r), define integer stop counts (n_{r,s}) for each symbol (s), wit
 
 BR0 and FR0 are separate distributions and must be calibrated independently. Do not assume the existing 95-stop length must be retained. Do not transfer the old WILD count to SKULL. Do not infer SKULL's weight from its rank or payout.
 
-The currently inspected BR0 and FR0 files are legacy 95-stop strips. Each reel currently has A=10, K=12, Q=14, J=16, MASK=18, RAVEN=20, W=3, S=2 and SKULL=0. They are incompatible with the approved V1 inventory and are not valid calibration inputs.
+The currently inspected BR0 and FR0 files are legacy 95-stop strips. Each reel currently has A=10, K=12, Q=14, J=16, MASK=18, RAVEN=20, W=3, S=2 and SKULL=0. They are incompatible with the approved V1 inventory and are not valid calibration inputs. Do not replace W with SKULL or infer any new counts.
 
 ### B. RGS lookup-table outcome weights
 
@@ -48,7 +48,7 @@ A 10-million-round generated book is a finite candidate set for optimization; it
 
 ## 3. Exact weighted RTP condition
 
-Stake Engine payout values are integer hundredths of the base bet; the publishing verifier also requires payout values to be multiples of 10 (0.10× increments). Let:
+Stake Engine's published math-file format represents payout multipliers as integer hundredths of the base bet. The pinned SDK local verifier separately requires positive payouts to be multiples of 10 (0.10× increments). The exact approved paytable includes values that violate that local restriction; Studio/RGS acceptance is unconfirmed. See `docs/CUSTOM_MATH_FILE_COMPATIBILITY_PLAN.md` and `docs/OWNER_MATH_INPUTS.md`. Let:
 - (p_i) = integer payout multiplier in hundredths for outcome (i);
 - (w_i) = final integer LUT weight for outcome (i);
 - (W = sum_i w_i);
@@ -71,14 +71,14 @@ This equality must be checked using integer arithmetic, not floating-point round
 - Regular Bonus Buy: (c=50), target expected payout (48.25×) base bet.
 - Super Free Spins: (c=100), target expected payout (96.5×) base bet.
 
-Because the verifier requires (p_i) to be multiples of 10, write (p_i=10q_i). Exact 96.5% is arithmetically feasible only when (W) is divisible by (20 / gcd(20,c)): Base requires (W) divisible by 20; Bonus Buy requires (W) divisible by 2; Super Free Spins has no additional divisibility requirement. This is a necessary integer-feasibility condition, not a guarantee that the optimizer will find acceptable weights or volatility.
+The divisibility condition in the preceding sentence applies only to a hypothetical payout set restricted to multiples of 10. It must not be used as a constraint for the owner-approved hundredths paytable unless Stake confirms that the 0.10× restriction is mandatory for hosted acceptance. Exact RTP feasibility must be recalculated against the actual accepted payout representation and final integer weights.
 
-The target is within Stake Engine's documented 96.0%–96.7% mode RTP acceptance interval, but each mode must pass independently. Do not tune one mode's RTP by changing another mode's payout or cost.
+The target must be checked against Stake Engine's current documented mode RTP acceptance interval, and each mode must pass independently. This plan does not certify acceptance or achieved RTP. Do not tune one mode's RTP by changing another mode's payout or cost.
 
 ## 4. Required calibration sequence
 
 1. **Freeze the rules and inventory.** Confirm all eight symbol codes in Python, SDK config, reels, event payloads and frontend configuration. Remove every WILD-era fixture and behavior. Verify SCATTER never pays and SKULL never substitutes.
-2. **Resolve numeric design inputs.** Obtain owner approval for all seven paying-symbol cluster payout tiers, with SKULL ranked above RAVEN, and BR0/FR0 starting stop counts. The existing six-symbol tiers and the current SKULL placeholder are stale/unapproved and must not be carried forward without explicit approval. No production math generation before these inputs are approved.
+2. **Use the approved paytable; obtain reel inputs.** The exact 77-entry, seven-symbol, 11-tier paytable and symbol mapping are owner-approved in `docs/OWNER_MATH_INPUTS.md` at a $0.20 reference bet. Preserve every value exactly. Do not use legacy SDK paytable tiers or the numeric SKULL placeholder. BR0/FR0 starting stop counts, strip ordering, Scatter spacing constraints (if any), and deterministic seed remain pending owner input. No production math generation before these inputs and the compatibility gate are resolved.
 3. **Build candidate strips.** Generate deterministic BR0 and FR0 strips from approved integer count vectors. Record the count vector, strip length, seed/version and ordered strip hash. Validate all symbols, exact counts, seven reels, stop boundaries and circular adjacency.
 4. **Align Python and pinned SDK.** Match cluster membership, row-major ordering, simultaneous removal, gravity/refill, unique Scatter lifecycle, connection ordering, multiplier progression, retriggers and max-win stopping. Run fixed edge cases plus seeded random-board parity. No Wild code paths or fixtures remain in V1 tests.
 5. **Validate book semantics.** For every mode, inspect complete generated book events and payoutMultiplier. Verify mode cost is charged once, the 50×/100× buys award exactly ten Free Spins, and no forced-distribution quota is mistaken for natural probability.
@@ -102,12 +102,12 @@ A Monte Carlo confidence interval is a diagnostic of the candidate generation pr
 
 ## 6. Current blockers — do not bypass
 
-- Owner-approved numeric payout tiers for all seven paying symbols do not exist yet; all existing tiers are stale/unapproved.
+- Exact numeric payout tiers for all seven paying symbols are owner-approved in `docs/OWNER_MATH_INPUTS.md`; the pinned SDK verifier versus hosted Studio/RGS precision compatibility remains unresolved. Do not alter the approved table.
 - Owner-approved SKULL starting stop counts / weights do not exist yet.
 - Current BR0/FR0 are legacy WILD-era strips and contain no SKULL.
 - Python rules/evaluator enforce seven paying symbols plus Scatter, reject WILD and fail closed on every winning paying cluster until numeric tiers are approved. The Python simulator rejects legacy BR0/FR0 strips, which still contain WILD and omit SKULL. Bonus Chaser and legacy Super Spin modes have been removed from V1 paid-mode/simulation code.
 - The old six-symbol calibration pilot/search remain disabled because they hard-coded WILD=3, SCATTER=2 and six paying symbols. The replacement structural reel builder requires explicit counts for all eight V1 symbols, but it does not approve or recommend any count vector. The Python engine migration has passed 96 unit tests; this does not yet establish SDK runtime parity.
-- SDK config still contains legacy numeric tiers for the six original symbols and a numeric SKULL placeholder; none are owner-approved and none may be used for calibrated simulation, LUT generation or publishing. Python `DEFAULT_RULES.paytable` is now empty and every winning paying cluster fails closed.
+- SDK config still contains legacy numeric tiers for the six original symbols and a numeric SKULL placeholder; these are not the owner-approved paytable and must not be used for calibrated simulation, LUT generation or publishing. Python `DEFAULT_RULES.paytable` is empty and every winning paying cluster fails closed until the approved table is integrated through a verified compatible payout representation.
 - The latest recorded pinned SDK runtime failure is the unregistered legacy symbol `W` during Base Game board generation.
 - No current V1 weighted LUTs or verified 96.5% mode results exist. Math Simulation Validation run `48790336417` passed its three jobs with diagnostics explicitly skipped; this is not an RTP result. The independent exact book/LUT audit tool's synthetic integer-arithmetic and row-alignment tests remain included in the 102 passing unit tests from Math Engine Tests run `48790336353`.
 
