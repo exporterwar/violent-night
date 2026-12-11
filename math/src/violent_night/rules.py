@@ -1,7 +1,8 @@
 """Owner-approved VIOLENT NIGHT V1 rules.
 
-Gameplay rules are approved; paytable and reel-stop distributions remain
-provisional. Numeric symbol weights are deliberately unset until approved.
+The symbol inventory and gameplay structure are approved. Numeric paytable
+tiers and reel-stop distributions are not approved, so defaults are deliberately
+uncalibrated and fail closed when a paying cluster is evaluated.
 """
 from __future__ import annotations
 
@@ -33,14 +34,8 @@ class Rules:
     bonus_entry_multiplier: int
     bonus_buy_cost_x: int
     super_free_spins_cost_x: int
-    bonus_chaser_cost_x: int
     bonus_spins: int
     bonus_multiplier_cap: int
-    super_spin_1_multiplier: int
-    super_spin_2_multiplier: int
-    super_spin_1_cost_x: int
-    super_spin_2_cost_x: int
-    super_spin_multiplier_cap: int
     symbols: tuple[Symbol, ...]
     paytable: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
 
@@ -48,11 +43,10 @@ class Rules:
         locked = (
             self.rows, self.columns, self.minimum_cluster, self.max_win_x,
             self.target_rtp, self.bonus_entry_multiplier, self.bonus_buy_cost_x,
-            self.super_free_spins_cost_x, self.bonus_chaser_cost_x,
-            self.bonus_spins, self.bonus_multiplier_cap,
+            self.super_free_spins_cost_x, self.bonus_spins, self.bonus_multiplier_cap,
         )
-        if locked != (7, 7, 5, 50_000, 0.965, 1, 50, 100, 4, 10, 512):
-            raise ValueError("An owner-approved VIOLENT NIGHT parameter changed")
+        if locked != (7, 7, 5, 50_000, 0.965, 1, 50, 100, 10, 512):
+            raise ValueError("An owner-approved VIOLENT NIGHT V1 parameter changed")
         if self.cascade_limit is not None and self.cascade_limit < 1:
             raise ValueError("cascade_limit must be positive or None for unlimited")
         ids = [symbol.id for symbol in self.symbols]
@@ -88,34 +82,21 @@ class Rules:
                 raise ValueError("Stake SDK/RGS payouts must use 0.10x increments in hundredths")
 
 
-# The six existing paying-symbol tables remain provisional baselines.
-# SKULL is an approved paying symbol, but its numeric tiers are not approved.
-# All reel-stop weights are unset: no production distribution is implied.
+# No V1 numeric paytable or symbol weights are approved yet.
 DEFAULT_RULES = Rules(
-    version="v1-owner-approved-2026-12-11",
+    version="v1-owner-approved-2026-12-11-uncalibrated",
     rows=7, columns=7, minimum_cluster=5, cascade_limit=None,
     max_win_x=50_000, target_rtp=0.965,
     bonus_entry_multiplier=1, bonus_buy_cost_x=50,
-    super_free_spins_cost_x=100, bonus_chaser_cost_x=4,
-    bonus_spins=10, bonus_multiplier_cap=512,
-    # Historical Super Spin parameters retained only as legacy diagnostics.
-    super_spin_1_multiplier=32, super_spin_2_multiplier=128,
-    super_spin_1_cost_x=250, super_spin_2_cost_x=1000,
-    super_spin_multiplier_cap=512,
+    super_free_spins_cost_x=100, bonus_spins=10,
+    bonus_multiplier_cap=512,
     symbols=(
         Symbol("A", SymbolKind.PAY), Symbol("K", SymbolKind.PAY),
         Symbol("Q", SymbolKind.PAY), Symbol("J", SymbolKind.PAY),
         Symbol("MASK", SymbolKind.PAY), Symbol("RAVEN", SymbolKind.PAY),
         Symbol("SKULL", SymbolKind.PAY), Symbol("SCATTER", SymbolKind.SCATTER),
     ),
-    paytable=(
-        ("A", ((5,.20),(6,.30),(7,.5),(8,.7),(9,.90),(10,1.20),(12,1.80),(15,2.80),(20,5),(25,8),(30,12),(35,18),(40,28),(49,50))),
-        ("K", ((5,.3),(6,.4),(7,.6),(8,.8),(9,1),(10,1.4),(12,2.1),(15,3.2),(20,6),(25,9.5),(30,15),(35,22),(40,34),(49,60))),
-        ("Q", ((5,.30),(6,.5),(7,.7),(8,.90),(9,1.2),(10,1.6),(12,2.4),(15,3.8),(20,7),(25,11),(30,17),(35,26),(40,40),(49,75))),
-        ("J", ((5,.4),(6,.50),(7,.8),(8,1),(9,1.4),(10,1.9),(12,2.8),(15,4.4),(20,8),(25,13),(30,20),(35,30),(40,48),(49,90))),
-        ("MASK", ((5,.5),(6,.7),(7,1.0),(8,1.3),(9,1.8),(10,2.4),(12,3.6),(15,5.5),(20,10),(25,16),(30,25),(35,38),(40,60),(49,120))),
-        ("RAVEN", ((5,.60),(6,.9),(7,1.2),(8,1.7),(9,2.3),(10,3),(12,4.5),(15,7),(20,13),(25,21),(30,32),(35,50),(40,80),(49,160))),
-    ),
+    paytable=(),
 )
 DEFAULT_RULES.validate()
 
@@ -132,7 +113,7 @@ def payout_for(symbol_id: str, cluster_size: int, rules: Rules = DEFAULT_RULES) 
     tiers = dict(rules.paytable).get(symbol_id, ())
     if not tiers:
         raise RuntimeError(
-            f"{symbol_id} has no approved numeric paytable; refusing to simulate this winning cluster"
+            f"{symbol_id} has no owner-approved numeric paytable; refusing to simulate this winning cluster"
         )
     eligible = [amount for size, amount in tiers if size <= cluster_size]
     return eligible[-1] if eligible else 0.0

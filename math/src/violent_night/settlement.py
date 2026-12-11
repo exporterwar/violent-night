@@ -1,4 +1,4 @@
-"""Paid-mode accounting and cumulative win-cap settlement for VIOLENT NIGHT."""
+"""Paid-mode accounting and cumulative win-cap settlement for VIOLENT NIGHT V1."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,10 +11,6 @@ class PaidMode(str, Enum):
     BASE = "base"
     BONUS_BUY = "bonus_buy"
     SUPER_FREE_SPINS = "super_free_spins"
-    BONUS_CHASER = "bonus_chaser"
-    # Legacy modes retained until the owner confirms whether they remain in V1.
-    SUPER_SPIN_1 = "super_spin_1"
-    SUPER_SPIN_2 = "super_spin_2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,24 +23,16 @@ class Settlement:
     capped: bool
 
 
-def mode_wager(
-    mode: PaidMode,
-    rules: Rules = DEFAULT_RULES,
-    super_spin_1_cost_x: float | None = None,
-    super_spin_2_cost_x: float | None = None,
-) -> float:
-    """Return the paid-mode debit in base-bet units."""
+def mode_wager(mode: PaidMode, rules: Rules = DEFAULT_RULES) -> float:
+    """Return the approved V1 paid-mode debit in base-bet units."""
     costs = {
         PaidMode.BASE: 1.0,
         PaidMode.BONUS_BUY: float(rules.bonus_buy_cost_x),
         PaidMode.SUPER_FREE_SPINS: float(rules.super_free_spins_cost_x),
-        PaidMode.BONUS_CHASER: float(rules.bonus_chaser_cost_x),
-        PaidMode.SUPER_SPIN_1: float(rules.super_spin_1_cost_x if super_spin_1_cost_x is None else super_spin_1_cost_x),
-        PaidMode.SUPER_SPIN_2: float(rules.super_spin_2_cost_x if super_spin_2_cost_x is None else super_spin_2_cost_x),
     }
     cost = costs.get(mode)
     if cost is None or cost <= 0:
-        raise ValueError(f"unsupported or invalid paid mode: {mode}")
+        raise ValueError(f"unsupported or invalid V1 paid mode: {mode}")
     return cost
 
 
