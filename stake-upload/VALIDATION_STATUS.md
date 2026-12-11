@@ -1,6 +1,6 @@
 # VIOLENT NIGHT — Validation Status
 
-Last checked: 2026-12-10
+Last checked: 2026-12-11
 Working branch: feat/violent-night-clean-stake-package
 Canonical SDK candidate: stake-upload/math-sdk/games/violent_night/
 Pinned Math SDK: 141b4e89065ac4400769709a919259a923430c4d
@@ -59,6 +59,10 @@ Artifacts:
 - Base ID 16415288425, SHA-256 18778a315cb76550c784b4c942490ea5f4e7b01cd6beb5d58569c339c16725b3.
 - Regular Bonus Buy ID 16415758160, SHA-256 beafda76f9dbf2e2cf71372088ca75255de73878278089ad20f1dae391c83d08.
 - Super Free Spins ID 16416542937, SHA-256 fe33c3e95b49aaa964acef607a7a1bc837f4682baa6537cd0ca36fc53d290c1b.
+
+## Symbol inventory amendment — migration required
+
+Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11. Current code, paytable, reel strips and prior simulation artifacts still represent the old WILD inventory and are therefore stale for the amended game. SKULL paytable rank/tiers and starting weight remain unspecified; no symbol migration, new simulations, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
 
 ## Implemented owner decisions
 
