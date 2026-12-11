@@ -1,28 +1,28 @@
 # VIOLENT NIGHT — Open Technical Decisions
 
-The owner-approved V1 gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md). It is authoritative over older provisional notes. All gameplay decisions captured there are locked and must not be reopened as product questions.
+The owner-approved V1 gameplay specification is [OWNER_APPROVED_RULESET.md](OWNER_APPROVED_RULESET.md). Its gameplay decisions are locked and must not be reopened as product questions. Bonus Chaser is deferred to V2 and is not a V1 paid mode or release blocker.
 
 ## Remaining technical blockers
 
-### T-01. Player-controlled Bonus Chaser stop
-Chaser costs 4× base bet, persists through no-win boards, and ends only when the player disables it or its 10,000× payout cap is reached. Stake Engine math publication uses precomputed finite outcomes selected by RGS lookup-table weights. The pinned SDK/RGS contract has not been verified to support a paid feature whose outcome length and payout depend on a player stop decision. Do not publish a normal fixed Chaser mode or invent client-side settlement. Verify a supported choice/continuation mechanism first.
+### T-01. SKULL paytable and symbol distribution
+V1 has seven paying symbols (A, K, Q, J, MASK, RAVEN, SKULL) and one non-paying feature symbol (SCATTER). WILD is removed. SKULL is the highest-paying ordinary symbol, above RAVEN. Exact numeric cluster payout tiers and a starting SKULL weight have not been approved or calibrated. Do not invent values or transfer the removed WILD weight to SKULL. The old paytable and BR0/FR0 strips are stale and must not be used for V1 simulation or publishing.
 
-### T-02. Per-mode math and accounting
-Target RTP is 96.5%, not achieved. Regular Bonus Buy costs 50×; Super Free Spins costs 100×; Chaser costs 4×. Overall max win is 50,000× base bet; Chaser has a separate 10,000× base-bet payout cap. Generate discrete books and optimized LUTs; calculate exact RTP and max-win probability from final weights. Provisional reels, weights and paytable are not calibrated.
+### T-02. Per-mode math, RTP and accounting
+Target RTP is 96.5%, not achieved. Base costs 1×; Regular Bonus Buy costs 50×; Super Free Spins costs 100×. Overall max win is 50,000× base bet. Generate discrete books and optimized integer-weight LUTs only after the gameplay implementation and Python↔SDK parity are verified. Calculate exact theoretical RTP and max-win probability from final weights. Provisional reels, weights and paytable are not calibrated.
 
-### T-03. Pinned SDK runtime
-Verify exact interfaces in Math SDK `141b4e89065ac4400769709a919259a923430c4d` and Web SDK `1843d60cedb94b390e641b563f32ad64353bec5e` in an environment with source access. Run SDK-native lifecycle tests and official format checks.
+### T-03. Pinned SDK runtime and source parity
+Verify exact interfaces against Math SDK `141b4e89065ac4400769709a919259a923430c4d` and Web SDK `1843d60cedb94b390e641b563f32ad64353bec5e`. The latest inspected runtime workflow failed on the first Base Game round because the canonical reel strip still contains `W` after WILD registration was removed. Do not restore WILD or mechanically rename its reel stops to SKULL. Rebuild the symbol distribution only after the paytable/weight design is established.
 
-### T-04. Scatter parity
-Python tracks unique Scatters across the initial board and every cascade. Verify SDK parity for cumulative per-spin counts, reset between spins and post-cascade trigger timing.
+### T-04. Deterministic cluster ordering and Scatter parity
+Implement the approved canonical row-major position ordering (0-based grid index: row × 7 + column) consistently in Python and SDK. Verify unique Scatter identity across the initial board and all cascades, reset between spins, and evaluate Natural Bonus/retrigger conditions only after the relevant cascade chain completes.
 
 ### T-05. Event contract and frontend
-Map every emitted event to pinned Web SDK event types and handlers. Frontend must replay authoritative book events only.
+Map every emitted event to the pinned Web SDK event types and handlers. The frontend must replay authoritative book events only. Verify multiplier, Scatter, cascade and Free Spin event metadata against generated books; the current visual client is not a complete RGS integration.
 
 ### T-06. RGS staging and release
-Test authenticate, play, end-round, mode costs, reconnect/replay and wallet settlement in authorized staging. Verify `index.json`, per-mode LUT CSV and JSONL/Zstandard books before Studio submission.
+Test authenticate, play, end-round, approved mode costs, reconnect/replay and wallet settlement in authorized staging. Verify `index.json`, per-mode LUT CSV and JSONL/Zstandard books, payout hashes, integer weight totals and provider mode keys before Studio submission.
 
 ## Release gates
 - Never copy sample-game paytable, reels, quotas or mechanics.
 - Never claim RTP certification, exact rare-event probability, RGS compatibility, Studio acceptance or production readiness without reproducible evidence.
-- Resolve T-01 before including Chaser as a production paid mode.
+- Do not generate or publish books/LUTs until the amended V1 symbol inventory, paytable, reel distribution and Python↔SDK parity are verified.
