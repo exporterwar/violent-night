@@ -111,7 +111,11 @@ def build_candidate_reel_sets(
     This helper does not assert that the supplied inputs are owner-approved.
     """
     counts = validate_symbol_counts(symbol_counts, stops_per_reel)
-    if isinstance(max_attempts_per_reel, bool) or max_attempts_per_reel < 1:
+    if (
+        isinstance(max_attempts_per_reel, bool)
+        or not isinstance(max_attempts_per_reel, int)
+        or max_attempts_per_reel < 1
+    ):
         raise ValueError("max_attempts_per_reel must be a positive integer")
 
     bag = [
