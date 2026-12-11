@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 
-from violent_night.rules import DEFAULT_RULES, SymbolKind, payout_for
+from violent_night.rules import DEFAULT_RULES, SymbolKind, payout_for, payout_hundredths_for
 
 
 class RulesTests(unittest.TestCase):
@@ -27,11 +27,24 @@ class RulesTests(unittest.TestCase):
     def test_owner_approved_paytable_has_all_77_exact_entries(self):
         self.assertEqual(len(DEFAULT_RULES.paytable), 7)
         self.assertEqual(sum(len(tiers) for _, tiers in DEFAULT_RULES.paytable), 77)
+        self.assertEqual(payout_hundredths_for("RAVEN", 5), 75)
+        self.assertEqual(payout_hundredths_for("K", 5), 25)
+        self.assertEqual(payout_hundredths_for("SKULL", 7), 175)
         self.assertEqual(payout_for("RAVEN", 5), .75)
-        self.assertEqual(payout_for("K", 5), .25)
-        self.assertEqual(payout_for("SKULL", 7), 1.75)
         self.assertEqual(payout_for("A", 49), 20.0)
         self.assertEqual(payout_for("SKULL", 49), 150.0)
+
+    def test_paytable_stores_only_integer_hundredths(self):
+        self.assertTrue(all(
+            isinstance(amount, int) and not isinstance(amount, bool)
+            for _, tiers in DEFAULT_RULES.paytable
+            for _, amount in tiers
+        ))
+
+    def test_rules_reject_float_paytable_amounts(self):
+        invalid = replace(DEFAULT_RULES, paytable=(("A", ((5, 20),)),))
+        with self.assertRaisesRegex(ValueError, "integer hundredths"):
+            invalid.validate()
 
     def test_paytable_has_no_scatter_or_wild_entry(self):
         symbols = {symbol_id for symbol_id, _ in DEFAULT_RULES.paytable}
@@ -45,6 +58,7 @@ class RulesTests(unittest.TestCase):
 
     def test_custom_test_paytable_can_exercise_payout_function(self):
         test_rules = replace(DEFAULT_RULES, paytable=(("A", ((5, .20),)),))
+        self.assertEqual(payout_hundredths_for("A", 5, test_rules), 20)
         self.assertEqual(payout_for("A", 5, test_rules), .20)
         self.assertEqual(payout_for("A", 4, test_rules), 0)
 
