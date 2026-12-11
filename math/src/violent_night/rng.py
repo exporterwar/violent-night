@@ -71,12 +71,28 @@ def load_repository_reel_strips(
         tuple(SDK_SYMBOL_MAP.get(row[column].strip(), row[column].strip()) for row in rows)
         for column in range(rules.columns)
     )
-    known = {symbol.id for symbol in rules.symbols}
-    unknown = {symbol for strip in strips for symbol in strip} - known
-    if unknown:
-        raise ValueError(f"{reel_set} contains unknown symbols: {sorted(unknown)}")
+    return validate_reel_strips(strips, rules, reel_set)
+
+
+def validate_reel_strips(
+    reel_strips: Sequence[Sequence[str]],
+    rules: Rules = DEFAULT_RULES,
+    label: str = "candidate",
+) -> tuple[tuple[str, ...], ...]:
+    """Require a complete V1 inventory without assuming any numeric counts."""
+    if len(reel_strips) != rules.columns:
+        raise ValueError(f"{label} must contain exactly {rules.columns} reels")
+    strips = tuple(tuple(strip) for strip in reel_strips)
     if any(len(strip) < rules.rows for strip in strips):
-        raise ValueError(f"every {reel_set} reel must be at least {rules.rows} symbols long")
+        raise ValueError(f"every {label} reel must be at least {rules.rows} symbols long")
+    known = {symbol.id for symbol in rules.symbols}
+    present = {symbol for strip in strips for symbol in strip}
+    unknown = present - known
+    if unknown:
+        raise ValueError(f"{label} contains unknown symbols: {sorted(unknown)}")
+    missing = known - present
+    if missing:
+        raise ValueError(f"{label} is missing required V1 symbols: {sorted(missing)}")
     return strips
 
 

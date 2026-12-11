@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from violent_night.rng import ReelStripSampler, load_repository_reel_strips, make_symbol_drawer
+from violent_night.rng import ReelStripSampler, load_repository_reel_strips, make_symbol_drawer, validate_reel_strips
 from violent_night.rules import DEFAULT_RULES
 
 
@@ -11,6 +11,16 @@ class ReelStripSamplerTests(unittest.TestCase):
             with self.subTest(reel_set=reel_set):
                 with self.assertRaisesRegex(ValueError, "unknown symbols.*WILD"):
                     load_repository_reel_strips(reel_set)
+
+    def test_candidate_reels_must_contain_all_eight_v1_symbols(self):
+        incomplete = [("A", "K", "Q", "J", "MASK", "RAVEN", "SCATTER")] * 7
+        with self.assertRaisesRegex(ValueError, "missing required V1 symbols.*SKULL"):
+            validate_reel_strips(incomplete)
+
+    def test_candidate_reels_reject_wild_even_if_all_v1_symbols_are_present(self):
+        complete = [("A", "K", "Q", "J", "MASK", "RAVEN", "SKULL", "SCATTER", "WILD")] * 7
+        with self.assertRaisesRegex(ValueError, "unknown symbols.*WILD"):
+            validate_reel_strips(complete)
 
     def test_default_symbol_weights_are_unset_and_iid_sampler_fails_closed(self):
         self.assertTrue(all(symbol.weight is None for symbol in DEFAULT_RULES.symbols))
