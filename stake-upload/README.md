@@ -1,6 +1,6 @@
 # Stake Engine upload workspace
 
-<badge>NOT PUBLISHABLE</badge>
+**Status: NOT PUBLISHABLE.**
 
 This workspace is the canonical Stake Engine upload candidate for VIOLENT NIGHT V1. Current branch: `feat/violent-night-clean-stake-package`. Pinned Math SDK: `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d`; pinned Web SDK: `engineio/web-sdk@1843d60cedb94b390e641b563f32ad64353bec5e`.
 
