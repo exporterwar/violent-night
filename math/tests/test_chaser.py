@@ -16,14 +16,14 @@ class ChaserTests(unittest.TestCase):
             Win("A", (Position(0, index),), 5, payout)
             for index, payout in enumerate(payouts)
         )
-        steps = (CascadeStep(1, wins, (), grid, sum(payouts)),) if wins else ()
-        return CascadeResult(grid, steps, sum(payouts), grid, False, 0)
+        steps = (CascadeStep(1, wins, (), grid, sum(payouts) / 100.0),) if wins else ()
+        return CascadeResult(grid, steps, sum(payouts) / 100.0, grid, False, 0)
 
     def test_purchase_starts_fresh_at_one_x(self):
         self.assertEqual(start_chaser(), ChaserState())
 
     def test_first_connection_activates_then_second_pays_at_two_x(self):
-        paid, state = settle_chaser_connections(self.cascades((1, 2)), start_chaser())
+        paid, state = settle_chaser_connections(self.cascades((100, 200)), start_chaser())
         self.assertEqual(paid, 4)
         self.assertEqual(state.multiplier, 4)
         self.assertEqual(state.connection_count, 2)
@@ -46,7 +46,7 @@ class ChaserTests(unittest.TestCase):
 
     def test_chaser_cap_clips_last_connection_and_ends_feature(self):
         starting = ChaserState(True, 512, 8, CHASER_PAYOUT_CAP_X - 3)
-        paid, state = settle_chaser_connections(self.cascades((1,)), starting)
+        paid, state = settle_chaser_connections(self.cascades((100,)), starting)
         self.assertEqual(paid, 3)
         self.assertFalse(state.active)
         self.assertEqual(state.paid_win_x, CHASER_PAYOUT_CAP_X)
