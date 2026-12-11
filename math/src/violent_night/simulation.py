@@ -1,9 +1,8 @@
 """Seeded Monte Carlo diagnostics using canonical Stake SDK reels.
 
 The simulator mirrors independent per-reel stops, forced-Scatter feature entry
-boards for Bonus Buys, and strip-backed tumble refills. It remains diagnostic:
-provisional paytable/reels and weighted book/LUT optimization mean this is not
-RTP certification.
+boards for Bonus Buys, and strip-backed tumble refills. It is blocked until the
+owner-approved numeric paytable, reel-stop counts and Python/SDK parity exist.
 """
 from __future__ import annotations
 
@@ -19,13 +18,7 @@ from .bonus import detect_bonus_trigger, enter_bonus
 from .bonus_features import BonusConnectionTracker, start_bonus_features
 from .bonus_round import settle_bonus_spin
 from .cascade import resolve_cascades
-from .paid_modes import (
-    advance_super_spin_multiplier,
-    should_continue_super_spin,
-    start_bonus_buy,
-    start_super_free_spins,
-    start_super_spin,
-)
+from .paid_modes import start_bonus_buy, start_super_free_spins
 from .rng import ReelStripSampler
 from .rules import DEFAULT_RULES, Rules
 from .settlement import PaidMode, mode_wager, settle_win
@@ -35,8 +28,6 @@ class SimulationMode(str, Enum):
     BASE = "base"
     BONUS_BUY = "bonus_buy"
     SUPER_FREE_SPINS = "super_free_spins"
-    SUPER_SPIN_1 = "super_spin_1"
-    SUPER_SPIN_2 = "super_spin_2"
 
 
 BONUS_BUY_ENTRY_SCATTER_WEIGHTS = {4: 1, 5: 2, 6: 3, 7: 4}
@@ -80,7 +71,6 @@ class ModeSimulationReport:
     max_win_cap_hits: int
     bonus_rounds_triggered: int
     bonus_spins_played: int
-    super_spin_spins_played: int
     base_game_return_x: float
     free_spin_return_x: float
     feature_entry_board_return_x: float
@@ -174,39 +164,6 @@ def _run_bonus(
     return total_win - previous_win, spins_played, cascades_played
 
 
-def _run_super_spin(entry, mode, wager_x, rng, rules, reel_strips=None):
-    """Run the retained historical Super Spin diagnostic on BR0 strips."""
-    multiplier = entry.starting_multiplier
-    cumulative_win = 0.0
-    spins_played = 0
-    cascades_played = 0
-
-    while cumulative_win < rules.max_win_x:
-        sampler, board = _new_spin(rng, "BR0", rules, reel_strips)
-        result = resolve_cascades(
-            board,
-            rules=rules,
-            draw_symbols_for_column=sampler.refill_symbols_for_column,
-            payout_cap_x=max(0.0, rules.max_win_x - cumulative_win) / multiplier,
-        )
-        won_connection = bool(result.steps)
-        settled = settle_win(
-            mode, result.total_payout_x, wager_x,
-            multiplier=multiplier,
-            previous_round_win_x=cumulative_win,
-            rules=rules,
-        )
-        cumulative_win += settled.awarded_win_x
-        spins_played += 1
-        cascades_played += len(result.steps)
-
-        if not should_continue_super_spin(won_connection, cumulative_win, rules):
-            break
-        multiplier = advance_super_spin_multiplier(multiplier, won_connection, rules)
-
-    return cumulative_win, spins_played, cascades_played
-
-
 def _quantile(sorted_values: list[float], probability: float) -> float:
     if not sorted_values:
         return 0.0
@@ -224,8 +181,6 @@ def simulate_paid_mode(
     rounds: int,
     seed: int,
     rules: Rules = DEFAULT_RULES,
-    super_spin_1_cost_x: float | None = None,
-    super_spin_2_cost_x: float | None = None,
     reel_strips: Mapping[str, Sequence[Sequence[str]]] | None = None,
 ) -> ModeSimulationReport:
     """Simulate independent paid rounds using the pinned SDK reel mechanics."""
@@ -233,14 +188,10 @@ def simulate_paid_mode(
     if rounds < 1:
         raise ValueError("rounds must be positive")
     paid_mode = PaidMode(mode.value)
-    wager = mode_wager(
-        paid_mode, rules,
-        super_spin_1_cost_x=super_spin_1_cost_x,
-        super_spin_2_cost_x=super_spin_2_cost_x,
-    )
+    wager = mode_wager(paid_mode, rules)
     rng = random.Random(seed)
     returns: list[float] = []
-    bonus_triggers = bonus_spins = super_spin_spins = cascade_total = cap_hits = 0
+    bonus_triggers = bonus_spins = cascade_total = cap_hits = 0
     base_game_return = free_spin_return = feature_entry_board_return = 0.0
 
     for _ in range(rounds):
@@ -285,17 +236,6 @@ def simulate_paid_mode(
                 bonus_spins += played
                 cascade_total += cascades
 
-        elif mode in (SimulationMode.SUPER_SPIN_1, SimulationMode.SUPER_SPIN_2):
-            entry = start_super_spin(
-                paid_mode, super_spin_1_cost_x, super_spin_2_cost_x, rules
-            )
-            round_win, played, cascades = _run_super_spin(
-                entry, paid_mode, wager, rng, rules, reel_strips
-            )
-            base_game_return += round_win
-            super_spin_spins += played
-            cascade_total += cascades
-
         else:
             sampler, board = _new_spin(rng, "BR0", rules, reel_strips)
             result = resolve_cascades(
@@ -338,9 +278,7 @@ def simulate_paid_mode(
     se_rtp = se_return / wager
     ci_low = max(0.0, rtp - 1.96 * se_rtp)
     ci_high = rtp + 1.96 * se_rtp
-    reel_sets = "BR0+FR0" if mode in (
-        SimulationMode.BASE, SimulationMode.BONUS_BUY, SimulationMode.SUPER_FREE_SPINS
-    ) else "BR0"
+    reel_sets = "BR0+FR0"
     return ModeSimulationReport(
         mode=mode.value,
         reel_sets_used=reel_sets,
@@ -375,7 +313,6 @@ def simulate_paid_mode(
         max_win_cap_hits=cap_hits,
         bonus_rounds_triggered=bonus_triggers,
         bonus_spins_played=bonus_spins,
-        super_spin_spins_played=super_spin_spins,
         base_game_return_x=base_game_return,
         free_spin_return_x=free_spin_return,
         feature_entry_board_return_x=feature_entry_board_return,
@@ -393,13 +330,9 @@ def main() -> None:
     parser.add_argument("--mode", choices=[item.value for item in SimulationMode], default="base")
     parser.add_argument("--rounds", type=int, default=100_000)
     parser.add_argument("--seed", type=int, default=20261210)
-    parser.add_argument("--super-spin-1-cost", type=float)
-    parser.add_argument("--super-spin-2-cost", type=float)
     args = parser.parse_args()
     report = simulate_paid_mode(
         args.mode, args.rounds, args.seed,
-        super_spin_1_cost_x=args.super_spin_1_cost,
-        super_spin_2_cost_x=args.super_spin_2_cost,
     )
     print(json.dumps(asdict(report), indent=2, sort_keys=True))
 
