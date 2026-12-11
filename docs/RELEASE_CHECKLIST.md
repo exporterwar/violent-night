@@ -4,12 +4,12 @@ This is a gate checklist, not evidence that any item has passed.
 
 ## Product specification
 - [x] Owner-approved V1 gameplay ruleset recorded.
-- [x] Symbol inventory, cluster minimum, adjacency and Wild substitution rules recorded.
+- [x] V1 symbol inventory recorded: A, K, Q, J, MASK, RAVEN, SKULL (paying) and SCATTER (feature); WILD removed, no substitution.
 - [x] Cascade/refill/evaluation order recorded.
 - [x] Natural Bonus, Regular Bonus Buy, Super Free Spins and retrigger rules recorded.
 - [x] Bonus Chaser explicitly deferred to V2 and excluded from V1.
-- [ ] Complete paytable approved and calibrated.
-- [ ] Symbol weights and reel distributions calibrated.
+- [ ] Complete seven-symbol paytable approved and calibrated; SKULL highest-paying, numeric tiers still pending.
+- [ ] Symbol weights and reel distributions calibrated; legacy WILD-era BR0/FR0 strips must be rebuilt.
 - [x] Regular Bonus Buy award/cost (50× → 10 FS) recorded.
 - [x] Super Free Spins award/cost (100× → 10 FS) recorded.
 - [ ] Legacy Super Spin 1/2 diagnostic helpers explicitly excluded from current SDK paid modes in all math/simulation reports.
