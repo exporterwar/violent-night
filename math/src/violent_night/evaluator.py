@@ -5,7 +5,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from .grid import Grid, Position, ORTHOGONAL
-from .rules import DEFAULT_RULES, Rules, SymbolKind, payout_for
+from .rules import DEFAULT_RULES, Rules, SymbolKind, payout_hundredths_for
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,7 +13,12 @@ class Win:
     symbol_id: str
     positions: tuple[Position, ...]
     cluster_size: int
-    payout_x: float
+    payout_hundredths: int
+
+    @property
+    def payout_x(self) -> float:
+        """Compatibility display value; math consumers should use hundredths."""
+        return self.payout_hundredths / 100.0
 
 
 def evaluate_grid(
@@ -62,7 +67,7 @@ def evaluate_grid(
                             visited.add(neighbour)
                             queue.append(neighbour)
                 size = len(component)
-                payout = payout_for(symbol.id, size, rules)
+                payout = payout_hundredths_for(symbol.id, size, rules)
                 if payout > 0:
                     wins.append(
                         Win(symbol.id, tuple(sorted(component)), size, payout)
