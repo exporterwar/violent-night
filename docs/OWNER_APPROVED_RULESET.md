@@ -27,7 +27,7 @@ Exactly eight symbol types:
 - SCATTER does not pay.
 - No CHASER symbol exists. Bonus Chaser is deferred to V2 and is not part of V1.
 - Scatters are generated as part of the weighted symbol distribution; there is no fixed number per 7×7 board.
-- SKULL is the highest-paying symbol and must rank above RAVEN in the paytable. The exact payout multipliers/cluster-size tiers and provisional starting weight are not yet specified; do not invent numeric values or copy the removed WILD's weight. Numeric paytable and weight calibration must be completed before math implementation and simulation.
+- SKULL is the highest-paying symbol and ranks above RAVEN. The exact 11-tier payout schedule for all seven paying symbols is owner-approved at the $0.20 reference bet in `docs/OWNER_MATH_INPUTS.md`; preserve it exactly. BR0/FR0 symbol counts and reel weights remain unapproved and must not be inferred or copied from legacy WILD-era data.
 - Existing six-symbol paytable and all WILD-era reel weights/strips are stale for the amended inventory and must be rebuilt.
 
 ## 3. Natural Bonus
@@ -87,12 +87,12 @@ Super Free Spins Bonus Buy:
 
 - Overall game max win: 50,000× base bet.
 - Target RTP: 96.5%. This is a target, not an achieved result. Each paid mode must be independently calibrated and verified against current Stake Engine acceptance rules.
-- Paytable values and symbol weights currently in the repository are provisional starting values only; do not claim approved RTP or final balancing based on them.
+- The exact numeric cluster paytable is owner-approved in `docs/OWNER_MATH_INPUTS.md`. BR0/FR0 reel distributions and symbol weights are not approved. Do not claim approved RTP or final balancing based on the paytable alone.
 
 ## 8. Implementation and publishing constraints
 
 - Python diagnostic math and Stake Engine SDK-native game logic must implement the same approved rules.
-- Stake Engine publication uses one index.json plus per-mode lookup-table CSV and JSONL/JSONL.ZST book files. LUT values are unsigned integer hundredths of base bet and must exactly match each book's payoutMultiplier; mode RTP is expected payout divided by mode cost.
+- Stake Engine publication uses one index.json plus per-mode lookup-table CSV and JSONL/JSONL.ZST book files. LUT payouts use integer hundredths of base bet and must exactly match each book's payoutMultiplier; the pinned SDK local verifier's 0.10× increment restriction conflicts with some approved values, and hosted Studio/RGS acceptance is pending confirmation.
 - Bonus Chaser is deferred to V2 and is not part of V1 code, math, frontend, paid modes or publishing files.
 - No sample-game paytable, reel strips, RTP, quotas, or special mechanics may be copied into VIOLENT NIGHT.
 - Do not claim production readiness, RTP certification, exact rare-event probability, Studio acceptance, or RGS staging success without recorded reproducible evidence.
