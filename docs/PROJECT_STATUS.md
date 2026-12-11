@@ -22,13 +22,13 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 
 ## Implementation and validation
 
-- Symbol-inventory amendment (WILD removed; SKULL added as ordinary paying symbol): owner-approved 2026-12-11; code/reels/paytable migration pending.
+- Symbol-inventory amendment (WILD removed; SKULL added as ordinary paying symbol): owner-approved 2026-12-11. Python rules/evaluator now enforce seven paying symbols plus Scatter and reject WILD. SKULL winning clusters fail closed until numeric tiers are approved; reel/paytable migration remains pending.
 
 | Area | Status |
 |---|---|
 | Authoritative owner-approved rules | Complete |
-| Python diagnostic engine | Exists, but its Wild-era symbol/paytable/reel assumptions are stale for amended V1; must be migrated and revalidated before use. |
-| Python math tests | Actions #192 passed 99 tests on commit `84e00f67dcdbf64234ae673c567d1a5078e159a9`, including eight-symbol calibration-structure tests and guards against legacy calibration tools. The core Python evaluator/rules and many gameplay tests still contain WILD-era assumptions, so this is not full V1 gameplay validation. |
+| Python diagnostic engine | Rules/evaluator migrated to the eight-symbol V1 inventory; WILD is rejected and SKULL winning clusters fail closed. The repository reels remain legacy and the simulator now rejects them, so no V1 paid-mode simulation can run yet. |
+| Python math tests | Actions run `48788284329` passed all 96 unit tests on commit `c603cff8a9a45ea2fe938bc5c421a13f1bbf626e`. Tests cover the no-WILD V1 inventory, same-symbol cluster evaluation, SKULL fail-closed behavior and rejection of legacy reels. This is not full Python/SDK runtime parity. |
 | Free Spin retrigger Scatter persistence defect | Fixed; regression tests pass |
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | STALE: canonical strips still contain legacy WILD (`W`) and do not contain SKULL. Do not use for V1 math or publishing. |
@@ -65,7 +65,7 @@ Those figures describe the legacy WILD-era candidate strips and must not be used
 - Disabled the old six-symbol pilot and search because they fixed WILD=3 and SCATTER=2.
 - Marked the SDK SKULL paytable as an unapproved placeholder; its numeric values remain unchanged and must not be used for calibration.
 - Updated the Math Simulation Validation workflow to skip legacy RTP diagnostics until V1 calibration inputs and Python/SDK parity are approved; Actions #167 passed all three jobs with simulation steps skipped.
-- Actions #192 passed 99 unit tests. This validates the updated structural builder and its tests, not the unfinished V1 game implementation.
+- Actions run `48788284329` passed 96 unit tests after the Python V1 inventory/evaluator migration. Actions run `48788284335` passed all three mode jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics because approved numeric calibration inputs and Python/SDK parity are still missing.
 
 ## Optimization configuration
 

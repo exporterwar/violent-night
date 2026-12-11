@@ -5,8 +5,8 @@ from violent_night.calibration_search import run_search
 
 
 class LegacyCalibrationToolsAreDisabledTests(unittest.TestCase):
-    def test_wild_era_pilot_fails_closed(self):
-        with self.assertRaisesRegex(RuntimeError, "still contains WILD-era rules"):
+    def test_retired_pilot_fails_closed_without_numeric_calibration_inputs(self):
+        with self.assertRaisesRegex(RuntimeError, "approved SKULL tiers and"):
             run_pilot(mode="base", rounds=100, seed=1)
 
     def test_six_symbol_search_fails_closed(self):

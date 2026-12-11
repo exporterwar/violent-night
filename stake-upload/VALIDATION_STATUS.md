@@ -16,7 +16,7 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Python Math Engine Tests | PASS — unit suite only | Actions #192, commit `84e00f67dcdbf64234ae673c567d1a5078e159a9`; 99 tests, including eight-symbol structural calibration tests. Core gameplay evaluator/rules still contain WILD-era assumptions, so this is not full V1 parity. |
+| Python Math Engine Tests | PASS — 96 unit tests | Actions run `48788284329`, commit `c603cff8a9a45ea2fe938bc5c421a13f1bbf626e`; covers the eight-symbol V1 inventory, no-WILD cluster evaluation, SKULL fail-closed behavior and legacy-reel rejection. This is not full Python/SDK runtime parity. |
 | Math Simulation Validation | GATED — no current V1 simulation evidence | Legacy Actions #139 used WILD-era rules/strips and is not valid V1 evidence. Workflow #167 completed successfully across all three mode jobs; each job passed the unit suite and explicitly skipped Monte Carlo diagnostics because numeric V1 calibration inputs and Python/SDK parity are not approved. |
 | Pinned Stake Engine SDK Runtime | FAIL — latest inspected run | Actions #247 on commit `9be875dd62faab35260e30a468561433d273ac32` reproduced the real Base Game round failure: `ValueError: Symbol 'W' is not registered`. Configuration/compile/state/repeat checks passed; the actual Base round failed. Actions #245 also failed for the same missing symbol. Earlier Actions #196 PASS applies to older pre-amendment code only. |
 | SDK adapter / optimization / parity tests | PASS | Actions #196; 42 tests, including 3+ Scatter, all-mode multiplier preservation and 10M configuration. |
@@ -32,7 +32,7 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 - The structural candidate-strip builder now requires an explicit complete vector for A, K, Q, J, MASK, RAVEN, SKULL and S. It supplies no production counts or assumed strip length.
 - The old six-paying-symbol pilot and search are disabled because they hard-coded WILD=3 and SCATTER=2.
 - The SDK's numeric SKULL paytable values remain in source as a placeholder but are now explicitly marked UNAPPROVED. They are not authorized for math generation.
-- Math Engine Tests #192 passed 99 tests. This is limited unit-test evidence; the gameplay engine itself is not yet migrated to no-WILD/SKULL V1.
+- Math Engine Tests run `48788284329` passed 96 unit tests after Python rules/evaluator migration to seven paying symbols plus Scatter. WILD is rejected; SKULL winning clusters fail closed until numeric tiers are approved.
 - The Math Simulation Validation workflow is gated off for future runs. No current V1 Monte Carlo or weighted-LUT RTP is claimed.
 
 ## Exact RTP calculation
@@ -77,7 +77,7 @@ Artifacts:
 
 ## Symbol inventory amendment — migration required
 
-Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11; SKULL must be the highest-paying symbol, above RAVEN. Exact numeric payout tiers and starting weight remain uncalibrated. Current code, paytable, reel strips and prior simulation artifacts still represent the old WILD inventory and are therefore stale for the amended game. No symbol migration, new simulations, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
+Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11; SKULL must be the highest-paying symbol, above RAVEN. Exact numeric payout tiers and starting weight remain uncalibrated. Python rules/evaluator now reflect the amended eight-symbol inventory and no-WILD cluster behavior. The canonical Stake SDK strips still contain legacy WILD and omit SKULL; the SDK paytable still contains an explicitly unapproved SKULL placeholder. The Python simulator rejects the legacy strips. No V1 simulation, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
 
 ## Implemented owner decisions
 

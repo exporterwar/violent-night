@@ -105,11 +105,11 @@ A Monte Carlo confidence interval is a diagnostic of the candidate generation pr
 - Owner-approved SKULL paytable tiers do not exist yet.
 - Owner-approved SKULL starting stop counts / weights do not exist yet.
 - Current BR0/FR0 are legacy WILD-era strips and contain no SKULL.
-- Python rules and the primary simulation engine still encode WILD and omit SKULL.
-- The old six-symbol calibration pilot/search were disabled because they hard-coded WILD=3, SCATTER=2 and six paying symbols. The replacement structural reel builder now requires explicit counts for all eight V1 symbols, but it does not approve or recommend any count vector.
+- Python rules/evaluator now enforce seven paying symbols plus Scatter, reject WILD and fail closed on a winning SKULL cluster until numeric tiers are approved. The Python simulator rejects the current legacy BR0/FR0 strips, which still contain WILD and omit SKULL.
+- The old six-symbol calibration pilot/search remain disabled because they hard-coded WILD=3, SCATTER=2 and six paying symbols. The replacement structural reel builder requires explicit counts for all eight V1 symbols, but it does not approve or recommend any count vector. The Python engine migration has passed 96 unit tests; this does not yet establish SDK runtime parity.
 - SDK config still contains numeric SKULL placeholder values; its comment now explicitly marks them unapproved. They must not be used for calibrated simulation, LUT generation or publishing.
 - The latest recorded pinned SDK runtime failure is the unregistered legacy symbol `W` during Base Game board generation.
-- No current V1 weighted LUTs or verified 96.5% mode results exist.
+- No current V1 weighted LUTs or verified 96.5% mode results exist. Math Simulation Validation run `48788284335` passed its three jobs with diagnostics explicitly skipped; this is not an RTP result.
 
 Do not change strips by replacing W with SKULL, do not treat the existing 2×-RAVEN SKULL table as approved, and do not generate/publish books or LUTs until the owner-approved numeric inputs and parity gates are complete.
 
