@@ -21,17 +21,19 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(len(wins), 1)
         self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_x), ("A", 5, .20))
 
-    def test_default_rules_fail_closed_on_any_winning_paying_cluster(self):
-        with self.assertRaisesRegex(RuntimeError, "A has no owner-approved numeric paytable"):
-            evaluate_grid(self.board(["A"] * 5 + ["SCATTER", "SCATTER"]))
+    def test_default_rules_pay_owner_approved_a_cluster(self):
+        wins = evaluate_grid(self.board(["A"] * 5 + ["SCATTER", "SCATTER"]))
+        self.assertEqual(len(wins), 1)
+        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_x), ("A", 5, .20))
 
     def test_no_cross_symbol_substitution(self):
         wins = evaluate_grid(self.board(["A", "A", "SKULL", "A", "A", "SCATTER", "SCATTER"]))
         self.assertEqual(wins, ())
 
-    def test_skull_winning_cluster_fails_closed(self):
-        with self.assertRaisesRegex(RuntimeError, "SKULL has no owner-approved numeric paytable"):
-            evaluate_grid(self.board(["SKULL"] * 5 + ["SCATTER", "SCATTER"]))
+    def test_default_rules_pay_owner_approved_skull_cluster(self):
+        wins = evaluate_grid(self.board(["SKULL"] * 5 + ["SCATTER", "SCATTER"]))
+        self.assertEqual(len(wins), 1)
+        self.assertEqual((wins[0].symbol_id, wins[0].cluster_size, wins[0].payout_x), ("SKULL", 5, 1.0))
 
     def test_wild_is_not_a_registered_v1_symbol(self):
         with self.assertRaisesRegex(ValueError, "unknown symbols"):
