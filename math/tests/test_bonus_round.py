@@ -13,17 +13,17 @@ class BonusRoundTests(unittest.TestCase):
     def board(self):
         return Grid([["A"] * 7 for _ in range(7)])
 
-    def result(self, payouts=(1, 2), scatters=0):
+    def result(self, payouts=(100, 200), scatters=0):
         grid = self.board()
         wins = tuple(Win("A", (Position(0, i),), 5, payout) for i, payout in enumerate(payouts))
-        steps = (CascadeStep(1, wins, (), grid, sum(payouts), scatters),) if wins else ()
-        return CascadeResult(grid, steps, sum(payouts), grid, False, scatters, scatters if scatters >= 3 else 0)
+        steps = (CascadeStep(1, wins, (), grid, sum(payouts) / 100.0, scatters),) if wins else ()
+        return CascadeResult(grid, steps, sum(payouts) / 100.0, grid, False, scatters, scatters if scatters >= 3 else 0)
 
     def test_connection_multiplier_applied_and_progresses_for_next_spin(self):
         bonus = BonusState(True, "natural_bonus", 2, 10, 0)
         out = settle_bonus_spin(
             bonus, BonusFeatureState(1, 0, "natural_bonus"),
-            self.result((1, 2)), 1,
+            self.result((100, 200)), 1,
         )
         self.assertEqual(out.settlement.awarded_win_x, 5)
         self.assertEqual(out.features.multiplier, 4)
@@ -72,7 +72,7 @@ class BonusRoundTests(unittest.TestCase):
         bonus = BonusState(True, "natural_bonus", 2, 10, 0)
         out = settle_bonus_spin(
             bonus, BonusFeatureState(4, 1, "natural_bonus"),
-            self.result((100,)), 1, previous_round_win_x=49_950,
+            self.result((10000,)), 1, previous_round_win_x=49_950,
             paid_mode=PaidMode.BASE,
         )
         self.assertEqual(out.settlement.awarded_win_x, 50)
