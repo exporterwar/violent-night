@@ -3,14 +3,16 @@
   let bet = 10;
   let spinCount = 0;
   let isSpinning = false;
+  // V1 display inventory only; this visual demo is not connected to RGS math.
   const symbols = [
-    { icon: '☠', name: 'Skull', tone: 'bone', value: 'WILD' },
-    { icon: '🩸', name: 'Blood moon', tone: 'crimson', value: 'HIGH' },
-    { icon: '♜', name: 'Rook', tone: 'ember', value: 'HIGH' },
-    { icon: '✦', name: 'Ember', tone: 'gold', value: 'MID' },
-    { icon: '⛓', name: 'Chain', tone: 'steel', value: 'MID' },
-    { icon: '†', name: 'Relic', tone: 'violet', value: 'LOW' },
-    { icon: '𖤐', name: 'Sigil', tone: 'ice', value: 'LOW' }
+    { id: 'SKULL', icon: '☠', name: 'Skull', tone: 'bone' },
+    { id: 'RAVEN', icon: '🩸', name: 'Raven', tone: 'crimson' },
+    { id: 'MASK', icon: '🎭', name: 'Mask', tone: 'violet' },
+    { id: 'J', icon: '✦', name: 'J', tone: 'gold' },
+    { id: 'Q', icon: '🐻', name: 'Q', tone: 'steel' },
+    { id: 'K', icon: '♜', name: 'K', tone: 'ember' },
+    { id: 'A', icon: '𖤐', name: 'A', tone: 'ice' },
+    { id: 'SCATTER', icon: '☄', name: 'Scatter', tone: 'crimson' }
   ];
   let board = Array.from({ length: 49 }, (_, i) => symbols[(i * 5 + Math.floor(i / 7) * 3 + 1) % symbols.length]);
   const initialBoard = [...board];
@@ -71,7 +73,7 @@
             {#each board as symbol, i}
               <div class="cell {symbol.tone}" class:featured={i === 10 || i === 11 || i === 18 || i === 25} style="--delay:{(i % 7) * 35}ms">
                 <span>{symbol.icon}</span>
-                {#if symbol.value === 'WILD'}<small>WILD</small>{/if}
+                {#if symbol.id === 'SCATTER'}<small>SCATTER</small>{/if}
               </div>
             {/each}
           </div>
@@ -88,11 +90,11 @@
 
       <aside class="side-panel right-panel">
         <div class="panel-kicker">THE DARKNESS RISES</div>
-        <div class="multiplier"><small>STARTING MULTIPLIER</small><strong>2<span>×</span></strong><i>AWAKENED</i></div>
+        <div class="multiplier"><small>SUPER FREE SPINS START</small><strong>2<span>×</span></strong><i>V1 MODE</i></div>
         <div class="divider"></div>
-        <div class="mode-card"><span class="mode-icon">☽</span><div><b>BONUS REALM</b><small>ENTER THE UNKNOWN</small></div><span class="lock">⌑</span></div>
-        <div class="mode-card"><span class="mode-icon red">✹</span><div><b>SUPER SPIN I</b><small>32× START MULTIPLIER</small></div><span class="lock">⌑</span></div>
-        <div class="mode-card"><span class="mode-icon purple">✧</span><div><b>SUPER SPIN II</b><small>128× START MULTIPLIER</small></div><span class="lock">⌑</span></div>
+        <div class="mode-card"><span class="mode-icon">☽</span><div><b>NATURAL BONUS</b><small>4+ UNIQUE SCATTERS · 10 FREE SPINS</small></div><span class="lock">⌑</span></div>
+        <div class="mode-card"><span class="mode-icon red">✹</span><div><b>REGULAR BONUS BUY</b><small>50× BASE BET · 10 FREE SPINS</small></div><span class="lock">⌑</span></div>
+        <div class="mode-card"><span class="mode-icon purple">✧</span><div><b>SUPER FREE SPINS</b><small>100× BASE BET · STARTS AT 2×</small></div><span class="lock">⌑</span></div>
         <div class="warning-note"><span>!</span><p>THIS IS A VISUAL DEVELOPMENT DEMO. NO REAL-MONEY PLAY OR PAYOUTS.</p></div>
       </aside>
     </section>
