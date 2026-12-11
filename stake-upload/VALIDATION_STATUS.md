@@ -8,7 +8,7 @@ Pinned Web SDK: 1843d60cedb94b390e641b563f32ad64353bec5e
 
 ## Current blocking CI audit — 2026-12-11
 
-The latest inspected Stake Engine SDK runtime workflow for branch head `dc48e420df4cfd16f0548495dc1f2817d7b65081` (Actions run #245) is **FAIL**. Configuration and compilation succeeded, but the real Base Game round failed during board generation with `ValueError: Symbol 'W' is not registered`. The canonical BR0/FR0 reel strips still contain the legacy `W` code while the amended V1 configuration no longer registers WILD. This is a source-level migration mismatch; do not fix it by registering WILD again or mechanically renaming WILD stops to SKULL. The approved SKULL payout tiers and starting weight are unspecified, so reel/paytable migration remains blocked pending a mathematically valid calibration design.
+The latest inspected Stake Engine SDK runtime workflows #245 and #247 are **FAIL**. Run #247 (commit `9be875dd62faab35260e30a468561433d273ac32`) independently reproduced the same failure. Configuration, compilation, SDK state construction and repeat-lifecycle checks passed; the real Base Game round then failed during board generation. Configuration and compilation succeeded, but the real Base Game round failed during board generation with `ValueError: Symbol 'W' is not registered`. The canonical BR0/FR0 reel strips still contain the legacy `W` code while the amended V1 configuration no longer registers WILD. This is a source-level migration mismatch; do not fix it by registering WILD again or mechanically renaming WILD stops to SKULL. The approved SKULL payout tiers and starting weight are unspecified, so reel/paytable migration remains blocked pending a mathematically valid calibration design.
 
 The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.md`; it is being synchronized in the same documentation-only repair. No game math, paytable, reel strips, books, LUTs, or frontend files are changed by this audit update.
 
@@ -18,7 +18,7 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 |---|---|---|
 | Python Math Engine Tests | PASS | Actions #166, commit f3fcc35d3c873ff9102dbd5c6079a451fdf0e15f; 89 tests. |
 | Math Simulation Validation | PASS — diagnostic only | Actions #139, same commit; Base, Bonus Buy and Super Free Spins jobs all passed. Samples: 10,000 / 2,500 / 2,500. |
-| Pinned Stake Engine SDK Runtime | FAIL — latest inspected run | Actions #245 on commit `dc48e420df4cfd16f0548495dc1f2817d7b65081`; configuration/compile/init passed, but the first real Base Game round failed during board generation: `ValueError: Symbol 'W' is not registered`. Earlier Actions #196 PASS applies to the older pre-amendment commit only. |
+| Pinned Stake Engine SDK Runtime | FAIL — latest inspected run | Actions #247 on commit `9be875dd62faab35260e30a468561433d273ac32` reproduced the real Base Game round failure: `ValueError: Symbol 'W' is not registered`. Configuration/compile/state/repeat checks passed; the actual Base round failed. Actions #245 also failed for the same missing symbol. Earlier Actions #196 PASS applies to older pre-amendment code only. |
 | SDK adapter / optimization / parity tests | PASS | Actions #196; 42 tests, including 3+ Scatter, all-mode multiplier preservation and 10M configuration. |
 | Client visual demo build | PASS — not RGS integration | Actions #8; compilation only. |
 | Weighted-LUT RTP / integer LUT verification | PENDING | No accepted weighted LUT exists. |
