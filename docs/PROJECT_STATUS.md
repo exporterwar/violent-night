@@ -33,7 +33,7 @@ The authoritative gameplay specification is OWNER_APPROVED_RULESET.md. It takes 
 | Max-win cap cascade lifecycle | Fixed in Python (stop before refill) and SDK (no Free Game entry after cap); regression tests pass |
 | BR0/FR0 candidate strips | STALE: canonical strips still contain legacy WILD (`W`) and do not contain SKULL. Do not use for V1 math or publishing. |
 | Canonical Stake Math SDK candidate | Scaffold exists at `stake-upload/math-sdk/games/violent_night/`; not currently runtime-compatible with the amended V1 symbol inventory. |
-| Pinned SDK runtime | FAIL on latest inspected run #245 / commit `dc48e420df4cfd16f0548495dc1f2817d7b65081`: real Base round fails with `ValueError: Symbol 'W' is not registered`. Actions #196 PASS was on an older pre-amendment commit. |
+| Pinned SDK runtime | FAIL on runs #245 and #247; run #247 independently reproduced `ValueError: Symbol 'W' is not registered` on the real Base round. Config/compile/state checks pass; board generation fails. Actions #196 PASS was on older pre-amendment code. |
 | SDK adapter and optimization-config tests | Actions #196 passed 42 tests on older Wild-era code; current amended V1 migration and runtime remain unverified. |
 | Per-mode optimization configuration | Structurally validated in Actions #196; Base split 0.001 / 0.814 / 0 / 0.150 passes the minimum nonzero payout feasibility check |
 | Raw diagnostic simulations | PASS: Actions #139; Base 10,000 rounds, Bonus Buy 2,500, Super Free Spins 2,500; post-Q15/Q23 raw results reviewed below; unweighted and not final RTP |
