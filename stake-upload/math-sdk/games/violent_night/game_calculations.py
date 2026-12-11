@@ -8,14 +8,14 @@ from src.executables.executables import Executables
 
 
 class GameCalculations(Executables):
-    def get_clusters_with_ordered_single_use_wilds(self):
-        """Assign each Wild once, in configured paying-symbol order.
+    def get_clusters_by_symbol_orthogonal(self):
+        """Return same-symbol orthogonal connected components.
 
-        The stock SDK traversal assigns Wilds according to board scan order.
-        This game rule instead gives priority to the order in config.paytable.
+        V1 has no Wild symbol: every paying symbol connects only to identical
+        symbols. Components are discovered on the full 7x7 board and the SDK
+        evaluates/removes all qualifying clusters in one board pass.
         """
         paying_symbols = list(dict.fromkeys(symbol for _, symbol in self.config.paytable))
-        used_wilds = set()
         clusters = {}
 
         for target in paying_symbols:
@@ -27,19 +27,18 @@ class GameCalculations(Executables):
                     if symbol.name != target or start in visited:
                         continue
 
-                    component = [start]
-                    component_wilds = set()
-                    visited.add(start)
+                    component = []
                     stack = [start]
+                    visited.add(start)
                     while stack:
                         current_reel, current_row = stack.pop()
-                        neighbours = (
+                        component.append((current_reel, current_row))
+                        for next_reel, next_row in (
                             (current_reel - 1, current_row),
                             (current_reel + 1, current_row),
                             (current_reel, current_row - 1),
                             (current_reel, current_row + 1),
-                        )
-                        for next_reel, next_row in neighbours:
+                        ):
                             if not (0 <= next_reel < len(self.board)):
                                 continue
                             if not (0 <= next_row < len(self.board[next_reel])):
@@ -47,20 +46,11 @@ class GameCalculations(Executables):
                             position = (next_reel, next_row)
                             if position in visited:
                                 continue
-                            neighbour = self.board[next_reel][next_row]
-                            is_wild = neighbour.check_attribute("wild")
-                            if neighbour.name != target and (not is_wild or position in used_wilds):
+                            if self.board[next_reel][next_row].name != target:
                                 continue
                             visited.add(position)
-                            if is_wild:
-                                component_wilds.add(position)
-                            component.append(position)
                             stack.append(position)
 
-                    # A Wild is consumed only by a paying connection. A
-                    # sub-threshold cluster cannot reserve it from later symbols.
-                    if (len(component), target) in self.config.paytable:
-                        used_wilds.update(component_wilds)
                     target_clusters.append(component)
 
             if target_clusters:
@@ -72,7 +62,7 @@ class GameCalculations(Executables):
         # Reset per board evaluation; settlement sets this only when a
         # zero-payout activation connection still requires a tumble.
         self._activation_only_cascade_required = False
-        clusters = self.get_clusters_with_ordered_single_use_wilds()
+        clusters = self.get_clusters_by_symbol_orthogonal()
         return_data = {"totalWin": 0, "wins": []}
         in_freegame = self.gametype == self.config.freegame_type
         # Evaluate raw connection values first. The SDK marks every winning

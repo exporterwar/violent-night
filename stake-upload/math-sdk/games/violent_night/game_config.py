@@ -52,6 +52,8 @@ class GameConfig(Config):
             "J": [(5,.4),(6,.50),(7,.8),(8,1),(9,1.4),(10,1.9),(12,2.8),(15,4.4),(20,8),(25,13),(30,20),(35,30),(40,48),(49,90)],
             "MASK": [(5,.5),(6,.7),(7,1.0),(8,1.3),(9,1.8),(10,2.4),(12,3.6),(15,5.5),(20,10),(25,16),(30,25),(35,38),(40,60),(49,120)],
             "RAVEN": [(5,.60),(6,.9),(7,1.2),(8,1.7),(9,2.3),(10,3),(12,4.5),(15,7),(20,13),(25,21),(30,32),(35,50),(40,80),(49,160)],
+            # Approved V1 baseline: SKULL pays exactly 2x RAVEN at every tier.
+            "SKULL": [(5,1.20),(6,1.8),(7,2.4),(8,3.4),(9,4.6),(10,6),(12,9),(15,14),(20,26),(25,42),(30,64),(35,100),(40,160),(49,320)],
         }
         pay_group = {}
         for symbol, tiers in tier_table.items():
@@ -61,7 +63,7 @@ class GameConfig(Config):
         self.paytable = self.convert_range_table(pay_group)
 
         self.include_padding = True
-        self.special_symbols = {"wild": ["W"], "scatter": ["S"]}
+        self.special_symbols = {"wild": [], "scatter": ["S"]}
 
         # These mappings support SDK-level forced distribution construction.
         # Runtime trigger evaluation is overridden by GameState/GameExecutables,
