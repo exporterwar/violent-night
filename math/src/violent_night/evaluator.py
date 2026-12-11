@@ -1,4 +1,4 @@
-"""Cluster evaluation with orthogonal adjacency and single-use Wild positions."""
+"""Cluster evaluation with V1 same-symbol orthogonal adjacency only."""
 from __future__ import annotations
 
 from collections import deque
@@ -19,12 +19,10 @@ class Win:
 def evaluate_grid(
     grid: Grid[str], rules: Rules = DEFAULT_RULES
 ) -> tuple[Win, ...]:
-    """Return all qualifying clusters in symbol order.
+    """Return all qualifying same-symbol clusters in configured symbol order.
 
-    Wild positions can substitute for any paying symbol, but each Wild position
-    is assigned to at most one winning cluster per board evaluation. Assignment
-    is deterministic in the configured paying-symbol order. Scatter never
-    participates in a cluster and is never substituted.
+    V1 has no Wild symbol and no substitution behavior. Scatter is non-paying
+    and never participates in cluster formation.
     """
     if (grid.height, grid.width) != (rules.rows, rules.columns):
         raise ValueError(
@@ -38,20 +36,14 @@ def evaluate_grid(
         raise ValueError(f"unknown symbols in grid: {sorted(unknown)}")
 
     wins: list[Win] = []
-    claimed_wilds: set[Position] = set()
     for symbol in rules.symbols:
         if symbol.kind is not SymbolKind.PAY:
             continue
-        eligible = {symbol.id}
         eligible_positions = {
             Position(row, column)
             for row in range(grid.height)
             for column in range(grid.width)
             if grid[Position(row, column)] == symbol.id
-            or (
-                grid[Position(row, column)] == "WILD"
-                and Position(row, column) not in claimed_wilds
-            )
         }
         visited: set[Position] = set()
         for row in range(grid.height):
@@ -69,14 +61,10 @@ def evaluate_grid(
                         if neighbour in eligible_positions and neighbour not in visited:
                             visited.add(neighbour)
                             queue.append(neighbour)
-                if not any(grid[position] == symbol.id for position in component):
-                    continue
                 size = len(component)
                 payout = payout_for(symbol.id, size, rules)
                 if payout > 0:
-                    positions = tuple(sorted(component))
-                    wins.append(Win(symbol.id, positions, size, payout))
-                    claimed_wilds.update(
-                        position for position in positions if grid[position] == "WILD"
+                    wins.append(
+                        Win(symbol.id, tuple(sorted(component)), size, payout)
                     )
     return tuple(wins)

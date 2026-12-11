@@ -1,7 +1,7 @@
 """Owner-approved VIOLENT NIGHT V1 rules.
 
-Paytable and weights are provisional calibration inputs. The approved gameplay
-rules are mirrored in docs/OWNER_APPROVED_RULESET.md.
+Gameplay rules are approved; paytable and reel-stop distributions remain
+provisional. Numeric symbol weights are deliberately unset until approved.
 """
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from enum import Enum
 
 class SymbolKind(str, Enum):
     PAY = "pay"
-    WILD = "wild"
     SCATTER = "scatter"
 
 
@@ -19,7 +18,7 @@ class SymbolKind(str, Enum):
 class Symbol:
     id: str
     kind: SymbolKind
-    weight: int
+    weight: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,16 +56,23 @@ class Rules:
         if self.cascade_limit is not None and self.cascade_limit < 1:
             raise ValueError("cascade_limit must be positive or None for unlimited")
         ids = [symbol.id for symbol in self.symbols]
-        if len(ids) != len(set(ids)) or any(symbol.weight <= 0 for symbol in self.symbols):
-            raise ValueError("Symbol ids must be unique and weights positive")
+        if len(ids) != len(set(ids)):
+            raise ValueError("Symbol ids must be unique")
+        if any(symbol.weight is not None and symbol.weight <= 0 for symbol in self.symbols):
+            raise ValueError("Configured symbol weights must be positive or unset")
         expected = {
             "A": SymbolKind.PAY, "K": SymbolKind.PAY, "Q": SymbolKind.PAY,
             "J": SymbolKind.PAY, "MASK": SymbolKind.PAY, "RAVEN": SymbolKind.PAY,
-            "WILD": SymbolKind.WILD, "SCATTER": SymbolKind.SCATTER,
+            "SKULL": SymbolKind.PAY, "SCATTER": SymbolKind.SCATTER,
         }
         actual = {symbol.id: symbol.kind for symbol in self.symbols}
         if actual != expected:
-            raise ValueError("V1 must contain exactly six paying symbols, WILD and SCATTER")
+            raise ValueError(
+                "V1 must contain exactly seven paying symbols and one non-paying Scatter; no Wild"
+            )
+        paytable_symbols = [symbol_id for symbol_id, _ in self.paytable]
+        if len(paytable_symbols) != len(set(paytable_symbols)):
+            raise ValueError("Paytable symbol entries must be unique")
         for symbol_id, tiers in self.paytable:
             if symbol_id not in ids or actual[symbol_id] is not SymbolKind.PAY or not tiers:
                 raise ValueError("Paytable may contain only paying symbols with nonempty tiers")
@@ -82,23 +88,25 @@ class Rules:
                 raise ValueError("Stake SDK/RGS payouts must use 0.10x increments in hundredths")
 
 
+# The six existing paying-symbol tables remain provisional baselines.
+# SKULL is an approved paying symbol, but its numeric tiers are not approved.
+# All reel-stop weights are unset: no production distribution is implied.
 DEFAULT_RULES = Rules(
-    version="v1-owner-approved-2026-12-10",
+    version="v1-owner-approved-2026-12-11",
     rows=7, columns=7, minimum_cluster=5, cascade_limit=None,
     max_win_x=50_000, target_rtp=0.965,
     bonus_entry_multiplier=1, bonus_buy_cost_x=50,
     super_free_spins_cost_x=100, bonus_chaser_cost_x=4,
     bonus_spins=10, bonus_multiplier_cap=512,
-    # Legacy Super Spin parameters retained only until their product status is
-    # reconciled separately; they are not aliases for Super Free Spins.
+    # Historical Super Spin parameters retained only as legacy diagnostics.
     super_spin_1_multiplier=32, super_spin_2_multiplier=128,
     super_spin_1_cost_x=250, super_spin_2_cost_x=1000,
     super_spin_multiplier_cap=512,
     symbols=(
-        Symbol("A", SymbolKind.PAY, 10), Symbol("K", SymbolKind.PAY, 12),
-        Symbol("Q", SymbolKind.PAY, 14), Symbol("J", SymbolKind.PAY, 16),
-        Symbol("MASK", SymbolKind.PAY, 18), Symbol("RAVEN", SymbolKind.PAY, 20),
-        Symbol("WILD", SymbolKind.WILD, 3), Symbol("SCATTER", SymbolKind.SCATTER, 2),
+        Symbol("A", SymbolKind.PAY), Symbol("K", SymbolKind.PAY),
+        Symbol("Q", SymbolKind.PAY), Symbol("J", SymbolKind.PAY),
+        Symbol("MASK", SymbolKind.PAY), Symbol("RAVEN", SymbolKind.PAY),
+        Symbol("SKULL", SymbolKind.PAY), Symbol("SCATTER", SymbolKind.SCATTER),
     ),
     paytable=(
         ("A", ((5,.20),(6,.30),(7,.5),(8,.7),(9,.90),(10,1.20),(12,1.80),(15,2.80),(20,5),(25,8),(30,12),(35,18),(40,28),(49,50))),
@@ -113,6 +121,18 @@ DEFAULT_RULES.validate()
 
 
 def payout_for(symbol_id: str, cluster_size: int, rules: Rules = DEFAULT_RULES) -> float:
+    if cluster_size < rules.minimum_cluster:
+        return 0.0
+    symbols = {symbol.id: symbol for symbol in rules.symbols}
+    symbol = symbols.get(symbol_id)
+    if symbol is None:
+        raise ValueError(f"Unknown symbol: {symbol_id}")
+    if symbol.kind is not SymbolKind.PAY:
+        return 0.0
     tiers = dict(rules.paytable).get(symbol_id, ())
+    if not tiers:
+        raise RuntimeError(
+            f"{symbol_id} has no approved numeric paytable; refusing to simulate this winning cluster"
+        )
     eligible = [amount for size, amount in tiers if size <= cluster_size]
     return eligible[-1] if eligible else 0.0

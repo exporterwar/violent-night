@@ -21,18 +21,20 @@ SDK_SYMBOL_MAP = {"W": "WILD", "S": "SCATTER"}
 def make_symbol_drawer(
     rng: random.Random, rules: Rules = DEFAULT_RULES
 ) -> Callable[[], str]:
-    """Return the legacy iid weighted sampler; not used for paid-mode RTP runs."""
+    """Return the legacy iid sampler only when explicit weights are supplied."""
     symbols = tuple(symbol.id for symbol in rules.symbols)
     weights = tuple(symbol.weight for symbol in rules.symbols)
-    if not symbols or any(weight <= 0 for weight in weights):
-        raise ValueError("symbol weights must be positive")
+    if not symbols or any(weight is None or weight <= 0 for weight in weights):
+        raise ValueError(
+            "approved symbol weights are not configured; refusing iid sampling"
+        )
     return lambda: rng.choices(symbols, weights=weights, k=1)[0]
 
 
 def generate_grid(
     rng: random.Random, rules: Rules = DEFAULT_RULES
 ) -> Grid[str]:
-    """Generate an iid weighted board for isolated tests, not RTP diagnostics."""
+    """Generate an iid weighted board only from explicitly weighted test rules."""
     draw = make_symbol_drawer(rng, rules)
     return Grid([
         [draw() for _ in range(rules.columns)]

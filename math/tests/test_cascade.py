@@ -16,10 +16,10 @@ class CascadeTests(unittest.TestCase):
         result = tumble(
             grid,
             {Position(0, 0), Position(2, 1)},
-            lambda: "WILD",
+            lambda: "SKULL",
         )
         self.assertEqual(result.rows, (
-            ("WILD", "WILD"),
+            ("SKULL", "SKULL"),
             ("Q", "K"),
             ("MASK", "J"),
         ))
@@ -125,7 +125,6 @@ class CascadeTests(unittest.TestCase):
         rows[0][:5] = ["A"] * 5
         result = resolve_cascades(Grid(rows), lambda: "A", limited)
         self.assertTrue(result.stopped_by_limit)
-
 
     def test_round_cap_stops_before_refill_and_suppresses_retrigger(self):
         names = ("A", "K", "Q", "J", "MASK", "RAVEN")
