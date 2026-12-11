@@ -10,7 +10,7 @@ Pinned Web SDK: 1843d60cedb94b390e641b563f32ad64353bec5e
 
 The latest inspected Stake Engine SDK runtime workflows #245 and #247 are **FAIL**. Run #247 (commit `9be875dd62faab35260e30a468561433d273ac32`) independently reproduced the same failure. Configuration, compilation, SDK state construction and repeat-lifecycle checks passed; the real Base Game round then failed during board generation. Configuration and compilation succeeded, but the real Base Game round failed during board generation with `ValueError: Symbol 'W' is not registered`. The canonical BR0/FR0 reel strips still contain the legacy `W` code while the amended V1 configuration no longer registers WILD. This is a source-level migration mismatch; do not fix it by registering WILD again or mechanically renaming WILD stops to SKULL. The approved SKULL payout tiers and starting weight are unspecified, so reel/paytable migration remains blocked pending a mathematically valid calibration design.
 
-The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.md`; it is being synchronized in the same documentation-only repair. No game math, paytable, reel strips, books, LUTs, or frontend files are changed by this audit update.
+The owner-approved numeric paytable is recorded in `docs/OWNER_MATH_INPUTS.md` Section 2. Python `DEFAULT_RULES` is still empty and the SDK `game_config.py` still contains a provisional legacy table; neither implementation yet uses the approved table. The canonical SDK BR0/FR0 strips still contain W and omit SKULL. No paytable, reel strips, books or LUTs were changed in this alignment pass.
 
 ## Latest verified CI
 
@@ -30,10 +30,10 @@ The canonical upload ruleset was stale relative to `docs/OWNER_APPROVED_RULESET.
 
 - Added `docs/MATH_CALIBRATION_PLAN.md`; it separates reel-strip symbol probabilities from Stake RGS lookup-table outcome weights and defines the exact integer 96.5% RTP condition for each paid mode.
 - Added `math/src/violent_night/lut_audit.py`, an independent exact-integer audit for final LUT and JSONL/Zstandard book row alignment, uint64 bounds and per-mode 96.5% RTP. Compressed-book support is an optional `audit` dependency (`zstandard==0.23.0`).
-- Default Python paytable is now empty; all winning paying clusters fail closed until all seven numeric tiers are owner-approved. Bonus Chaser and legacy Super Spin modes are removed from V1 paid-mode and simulation code.
+- Owner-approved paytable exists in `docs/OWNER_MATH_INPUTS.md` Section 2; Python `DEFAULT_RULES` remains empty and fails closed pending implementation. Do not describe the numeric tiers as unapproved. Bonus Chaser and legacy Super Spin modes are removed from V1 paid-mode and simulation code.
 - The structural candidate-strip builder now requires an explicit complete vector for A, K, Q, J, MASK, RAVEN, SKULL and S. It supplies no production counts or assumed strip length.
 - The old six-paying-symbol pilot and search are disabled because they hard-coded WILD=3 and SCATTER=2.
-- The SDK's numeric SKULL paytable values remain in source as a placeholder but are now explicitly marked UNAPPROVED. They are not authorized for math generation.
+- The SDK's entire numeric paytable, including SKULL placeholder values, is provisional and must not be used for math generation. It does not match the exact owner-approved 77-entry table.
 - Math Engine Tests run `48790336353` passed 102 unit tests. The independent exact-LUT audit tests verify integer RTP arithmetic and row-by-row book/LUT payout alignment on synthetic fixtures. Math Simulation Validation run `48790336417` passed all three jobs; each ran the unit suite and explicitly skipped paid-mode diagnostics. No Monte Carlo or weighted-LUT RTP is claimed.
 - The Math Simulation Validation workflow is gated off for future runs. No current V1 Monte Carlo or weighted-LUT RTP is claimed.
 
@@ -79,7 +79,7 @@ Artifacts:
 
 ## Symbol inventory amendment — migration required
 
-Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11; SKULL must be the highest-paying symbol, above RAVEN. Exact numeric payout tiers and starting weight remain uncalibrated. Python rules/evaluator now reflect the amended eight-symbol inventory and no-WILD cluster behavior. The default Python paytable is empty and every winning paying cluster fails closed because all seven symbol payout tiers remain unapproved. The canonical Stake SDK strips still contain legacy WILD and omit SKULL; its six-symbol payout tiers and SKULL placeholder are unapproved. Bonus Chaser and legacy Super Spin modes have been removed from V1 math/paid-mode simulation. The Python simulator rejects legacy strips. No V1 simulation, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
+Owner approved removing WILD and adding SKULL as an ordinary paying symbol on 2026-12-11; SKULL must be the highest-paying symbol, above RAVEN. Exact numeric payout tiers are approved in `docs/OWNER_MATH_INPUTS.md`; starting reel weights/counts and strip order remain pending. Python rules/evaluator now reflect the amended eight-symbol inventory and no-WILD cluster behavior. The default Python paytable is still empty and every winning paying cluster fails closed because the approved table has not yet been wired into Python. The canonical Stake SDK strips still contain legacy WILD and omit SKULL; its six-symbol payout tiers and SKULL placeholder are unapproved. Bonus Chaser and legacy Super Spin modes have been removed from V1 math/paid-mode simulation. The Python simulator rejects legacy strips. No V1 simulation, LUT generation or publishing validation has been performed. The book-generation gate remains closed.
 
 ## Implemented owner decisions
 
