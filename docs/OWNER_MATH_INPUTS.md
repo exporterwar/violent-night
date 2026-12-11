@@ -71,6 +71,19 @@ At the $0.20 reference bet, 12 of the 77 approved symbol/cluster entries normali
 - Option B: approve a revised table with every multiplier in 0.10× increments. This changes the reference payouts and must be explicitly approved by the owner.
 - Do not edit the paytable, patch/bypass the SDK verifier, generate production books/LUTs, or reopen calibration until this conflict is resolved. The 96.5% RTP target remains unverified.
 
+## 2B. Upstream compatibility clarification status — researched 2026-12-11
+
+Official documentation and source review found a documented precision discrepancy:
+- Stake Engine Math File Format says payout multipliers are integer hundredths of base bet (100 = 1×, 20 = 0.2×): https://stake-engine.com/docs/math/math-file-format
+- Stake Engine FAQ says lookup-table payout multipliers may have up to 2 decimals (example 0.55): https://stake-engine.com/docs/faq
+- Pinned SDK verifier at `engineio/math-sdk@141b4e89065ac4400769709a919259a923430c4d` rejects positive payouts below 10 and requires `payout % 10 == 0`.
+- Current upstream `engineio/math-sdk` `main` verifier was checked on 2026-12-11 and retains the same positive-minimum and multiple-of-10 assertions. Therefore changing only our SDK pin to current main does not resolve this.
+- An existing open upstream issue already asks this exact question: https://github.com/engineio/math-sdk/issues/121 — “Clarification: payoutMultiplier precision versus validator increments of 10”. It was opened 2026-10-01 and had zero comments at the time checked. Do not create a duplicate issue or claim an official answer exists.
+
+**Current safe conclusion:** Studio's public file-format/FAQ wording supports 0.01× representation, but the SDK's local pre-upload verifier is stricter. This does not prove that Studio will accept a submitted package containing 0.01× payouts, nor that a package rejected by the local verifier is publishable. No official confirmation or successful Studio upload evidence is available in this project.
+
+**Required next gate:** obtain a response from Stake Engine support/community on issue #121 or an official documented validator update, then run a controlled non-production validation only if authorized. Preserve the exact copied paytable; do not round, scale, bypass the verifier, patch vendor SDK code, or create production LUTs as a workaround. Calibration remains blocked until the supported path is established.
+
 ## 3. BR0 starting reel-stop counts — owner input required
 
 Provide integer counts for each of the eight approved symbols on each of seven reels. The count total for each reel defines that reel's strip length. A zero count must be explicitly approved if a symbol is intentionally absent from that reel.
