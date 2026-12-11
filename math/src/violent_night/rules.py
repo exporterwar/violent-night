@@ -38,6 +38,7 @@ class Rules:
     bonus_multiplier_cap: int
     symbols: tuple[Symbol, ...]
     paytable: tuple[tuple[str, tuple[tuple[int, float], ...]], ...]
+    calibration_approved: bool = False
 
     def validate(self) -> None:
         locked = (
@@ -64,6 +65,8 @@ class Rules:
             raise ValueError(
                 "V1 must contain exactly seven paying symbols and one non-paying Scatter; no Wild"
             )
+        if not isinstance(self.calibration_approved, bool):
+            raise ValueError("calibration_approved must be a boolean")
         paytable_symbols = [symbol_id for symbol_id, _ in self.paytable]
         if len(paytable_symbols) != len(set(paytable_symbols)):
             raise ValueError("Paytable symbol entries must be unique")
@@ -80,6 +83,10 @@ class Rules:
                 for _, amount in tiers
             ):
                 raise ValueError("Stake SDK/RGS payouts must use 0.10x increments in hundredths")
+        if self.calibration_approved and set(paytable_symbols) != {
+            symbol.id for symbol in self.symbols if symbol.kind is SymbolKind.PAY
+        }:
+            raise ValueError("approved calibration requires numeric tiers for all seven paying symbols")
 
 
 # No V1 numeric paytable or symbol weights are approved yet.

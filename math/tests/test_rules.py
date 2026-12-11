@@ -22,6 +22,7 @@ class RulesTests(unittest.TestCase):
         self.assertIs(symbols["SCATTER"], SymbolKind.SCATTER)
         self.assertNotIn("WILD", symbols)
         self.assertTrue(all(symbol.weight is None for symbol in DEFAULT_RULES.symbols))
+        self.assertFalse(DEFAULT_RULES.calibration_approved)
 
     def test_default_paytable_is_empty_until_owner_approval(self):
         self.assertEqual(DEFAULT_RULES.paytable, ())

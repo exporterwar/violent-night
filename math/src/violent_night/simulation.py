@@ -187,6 +187,11 @@ def simulate_paid_mode(
     mode = SimulationMode(mode)
     if rounds < 1:
         raise ValueError("rounds must be positive")
+    if not rules.calibration_approved:
+        raise RuntimeError(
+            "V1 paid-mode simulation is disabled until all seven numeric paytables "
+            "and BR0/FR0 reel-stop count vectors are owner-approved"
+        )
     paid_mode = PaidMode(mode.value)
     wager = mode_wager(paid_mode, rules)
     rng = random.Random(seed)
